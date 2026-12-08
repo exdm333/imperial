@@ -1,0 +1,121 @@
+/* =========================================================
+   Анимации
+   Как пользоваться в HTML:
+     data-reveal          — блок плавно всплывает при прокрутке
+     data-reveal="fade"   — просто проявляется
+     data-reveal="left"   — выезжает слева   ("right" — справа)
+     data-reveal="scale"  — слегка увеличивается
+     data-reveal="head"   — заголовок секции: цифра, название и полоска по очереди
+     data-stagger         — дети контейнера появляются по одному (карточки, шаги, списки)
+   Без JavaScript всё сразу видно: скрытие работает только при классе html.js
+   ========================================================= */
+
+@keyframes fade-up   { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes line-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pop       { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes spin-in   { from { opacity: 0; transform: rotate(-90deg) scale(.5); } to { opacity: 1; transform: none; } }
+@keyframes glow-drift {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(-3%, 2%); }
+}
+
+/* ---------- Главный экран: элементы выходят по очереди ---------- */
+.hero-badge   { --d: 0; }
+.hero-title   { --d: 1; }
+.hero-sub     { --d: 3; }
+.hero-actions { --d: 4; }
+.hero-badge, .hero-title, .hero-sub, .hero-actions, .breadcrumbs {
+  animation: fade-up .9s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 120ms + 80ms);
+}
+.hero .hero-line { animation: line-grow 1s var(--ease-out) .4s both; }
+.hero::before { animation: glow-drift 18s ease-in-out infinite; }
+
+/* ---------- Появление при прокрутке ---------- */
+html.js [data-reveal] {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+html.js [data-reveal="fade"]  { transform: none; }
+html.js [data-reveal="left"]  { transform: translateX(-32px); }
+html.js [data-reveal="right"] { transform: translateX(32px); }
+html.js [data-reveal="scale"] { transform: scale(.96); }
+html.js [data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* Заголовок секции: цифра → название → золотая полоска */
+html.js [data-reveal="head"] { opacity: 1; transform: none; }
+html.js [data-reveal="head"] .section-num {
+  opacity: 0; transform: translateX(-24px);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+html.js [data-reveal="head"] .section-title {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity var(--dur-slow) var(--ease-out) .12s, transform var(--dur-slow) var(--ease-out) .12s;
+}
+html.js [data-reveal="head"]::after { transform: scaleX(0); transition: transform 1s var(--ease-out) .3s; }
+html.js [data-reveal="head"].is-visible .section-num,
+html.js [data-reveal="head"].is-visible .section-title { opacity: 1; transform: none; }
+html.js [data-reveal="head"].is-visible::after { transform: scaleX(1); }
+
+/* Поочерёдное появление (задержку --i расставляет scripts/reveal.js) */
+html.js [data-stagger] > * {
+  opacity: 0; transform: translateY(20px);
+  transition-property: opacity, transform, border-color, box-shadow;
+  transition-duration: .6s;
+  transition-timing-function: var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+html.js [data-stagger].is-visible > * { opacity: 1; transform: none; }
+/* После появления убираем задержку, чтобы наведение срабатывало сразу */
+html.js [data-stagger].is-done > * { transition-delay: 0s; transition-duration: var(--dur-fast); }
+
+/* Соединительные линии шагов «прорисовываются» сверху вниз */
+html.js .steps[data-stagger] > li::after {
+  transform: scaleY(0);
+  transition: transform .6s var(--ease-out) calc(var(--i, 0) * 90ms + 300ms);
+}
+html.js .steps[data-stagger].is-visible > li::after { transform: scaleY(1); }
+
+/* ---------- Пользователь просит меньше движения — отключаем ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+  }
+  html.js [data-reveal], html.js [data-stagger] > *,
+  html.js [data-reveal="head"] .section-num, html.js [data-reveal="head"] .section-title {
+    opacity: 1 !important; transform: none !important;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: none; }
+  25%      { transform: translateX(-6px); }
+  75%      { transform: translateX(6px); }
+}
+
+/* ---------- Плавный переход между страницами (Chrome, Edge) ----------
+   Шапка, меню и нижняя панель остаются на месте, меняется только содержимое */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root) { animation-duration: .18s; }
+::view-transition-new(root) { animation-duration: .28s; }
+
+/* ---------- Смена темы (см. scripts/theme.js) ----------
+   Класс vt-theme стоит только во время смены темы: новая тема раскрывается
+   кругом поверх старой. Анимируются два снимка страницы, а не сотни элементов. */
+html.vt-theme::view-transition-old(root),
+html.vt-theme::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.vt-theme::view-transition-new(root) { z-index: 2; }
+html.vt-theme::view-transition-old(root) { z-index: 1; }
+/* Иначе шапка и меню переключились бы отдельно от круга */
+html.vt-theme .topbar,
+html.vt-theme .sidebar,
+html.vt-theme .bottombar { view-transition-name: none; }

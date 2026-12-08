@@ -1,0 +1,59 @@
+/* =========================================================
+   Окно поиска (создаётся scripts/search.js)
+   ПК — окно по центру, телефон — на весь экран
+   ========================================================= */
+.search-modal {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: max(10vh, 24px) 16px 24px;
+  background: var(--overlay);
+  opacity: 0; visibility: hidden;
+  transition: opacity .2s var(--ease-out), visibility 0s linear .2s;
+}
+.search-modal.is-open { opacity: 1; visibility: visible; transition: opacity .2s var(--ease-out); }
+.search-box {
+  display: flex; flex-direction: column; width: 100%; max-width: 640px; max-height: min(640px, 76vh);
+  overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg); box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  transform: translateY(-10px) scale(.98); transition: transform .25s var(--ease-out);
+}
+.search-modal.is-open .search-box { transform: none; }
+
+.search-field { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 18px; border-bottom: 1px solid var(--line); }
+.search-field svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--accent); }
+.search-input {
+  flex: 1; min-width: 0; height: 60px; border: none; outline: none; background: none;
+  color: var(--text); font: inherit; font-size: 17px; /* ≥16px — iPhone не увеличивает страницу */
+}
+.search-input::placeholder { color: var(--muted); }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-close { min-height: 40px; padding: 0 10px; border: none; border-radius: 8px; background: none; color: var(--muted); font-size: 14px; cursor: pointer; }
+
+.search-results { list-style: none; padding: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.search-result a {
+  display: block; padding: 12px 14px; border-radius: var(--radius-sm);
+  color: var(--text); text-decoration: none;
+}
+.search-result a.is-selected { background: var(--accent-soft); }
+.search-result-path { margin-bottom: 2px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.search-result-title { font-weight: 700; }
+.search-result-title span { color: var(--muted); font-weight: 600; }
+.search-result-snippet { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.search-results mark { background: none; color: var(--accent); font-weight: 700; }
+
+.search-empty { padding: 36px 20px; color: var(--muted); text-align: center; }
+.search-footer {
+  display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 18px;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 12px;
+}
+.search-footer .note { margin-left: auto; }
+
+@media (max-width: 640px) {
+  .search-modal { padding: 0; align-items: stretch; }
+  .search-box {
+    max-width: none; max-height: none; height: 100%; border: none; border-radius: 0;
+    padding-top: env(safe-area-inset-top); transform: translateY(16px);
+  }
+  .search-footer .keys { display: none; }
+  .search-footer { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}

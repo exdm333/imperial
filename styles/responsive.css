@@ -1,0 +1,100 @@
+/* =========================================================
+   Адаптация общих компонентов
+   (раскладка документации — в docs.css, главной — в hub.css)
+   1024px — планшеты
+    768px — большие телефоны / планшеты вертикально
+    560px — телефоны
+    380px — маленькие телефоны (iPhone SE и т.п.)
+   ========================================================= */
+
+@media (max-width: 1024px) {
+  .grid-3, .checklist-wrap { grid-template-columns: repeat(2, 1fr); }
+  .hacks { gap: 0 28px; }
+}
+
+@media (max-width: 768px) {
+  .section-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .timeline, .hacks, .grid-2 { grid-template-columns: 1fr; }
+  .timeline { gap: 12px; }
+
+  /* Прогресс чек-листа прилипает под шапкой, пока листаете пункты */
+  .checklist-bar {
+    position: sticky; top: calc(var(--topbar-h) + env(safe-area-inset-top) + 8px); z-index: 5;
+    flex-wrap: nowrap; gap: 12px;
+    padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); box-shadow: var(--shadow);
+  }
+  .checklist-bar .progress { min-width: 0; }
+  .checklist-bar .progress-text { min-width: 0; white-space: nowrap; }
+  .checklist-bar .btn { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+
+  /* Таблица → карточки: каждая строка отдельной карточкой, подписи из data-label */
+  .table-wrap { overflow: visible; border: none; border-radius: 0; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table { min-width: 0; background: none; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tr { margin-bottom: 12px; padding: 4px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .table tr:nth-child(even) td { background: none; }
+  .table td { padding: 12px 0; }
+  .table td:first-child { border-top: none; color: var(--accent); font-size: 18px; }
+  .table td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 2px;
+    color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  }
+}
+
+@media (max-width: 560px) {
+  .grid-3, .checklist-wrap { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; gap: 12px; }
+  .stat { display: flex; align-items: center; gap: 16px; padding: 18px 20px; text-align: left; }
+  .stat-value { font-size: 34px; }
+  .stat-label { margin-top: 0; }
+
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn { width: 100%; }
+
+  .card { padding: 20px; }
+  /* Карточка с иконкой: иконка слева, текст справа — компактнее */
+  .card:has(.card-icon) { display: grid; grid-template-columns: 44px 1fr; column-gap: 16px; align-items: start; }
+  .card:has(.card-icon) > :not(.card-icon) { grid-column: 2; }
+  .card-icon { grid-row: 1 / span 3; width: 44px; height: 44px; margin-bottom: 0; font-size: 20px; }
+  .card .tag { justify-self: start; margin-top: 12px; }
+
+  .check-group { padding: 16px 18px; }
+  .timeline-item { padding: 20px; }
+
+  .callout { padding: 16px 16px 16px 50px; }
+  .callout::before { left: 16px; top: 16px; font-size: 20px; }
+
+  .steps > li { padding-left: 52px; }
+  .steps > li::before { width: 36px; height: 36px; font-size: 16px; }
+  .steps > li:not(:last-child)::after { left: 17px; top: 44px; }
+  .steps b { font-size: 17px; }
+
+  .hack { gap: 14px; padding: 20px 0; }
+  .hack-num { min-width: 40px; font-size: 26px; }
+
+  .shot { aspect-ratio: 4 / 3; }
+}
+
+@media (max-width: 380px) {
+  .logo { font-size: 15px; letter-spacing: .14em; }
+  .icon-btn { width: 40px; height: 40px; }
+  .topbar-actions { gap: 6px; }
+}
+
+/* Телефон боком (низкий экран) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero { padding-block: 40px; }
+  .checklist-bar { position: static; }
+}
+
+/* ---------- Печать ---------- */
+@media print {
+  .topbar, .sidebar, .sidebar-backdrop, .toc, .toc-inline, .pager, .bottombar,
+  .to-top, .hero-actions, .checklist-bar, .lightbox, .search-modal { display: none !important; }
+  .doc-layout { display: block !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.js [data-reveal], html.js [data-stagger] > *,
+  html.js [data-reveal="head"] .section-num, html.js [data-reveal="head"] .section-title { opacity: 1 !important; transform: none !important; }
+}

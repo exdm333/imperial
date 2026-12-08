@@ -1,0 +1,131 @@
+/* =========================================================
+   Каркас: верхняя панель, главный экран, секции, футер
+   ========================================================= */
+
+/* ---------- Верхняя панель (на всех страницах) ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--line);
+  view-transition-name: topbar; /* не мигает при переходе между страницами */
+}
+/* Размытый фон — на псевдоэлементе, чтобы не ломать позиционирование выезжающих панелей */
+.topbar::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  backdrop-filter: saturate(140%) blur(12px);
+}
+.topbar-inner {
+  height: var(--topbar-h);
+  display: flex; align-items: center; gap: 12px;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+.topbar .logo { margin-right: auto; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+/* Кнопка поиска, похожая на поле ввода */
+.search-trigger {
+  display: flex; align-items: center; gap: 10px;
+  width: 260px; height: 42px; padding: 0 8px 0 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--muted); font-size: 14px; cursor: pointer;
+  transition: border-color var(--dur-fast);
+}
+.search-trigger svg { width: 18px; height: 18px; flex-shrink: 0; }
+.search-trigger kbd { margin-left: auto; }
+
+/* Полоса прогресса чтения */
+.scroll-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--gold); transform: scaleX(0); transform-origin: left;
+}
+
+/* ---------- Главный экран ---------- */
+.hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding-block: clamp(56px, 11vw, 120px) clamp(48px, 9vw, 96px);
+  border-bottom: 1px solid var(--line);
+}
+.hero::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1;
+  background:
+    radial-gradient(circle at 80% 20%, var(--glow), transparent 40%),
+    radial-gradient(circle at 10% 90%, var(--glow), transparent 35%);
+}
+.hero-badge {
+  display: inline-block; margin-bottom: 24px; padding: 6px 14px;
+  border: 1px solid var(--accent-line); border-radius: 100px;
+  color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+}
+.hero-title { font-size: clamp(36px, 7vw, 72px); line-height: 1.05; max-width: 860px; }
+.hero-title em { display: block; font-style: normal; color: var(--accent); }
+.hero-line { width: 80px; height: 3px; margin: 28px 0; background: var(--gold); border-radius: 2px; transform-origin: left; }
+.hero-sub { max-width: 640px; margin-bottom: 32px; color: var(--muted); font-size: clamp(17px, 2vw, 21px); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Секции ---------- */
+.section { padding-block: var(--section-y); border-bottom: 1px solid var(--line); }
+.section--alt { background: var(--bg-alt); }
+
+.section-head {
+  position: relative; display: flex; align-items: flex-end; gap: 24px;
+  margin-bottom: clamp(24px, 4vw, 40px); padding-bottom: 20px;
+}
+.section-head::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 80px; height: 3px;
+  background: var(--gold); border-radius: 2px; transform-origin: left;
+}
+.section-num {
+  font-size: clamp(56px, 9vw, 96px); font-weight: 800; line-height: .8;
+  color: transparent; -webkit-text-stroke: 1.5px var(--gold-ui);
+}
+.section-title { font-size: clamp(28px, 4.2vw, 44px); }
+.section-title small {
+  display: block; margin-bottom: 8px;
+  color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+}
+.lead { max-width: 780px; margin-bottom: clamp(28px, 4vw, 40px); color: var(--text-soft); font-size: clamp(18px, 2vw, 21px); }
+.subhead { margin: clamp(32px, 5vw, 48px) 0 16px; color: var(--accent); font-size: clamp(20px, 2.4vw, 24px); }
+
+/* ---------- Футер ---------- */
+.footer {
+  position: relative; overflow: hidden; isolation: isolate; text-align: center;
+  padding-block: clamp(56px, 10vw, 96px) calc(32px + env(safe-area-inset-bottom));
+}
+.footer::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(circle at 50% 0%, var(--glow), transparent 60%);
+}
+.footer .hero-line { margin: 24px auto; }
+.footer .lead { margin-inline: auto; }
+.contacts { display: grid; gap: 10px; margin-bottom: 48px; color: var(--muted); }
+.contacts b { color: var(--accent); }
+.copyright { padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+
+/* ---------- Кнопка «наверх» ---------- */
+.to-top {
+  position: fixed; z-index: 40;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  width: 48px; height: 48px; border: none; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--gold); color: var(--on-gold); box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), bottom var(--dur) var(--ease-out);
+}
+.to-top svg { width: 22px; height: 22px; }
+.to-top.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+
+@media (hover: hover) {
+  .search-trigger:hover { border-color: var(--accent-line); }
+}
+
+@media (max-width: 640px) {
+  :root { --topbar-h: 58px; }
+  .topbar-inner { gap: 8px; }
+  /* На телефоне поиск — круглая кнопка с лупой */
+  .search-trigger { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; color: var(--accent); }
+  .search-trigger .label, .search-trigger kbd { display: none; }
+}

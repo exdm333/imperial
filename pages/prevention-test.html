@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: профилактика — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Тест: профилактика</h1>
+<p class="lead">[Проверьте себя: несколько вопросов по урокам модуля. Для зачёта нужно 80% правильных ответов.]</p>
+
+<!-- data-pass — процент для зачёта. data-answer у вопроса — номер правильного варианта (с 1).
+     Вопросы и варианты можно добавлять копированием. -->
+<div class="quiz" data-pass="80">
+  <div class="quiz-q" data-answer="2">
+    <p class="quiz-question">[Вопрос 1?]</p>
+    <label class="quiz-option"><input type="radio"> <span>[Вариант А]</span></label>
+    <label class="quiz-option"><input type="radio"> <span>[Вариант Б — правильный]</span></label>
+    <label class="quiz-option"><input type="radio"> <span>[Вариант В]</span></label>
+    <p class="quiz-explain">[Пояснение: почему правильный ответ именно такой.]</p>
+  </div>
+  <div class="quiz-q" data-answer="1">
+    <p class="quiz-question">[Вопрос 2?]</p>
+    <label class="quiz-option"><input type="radio"> <span>[Вариант А — правильный]</span></label>
+    <label class="quiz-option"><input type="radio"> <span>[Вариант Б]</span></label>
+    <label class="quiz-option"><input type="radio"> <span>[Вариант В]</span></label>
+    <p class="quiz-explain">[Пояснение.]</p>
+  </div>
+  <div class="quiz-q" data-answer="3">
+    <p class="quiz-question">[Вопрос 3?]</p>
+    <label class="quiz-option"><input type="radio"> <span>[Вариант А]</span></label>
+    <label class="quiz-option"><input type="radio"> <span>[Вариант Б]</span></label>
+    <label class="quiz-option"><input type="radio"> <span>[Вариант В — правильный]</span></label>
+    <p class="quiz-explain">[Пояснение.]</p>
+  </div>
+  <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

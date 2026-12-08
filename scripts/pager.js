@@ -1,0 +1,85 @@
+// «Назад / Далее» под текстом урока и нижняя панель на телефоне.
+// Урок отмечается пройденным, когда дочитан до конца (виден блок «Назад / Далее»).
+(function () {
+  const I = window.Imperial;
+  if (!I || !I.current) return;
+
+  const page = I.current;
+  const list = page.reference ? I.reference : I.lessons;
+  const i = list.findIndex(p => p.slug === page.slug);
+  const prev = list[i - 1] || null;
+  const next = list[i + 1] || null;
+  const countsAsLesson = !page.reference && page.type !== 'quiz';
+
+  // ---------- Под текстом ----------
+  const pager = document.querySelector('.pager');
+  if (pager) {
+    let html = '';
+    if (prev) html += `<a class="pager-link pager-link--prev" href="${I.url(prev.slug)}"><small>${I.icon('arrow-left')} Назад</small><b>${prev.title}</b></a>`;
+    html += next
+      ? `<a class="pager-link pager-link--next" href="${I.url(next.slug)}"><small>Далее ${I.icon('arrow-right')}</small><b>${next.title}</b></a>`
+      : `<a class="pager-link pager-link--next" href="${I.home}"><small>${page.reference ? 'Готово' : 'Обучение завершено'} ${I.icon('arrow-right')}</small><b>На главную</b></a>`;
+    if (countsAsLesson) html += '<div class="pager-status" aria-live="polite"></div>';
+    pager.innerHTML = html;
+  }
+
+  const status = pager && pager.querySelector('.pager-status');
+  function updateStatus() {
+    if (!status) return;
+    const done = I.progress.isDone(page.slug);
+    status.classList.toggle('is-done', done);
+    status.innerHTML = done ? `${I.icon('check')} Урок пройден` : 'Дочитайте до конца, чтобы урок засчитался';
+  }
+  updateStatus();
+  document.addEventListener('imperial:progress', updateStatus);
+
+  // Урок дочитан, когда блок «Назад / Далее» показался на экране
+  if (countsAsLesson && pager && !I.progress.isDone(page.slug)) {
+    const checkRead = () => {
+      if (pager.getBoundingClientRect().top > window.innerHeight * 0.85) return;
+      I.progress.markDone(page.slug);
+      window.removeEventListener('scroll', checkRead);
+    };
+    window.addEventListener('scroll', checkRead, { passive: true });
+  }
+
+  // ---------- Нижняя панель (видна на телефоне/планшете, см. styles/docs.css) ----------
+  const arrow = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const LEFT = 'M15 18l-6-6 6-6';
+  const RIGHT = 'M9 18l6-6-6-6';
+
+  const group = page.reference ? I.reference : I.lessons.filter(l => l.module === page.module);
+  const position = group.findIndex(p => p.slug === page.slug) + 1;
+  const title = page.reference ? I.site.reference.title : `${page.moduleIndex + 1}. ${page.module.title}`;
+
+  function barHtml() {
+    const percent = page.reference ? Math.round(position / group.length * 100) : I.progress.moduleStats(page.module).percent;
+    return `
+      ${prev ? `<a class="icon-btn" href="${I.url(prev.slug)}" aria-label="Назад: ${I.escapeHtml(prev.title)}">${arrow(LEFT)}</a>`
+             : `<span class="icon-btn is-disabled" aria-hidden="true">${arrow(LEFT)}</span>`}
+      <div class="bottombar-center">
+        <div class="bottombar-title">${title}</div>
+        <div class="bottombar-meta">${position} из ${group.length}</div>
+        <div class="progress"><div class="progress-fill" style="width:${percent}%"></div></div>
+      </div>
+      ${next ? `<a class="icon-btn" href="${I.url(next.slug)}" aria-label="Далее: ${I.escapeHtml(next.title)}">${arrow(RIGHT)}</a>`
+             : `<a class="icon-btn" href="${I.home}" aria-label="На главную">${arrow(RIGHT)}</a>`}`;
+  }
+
+  const bar = document.createElement('nav');
+  bar.className = 'bottombar';
+  bar.setAttribute('aria-label', 'Навигация по урокам');
+  bar.innerHTML = barHtml();
+  document.body.appendChild(bar);
+  document.addEventListener('imperial:progress', () => { bar.innerHTML = barHtml(); });
+
+  // Прячется при прокрутке вниз (больше места для текста), появляется при прокрутке вверх
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) < 8) return;
+    const nearBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 120;
+    bar.classList.toggle('is-hidden', y > lastY && y > 160 && !nearBottom);
+    lastY = y;
+  }, { passive: true });
+})();

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Шаблон страницы — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+<!--
+  ШАБЛОН НОВОЙ СТРАНИЦЫ
+  1. Скопируйте файл в pages/ под новым именем, например pages/returns.html
+  2. Добавьте строку в scripts/site-data.js:  { slug: 'returns', title: 'Возвраты', description: '…' }
+     — страница появится в меню, на главной, в поиске и в «назад / далее»
+  3. Поменяйте <title> и содержимое между метками СОДЕРЖИМОЕ / КОНЕЦ СОДЕРЖИМОГО
+  Меню, оглавление, строку «Модуль · урок N из M» и кнопки внизу писать не нужно — они строятся сами.
+-->
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Шаблон страницы</h1>
+<p class="lead">Здесь собраны все блоки, из которых можно собирать уроки. Скопируйте нужный блок в свою страницу и замените текст.</p>
+
+<h2>Текст и списки</h2>
+<p>Обычный абзац. <b>Жирный текст</b> выделяет главное.</p>
+<ul class="list">
+  <li>Пункт списка</li>
+  <li>Пункт списка</li>
+</ul>
+
+<h3>Подзаголовок h3</h3>
+<p>Заголовки h2 и h3 сами попадают в оглавление и в поиск.</p>
+
+<h2>Плашки</h2>
+<div class="callout callout--important" data-reveal="left"><div class="callout-title">Важно</div>Предупреждение.</div>
+<div class="callout callout--tip" data-reveal="left"><div class="callout-title">Фишка</div>Полезный совет.</div>
+<div class="callout callout--danger" data-reveal="left"><div class="callout-title">Частая ошибка</div>Чего делать нельзя.</div>
+
+<h2>Шаги</h2>
+<ol class="steps" data-stagger>
+  <li><b>Название шага</b>Описание шага.</li>
+  <li><b>Название шага</b>Описание шага.</li>
+</ol>
+
+<h2>Этапы по времени</h2>
+<div class="timeline" data-stagger>
+  <div class="timeline-item"><div class="timeline-time">15 мин</div><div class="timeline-label">Этап 1</div><ul class="list"><li>Действие</li></ul></div>
+  <div class="timeline-item"><div class="timeline-time">1 час</div><div class="timeline-label">Этап 2</div><ul class="list"><li>Действие</li></ul></div>
+  <div class="timeline-item"><div class="timeline-time">48 ч</div><div class="timeline-label">Этап 3</div><ul class="list"><li>Действие</li></ul></div>
+</div>
+
+<h2>Карточки</h2>
+<!-- grid-2 — по две в ряд, grid-3 — по три (в уроке — по две, на телефоне — по одной) -->
+<div class="grid-2" data-stagger>
+  <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--grid"></span></div><h4>Заголовок</h4><p>Текст.</p><span class="tag">Метка</span></div>
+  <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--swap"></span></div><h4>Заголовок</h4><p>Текст.</p><span class="tag">Метка</span></div>
+</div>
+
+<h2>Нумерованные фишки</h2>
+<div class="hacks" data-stagger>
+  <div class="hack"><div class="hack-num">01</div><div><h4>Название</h4><p>Описание.</p></div></div>
+  <div class="hack"><div class="hack-num">02</div><div><h4>Название</h4><p>Описание.</p></div></div>
+</div>
+
+<h2>Цифры</h2>
+<div class="stats" data-stagger>
+  <div class="stat"><div class="stat-value" data-count="120">120</div><div class="stat-label">набегает до 120</div></div>
+  <div class="stat"><div class="stat-value" data-count="35" data-suffix="%">35%</div><div class="stat-label">с суффиксом</div></div>
+  <div class="stat"><div class="stat-value" data-count="1500" data-suffix=" ₽">1 500 ₽</div><div class="stat-label">с рублями</div></div>
+</div>
+
+<h2>Таблица</h2>
+<!-- На телефоне строки становятся карточками; data-label — подписи полей -->
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Этап</th><th>Правило</th><th>Почему</th></tr></thead>
+    <tbody>
+      <tr><td><b>Приёмка</b></td><td data-label="Правило">Текст</td><td data-label="Почему" class="muted">Текст</td></tr>
+      <tr><td><b>Выдача</b></td><td data-label="Правило">Текст</td><td data-label="Почему" class="muted">Текст</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Скриншот</h2>
+<!-- <img class="shot-img" src="../assets/images/имя.png" alt="Описание" loading="lazy"> — по нажатию откроется на весь экран -->
+<div class="shot">Место под скриншот</div>
+<div class="caption">Подпись к скриншоту</div>
+
+<h2>Вопрос-ответ</h2>
+<div class="faq">
+  <details><summary>Вопрос?</summary><div><p>Ответ.</p></div></details>
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

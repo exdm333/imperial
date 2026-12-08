@@ -1,0 +1,73 @@
+/* =========================================================
+   Переменные. Цвета тем меняются здесь — применяются ко всему сайту.
+   ========================================================= */
+:root {
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --container: 1120px;
+  --gutter:    clamp(16px, 4vw, 32px);
+  --section-y: clamp(64px, 10vw, 112px);
+  --topbar-h:  64px;
+  --sidebar-w: 288px;
+  --toc-w:     232px;
+  --doc-w:     760px;
+  --radius:    14px;
+  --radius-sm: 10px;
+
+  --ease-out:    cubic-bezier(.22, .61, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast: .2s;
+  --dur:      .45s;
+  --dur-slow: .8s;
+
+  /* Золотые заливки (кнопки, полосы, номера шагов) — одинаковые в обеих темах */
+  --gold:       #D4A83A;
+  --gold-light: #F2CB5B;
+  --on-gold:    #1F2023;   /* текст поверх золота */
+  --gold-ui:    var(--gold); /* контуры: рамки галочек, обводка номеров, фокус */
+}
+
+/* ---------- Тёмная тема (по умолчанию) ---------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:          #1F2023;
+  --bg-alt:      #1A1B1E;   /* фон чередующихся секций */
+  --surface:     #27292D;   /* карточки */
+  --surface-2:   #31343A;   /* вложенные блоки */
+  --line:        #3B3E44;
+  --text:        #ECECEC;
+  --text-soft:   #D2D3D6;
+  --muted:       #9EA2A9;
+  --accent:      #E0B54A;   /* золотой ТЕКСТ и иконки на фоне */
+  --accent-soft: rgba(212, 168, 58, .14);
+  --accent-line: rgba(212, 168, 58, .40);
+  --danger:      #EE7A5F;
+  --success:     #5FBF8A;
+  --glow:        rgba(212, 168, 58, .20);
+  --shadow:      0 10px 30px rgba(0, 0, 0, .35);
+  --overlay:     rgba(0, 0, 0, .55);
+}
+
+/* ---------- Светлая тема ----------
+   Яркое золото на белом плохо читается, поэтому текст-акцент — тёмное золото. */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg:          #F5F4F0;
+  --bg-alt:      #ECEAE4;
+  --surface:     #FFFFFF;
+  --surface-2:   #F0EEE8;
+  --line:        #DEDAD0;
+  --text:        #1F2023;
+  --text-soft:   #34363B;
+  --muted:       #5E6168;
+  --accent:      #8A6510;
+  --accent-soft: rgba(212, 168, 58, .16);
+  --accent-line: rgba(156, 122, 34, .45);
+  --danger:      #B5391F;
+  --success:     #2E7D55;
+  --glow:        rgba(212, 168, 58, .28);
+  --shadow:      0 10px 30px rgba(60, 50, 20, .10);
+  --overlay:     rgba(20, 20, 20, .40);
+  --gold-ui:     #A47A1A;   /* светлое золото на белом не видно — контуры темнее */
+}

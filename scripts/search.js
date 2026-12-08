@@ -1,0 +1,254 @@
+// Поиск по всем страницам. Открывается: Ctrl+K (Cmd+K на Mac), «/», кнопки с атрибутом data-search-open.
+// На опубликованном сайте ищет по всему тексту уроков (страницы скачиваются при первом поиске,
+// а при установленном приложении берутся из памяти телефона).
+// При открытии файла с диска браузер не даёт читать другие страницы — тогда ищем по названиям и описаниям.
+(function () {
+  const I = window.Imperial;
+  if (!I) return;
+
+  const canFetch = /^https?:$/.test(location.protocol);
+  const MAX_RESULTS = 20;
+  let index = null;        // [{ url, path, title, heading, text }]
+  let indexing = null;     // Promise загрузки
+  let results = [];
+  let selected = 0;
+  let opener = null;
+
+  // ---------- Окно ----------
+  const modal = document.createElement('div');
+  modal.className = 'search-modal';
+  modal.innerHTML = `
+    <div class="search-box" role="dialog" aria-modal="true" aria-label="Поиск">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="search-input" type="search" placeholder="Что ищем? Например: соседние ячейки" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <button class="search-close" type="button">Отмена</button>
+      </div>
+      <ul class="search-results" role="listbox"></ul>
+      <div class="search-footer">
+        <span class="keys"><kbd>${I.icon('arrow-up')}</kbd> <kbd>${I.icon('arrow-down')}</kbd> выбрать · <kbd>Enter</kbd> открыть · <kbd>Esc</kbd> закрыть</span>
+        <span class="note">${canFetch ? '' : 'С диска — поиск только по названиям'}</span>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  const input = modal.querySelector('.search-input');
+  const list = modal.querySelector('.search-results');
+
+  function open() {
+    if (modal.classList.contains('is-open')) return;
+    opener = document.activeElement;
+    modal.classList.add('is-open');
+    document.documentElement.style.overflow = 'hidden';
+    input.focus(); // синхронно в обработчике нажатия — иначе на iPhone не откроется клавиатура
+    input.select();
+    buildIndex().then(() => render(input.value));
+  }
+
+  function close() {
+    modal.classList.remove('is-open');
+    document.documentElement.style.overflow = '';
+    if (opener && opener.focus) opener.focus();
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-search-open]')) {
+      e.preventDefault();
+      open();
+    }
+  });
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  modal.querySelector('.search-close').addEventListener('click', close);
+
+  document.addEventListener('keydown', e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+    // e.code — чтобы Ctrl+K работал и на русской раскладке (там e.key = «л»)
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
+      e.preventDefault();
+      modal.classList.contains('is-open') ? close() : open();
+    } else if (e.key === '/' && !typing && !modal.classList.contains('is-open')) {
+      e.preventDefault();
+      open();
+    }
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); select(selected + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); select(selected - 1); }
+    else if (e.key === 'Enter' && results[selected]) { e.preventDefault(); close(); location.href = results[selected].url; }
+  });
+
+  let timer = null;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => render(input.value), 80);
+  });
+
+  // ---------- Индекс ----------
+  function pathOf(page) {
+    return page.reference ? I.site.reference.title : `Модуль ${page.moduleIndex + 1} · ${page.module.title}`;
+  }
+
+  function basicEntry(page) {
+    return { url: I.url(page.slug), path: pathOf(page), title: page.title, heading: '', text: page.description || '' };
+  }
+
+  // Текст блока с пробелами между элементами (иначе соседние карточки слипаются),
+  // без значков карточек и номеров фишек
+  function textOf(el) {
+    const parts = [];
+    const walker = el.ownerDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement.closest('.card-icon, .hack-num')) continue;
+      const text = node.nodeValue.trim();
+      if (text) parts.push(text);
+    }
+    return parts.join(' ');
+  }
+
+  // Делит статью на разделы по заголовкам h2/h3 — результат ведёт прямо к нужному месту
+  function sectionsOf(page, doc) {
+    const article = doc.querySelector('.doc-content');
+    if (!article) return [basicEntry(page)];
+    I.assignHeadingIds(article);
+
+    let current = basicEntry(page);
+    const sections = [current];
+
+    [...article.children].forEach(el => {
+      if (/^H[23]$/.test(el.tagName)) {
+        current = { url: I.url(page.slug) + '#' + el.id, path: pathOf(page), title: page.title, heading: el.textContent.trim(), text: '' };
+        sections.push(current);
+      } else if (el.tagName !== 'H1' && el.tagName !== 'SCRIPT') {
+        current.text += ' ' + textOf(el);
+      }
+    });
+    return sections;
+  }
+
+  function buildIndex() {
+    if (index) return Promise.resolve();
+    if (indexing) return indexing;
+
+    if (!canFetch) {
+      index = I.all.map(basicEntry);
+      return Promise.resolve();
+    }
+
+    list.innerHTML = '<li class="search-empty">Загружаю страницы…</li>';
+    const parser = new DOMParser();
+    indexing = Promise.all(I.all.map(page =>
+      fetch(I.url(page.slug))
+        .then(r => (r.ok ? r.text() : Promise.reject()))
+        .then(html => sectionsOf(page, parser.parseFromString(html, 'text/html')))
+        .catch(() => [basicEntry(page)])
+    )).then(parts => { index = parts.flat(); });
+    return indexing;
+  }
+
+  // ---------- Поиск ----------
+  const normalize = s => s.toLowerCase().replace(/ё/g, 'е');
+
+  // Отрезаем окончание у длинных слов: «потеряшку» найдёт и «потеряшка», и «потеряшки»
+  function stems(query) {
+    return normalize(query).split(/[^a-zа-я0-9]+/).filter(Boolean)
+      .map(w => (w.length > 5 ? w.slice(0, w.length - 2) : w));
+  }
+
+  const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  function highlight(text, words) {
+    const html = I.escapeHtml(text);
+    if (!words.length) return html;
+    const re = new RegExp('(' + words.map(escapeRegExp).join('|') + ')', 'gi');
+    return html.replace(re, '<mark>$1</mark>');
+  }
+
+  function snippet(text, words) {
+    const lower = normalize(text);
+    let pos = -1;
+    for (const w of words) {
+      const p = lower.indexOf(w);
+      if (p !== -1 && (pos === -1 || p < pos)) pos = p;
+    }
+    if (pos === -1) return text.trim().slice(0, 140) + (text.length > 140 ? '…' : '');
+    const start = Math.max(0, pos - 50);
+    return (start > 0 ? '…' : '') + text.slice(start, start + 160).trim() + (start + 160 < text.length ? '…' : '');
+  }
+
+  function search(query) {
+    const words = stems(query);
+    if (!words.length) return [];
+    const found = [];
+    index.forEach(entry => {
+      const title = normalize(entry.title);
+      const heading = normalize(entry.heading);
+      const text = normalize(entry.text);
+      let score = 0;
+      for (const w of words) {
+        const s = (title.includes(w) ? 10 : 0) + (heading.includes(w) ? 6 : 0) + (text.includes(w) ? 1 : 0);
+        if (!s) return; // все слова запроса должны найтись
+        score += s;
+      }
+      found.push({ entry, score, words });
+    });
+    return found.sort((a, b) => b.score - a.score).slice(0, MAX_RESULTS);
+  }
+
+  function render(query) {
+    if (!index) return;
+    const q = query.trim();
+
+    if (!q) {
+      // Пустой запрос — подсказки: следующий урок и справочник
+      const nextLesson = I.progress.next();
+      results = (nextLesson ? [nextLesson] : []).concat(I.reference).map(page => ({
+        url: I.url(page.slug),
+        path: pathOf(page),
+        titleHtml: I.escapeHtml(page.title),
+        headingHtml: '',
+        snippetHtml: I.escapeHtml(page.description || ''),
+      }));
+    } else {
+      results = search(q).map(({ entry, words }) => ({
+        url: entry.url,
+        path: entry.path,
+        titleHtml: highlight(entry.title, words),
+        headingHtml: entry.heading ? highlight(entry.heading, words) : '',
+        snippetHtml: entry.text.trim() ? highlight(snippet(entry.text, words), words) : '',
+      }));
+    }
+
+    if (!results.length) {
+      list.innerHTML = `<li class="search-empty">Ничего не нашлось по запросу «${I.escapeHtml(q)}».<br>Попробуйте другое слово.</li>`;
+      return;
+    }
+
+    list.innerHTML = results.map((r, i) => `
+      <li class="search-result" role="option">
+        <a href="${r.url}" data-i="${i}">
+          <div class="search-result-path">${I.escapeHtml(r.path)}</div>
+          <div class="search-result-title">${r.titleHtml}${r.headingHtml ? ` <span>${I.icon('chevron-right')} ${r.headingHtml}</span>` : ''}</div>
+          ${r.snippetHtml ? `<div class="search-result-snippet">${r.snippetHtml}</div>` : ''}
+        </a>
+      </li>`).join('');
+    select(0);
+  }
+
+  function select(i) {
+    const links = list.querySelectorAll('a');
+    if (!links.length) return;
+    selected = (i + links.length) % links.length;
+    links.forEach((a, n) => a.classList.toggle('is-selected', n === selected));
+    links[selected].scrollIntoView({ block: 'nearest' });
+  }
+
+  list.addEventListener('mousemove', e => {
+    const a = e.target.closest('a[data-i]');
+    if (a && Number(a.dataset.i) !== selected) select(Number(a.dataset.i));
+  });
+  // Переход к разделу той же страницы — окно закрываем сами
+  list.addEventListener('click', e => { if (e.target.closest('a')) close(); });
+})();
