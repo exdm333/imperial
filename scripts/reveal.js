@@ -30,7 +30,8 @@
       show(entry.target);
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  // threshold 0: высокие блоки (карточки столбиком на телефоне) не добирали до доли видимости
+  }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
 
   items.forEach(el => observer.observe(el));
 

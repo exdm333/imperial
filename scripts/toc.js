@@ -53,7 +53,14 @@
   inline.className = 'toc-inline';
   inline.innerHTML = `<summary>На этой странице</summary><ul class="toc-list">${listHtml}</ul>`;
   headings[0].before(inline);
-  inline.addEventListener('click', e => { if (e.target.closest('a')) inline.open = false; });
+  // Закрываем сразу, без анимации, — иначе прокрутка к разделу промахнётся
+  inline.addEventListener('click', e => {
+    if (!e.target.closest('a')) return;
+    inline.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    inline.style.overflow = '';
+    inline.classList.remove('is-closing');
+    inline.open = false;
+  });
 
   // ---------- Подсветка текущего раздела ----------
   const links = document.querySelectorAll('.toc-list a');

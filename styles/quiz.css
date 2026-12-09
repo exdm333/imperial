@@ -36,7 +36,7 @@
 .quiz-option.is-wrong input:checked::after { background: var(--danger); }
 
 .quiz-explain { display: none; margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-soft); font-size: 15px; }
-.quiz.is-checked .quiz-explain { display: block; animation: fade-up .4s var(--ease-out); }
+.quiz.is-checked .quiz-explain { display: block; }
 
 .quiz-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .quiz-result {

@@ -14,21 +14,19 @@
   globalThis.SITE = {
     modules: [
       {
-        id: 'basics',
-        title: '[Основы]',
-        description: '[Что такое потеряшка и почему это важно для каждого]',
+        id: 'introduction',
+        title: 'Введение',
+        description: 'Введение в обучение',
         lessons: [
-          { slug: 'intro', title: '[Что такое потеряшка]', description: '[Короткое описание урока]' },
-          { slug: 'why', title: '[Почему это важно]', description: '[Короткое описание урока]' },
-          { slug: 'basics-test', title: 'Тест: основы', type: 'quiz' },
+          { slug: 'intro', title: 'Знакомство с платформой', description: 'Как устроено обучение и с чего начать' },
         ],
       },
       {
-        id: 'search',
-        title: '[Поиск]',
-        description: '[Как искать потерянную посылку шаг за шагом]',
+        id: 'basics',
+        title: 'Основы',
+        description: 'Основы работы в IMPERIAL PVZ',
         lessons: [
-          { slug: 'algorithm', title: '[Алгоритм поиска]', description: '[Короткое описание урока]' },
+          { slug: 'turbo_overview', title: 'Знакомство с Турбо ПВЗ', description: '[Короткое описание урока]' },
           { slug: 'turbo', title: '[Архив перевозок в Турбо ПВЗ]', description: '[Короткое описание урока]' },
           { slug: 'where', title: '[Где прячутся потеряшки]', description: '[Короткое описание урока]' },
           { slug: 'hacks', title: '[Фишки опытных сотрудников]', description: '[Короткое описание урока]' },

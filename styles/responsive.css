@@ -94,6 +94,8 @@
   .topbar, .sidebar, .sidebar-backdrop, .toc, .toc-inline, .pager, .bottombar,
   .to-top, .hero-actions, .checklist-bar, .lightbox, .search-modal { display: none !important; }
   .doc-layout { display: block !important; }
+  /* Ответы FAQ печатаются, даже если вопрос свёрнут (Chrome, Edge) */
+  .faq details::details-content { content-visibility: visible; display: block; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   html.js [data-reveal], html.js [data-stagger] > *,
   html.js [data-reveal="head"] .section-num, html.js [data-reveal="head"] .section-title { opacity: 1 !important; transform: none !important; }

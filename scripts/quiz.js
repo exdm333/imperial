@@ -14,6 +14,24 @@
   if (!quizzes.length) return;
 
   const slug = I && I.currentSlug;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Плавно раскрывает пояснения; возвращает Promise окончания
+  function expand(elements) {
+    if (reduceMotion.matches || !elements.length) return Promise.resolve();
+    return Promise.all(elements.map(el => {
+      const cs = getComputedStyle(el);
+      const anim = el.animate({
+        height: ['0px', el.offsetHeight + 'px'],
+        marginTop: ['0px', cs.marginTop],
+        paddingTop: ['0px', cs.paddingTop],
+        paddingBottom: ['0px', cs.paddingBottom],
+        opacity: [0, 1],
+      }, { duration: 380, easing: 'cubic-bezier(.22, .61, .36, 1)' });
+      el.style.overflow = 'hidden';
+      return anim.finished.catch(() => {}).then(() => { el.style.overflow = ''; });
+    }));
+  }
 
   quizzes.forEach((quiz, qi) => {
     const questions = [...quiz.querySelectorAll('.quiz-q')];
@@ -94,12 +112,16 @@
           <button class="btn btn--ghost quiz-retry" type="button">Пройти заново</button>
         </div>`;
       result.querySelector('.quiz-retry').addEventListener('click', reset);
-      result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Прокручиваем после раскрытия — иначе результат сдвинется во время прокрутки
+      expand([...quiz.querySelectorAll('.quiz-explain')]).then(() => {
+        if (quiz.classList.contains('is-checked')) result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
 
       if (I && slug) I.progress.saveQuiz(slug, score, questions.length, passed);
     }
 
     function reset() {
+      quiz.getAnimations({ subtree: true }).forEach(a => a.cancel());
       showPrev();
       quiz.classList.remove('is-checked');
       quiz.querySelectorAll('.quiz-option').forEach(opt => {
