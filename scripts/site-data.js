@@ -26,11 +26,10 @@
         title: 'Основы',
         description: 'Основы работы в IMPERIAL PVZ',
         lessons: [
-          { slug: 'turbo_overview', title: 'Знакомство с Турбо ПВЗ', description: '[Короткое описание урока]' },
-          { slug: 'turbo', title: '[Архив перевозок в Турбо ПВЗ]', description: '[Короткое описание урока]' },
-          { slug: 'where', title: '[Где прячутся потеряшки]', description: '[Короткое описание урока]' },
-          { slug: 'hacks', title: '[Фишки опытных сотрудников]', description: '[Короткое описание урока]' },
-          { slug: 'search-test', title: 'Тест: поиск', type: 'quiz' },
+          { slug: 'turbo_overview', title: 'Знакомство с Турбо ПВЗ', description: 'Из чего состоит рабочий сайт и для чего нужен каждый раздел' },
+          { slug: 'work_shift', title: 'Рабочая смена', description: 'Правила нашего пункта: что сделать утром и перед закрытием' },
+          { slug: 'clients', title: 'Работа с клиентами', description: 'Стандарт обслуживания, сложные ситуации и как не допустить конфликта' },
+          { slug: 'basics-test', title: 'Тест: основы', type: 'quiz' },
         ],
       },
       {

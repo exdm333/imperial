@@ -53,6 +53,7 @@
 .list { list-style: none; margin-bottom: 16px; }
 .list li { position: relative; margin-bottom: 8px; padding-left: 24px; }
 .list li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; background: var(--accent); transform: rotate(45deg); }
+.list:last-child, .list li:last-child { margin-bottom: 0; }
 
 /* ---------- Цифры ---------- */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 40px; }

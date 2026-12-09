@@ -52,32 +52,62 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Тест: основы</h1>
-<p class="lead">[Проверьте себя: несколько вопросов по урокам модуля. Для зачёта нужно 80% правильных ответов.]</p>
+<p class="lead">Пять заданий по урокам модуля: Турбо ПВЗ, рабочая смена и работа с клиентами. Для зачёта нужно выполнить правильно четыре из пяти.</p>
 
-<!-- data-pass — процент для зачёта. data-answer у вопроса — номер правильного варианта (с 1).
-     Вопросы и варианты можно добавлять копированием. -->
+<!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
 <div class="quiz" data-pass="80">
-  <div class="quiz-q" data-answer="2">
-    <p class="quiz-question">[Вопрос 1?]</p>
-    <label class="quiz-option"><input type="radio"> <span>[Вариант А]</span></label>
-    <label class="quiz-option"><input type="radio"> <span>[Вариант Б — правильный]</span></label>
-    <label class="quiz-option"><input type="radio"> <span>[Вариант В]</span></label>
-    <p class="quiz-explain">[Пояснение: почему правильный ответ именно такой.]</p>
-  </div>
-  <div class="quiz-q" data-answer="1">
-    <p class="quiz-question">[Вопрос 2?]</p>
-    <label class="quiz-option"><input type="radio"> <span>[Вариант А — правильный]</span></label>
-    <label class="quiz-option"><input type="radio"> <span>[Вариант Б]</span></label>
-    <label class="quiz-option"><input type="radio"> <span>[Вариант В]</span></label>
-    <p class="quiz-explain">[Пояснение.]</p>
-  </div>
+
   <div class="quiz-q" data-answer="3">
-    <p class="quiz-question">[Вопрос 3?]</p>
-    <label class="quiz-option"><input type="radio"> <span>[Вариант А]</span></label>
-    <label class="quiz-option"><input type="radio"> <span>[Вариант Б]</span></label>
-    <label class="quiz-option"><input type="radio"> <span>[Вариант В — правильный]</span></label>
-    <p class="quiz-explain">[Пояснение.]</p>
+    <p class="quiz-question">Клиент подходит к стойке. Как поступите?</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Клиент</div>
+      <p>«Здравствуйте! Телефон сел, кода нет. Вот паспорт — заказ на Иванову Анну. Отдайте, пожалуйста, я очень спешу!»</p>
+    </div>
+    <label class="quiz-option"><input> <span>Найти заказ по фамилии и выдать — паспорт ведь совпадает</span></label>
+    <label class="quiz-option"><input> <span>Сказать «Без кода не выдам» и перейти к следующему клиенту</span></label>
+    <label class="quiz-option"><input> <span>Вежливо объяснить, что заказ выдаётся только по коду, и предложить зарядить телефон или вернуться с кодом</span></label>
+    <p class="quiz-explain">Заказ выдаётся <b>только по коду</b> — ни паспорт, ни фамилия его не заменяют. Но отказ должен звучать как следующий шаг, а не как тупик. Клиент спешит и давит — именно в таких ситуациях нужно быть особенно внимательным.</p>
   </div>
+
+  <div class="quiz-q" data-type="order">
+    <p class="quiz-question">Расставьте шаги выдачи заказа в правильном порядке</p>
+    <ol class="quiz-order">
+      <li data-pos="4">Завершить выдачу в системе</li>
+      <li data-pos="2">Отсканировать каждый товар</li>
+      <li data-pos="5">Попрощаться с клиентом</li>
+      <li data-pos="1">Найти заказ по коду клиента</li>
+      <li data-pos="3">Провести оплату, если выбрана «оплата при получении»</li>
+    </ol>
+    <p class="quiz-explain">Правильно: найти заказ → отсканировать товары → оплата → завершить выдачу → попрощаться. Главное — <b>клиент уходит только после завершения выдачи в системе</b>.</p>
+  </div>
+
+  <div class="quiz-q" data-type="input" data-answer="8:50|08:50|850|0850">
+    <p class="quiz-question">До скольких нужно быть на пункте в начале смены?</p>
+    <input class="quiz-input" type="text" inputmode="numeric" maxlength="5" placeholder="чч:мм" autocomplete="off" aria-label="Время прихода">
+    <p class="quiz-explain">Правильный ответ — <b>8:50</b>. И это время, когда вы уже на месте, а не когда подходите к двери. Первое дело утром — собрать возвраты, которые упали ночью.</p>
+  </div>
+
+  <div class="quiz-q" data-type="multi" data-answer="1,3,4,6,7">
+    <p class="quiz-question">Конец смены. Что из этого должно быть сделано, прежде чем уйти домой?</p>
+    <label class="quiz-option"><input> <span>Возвраты собраны</span></label>
+    <label class="quiz-option"><input> <span>Все заказы на складе выданы клиентам</span></label>
+    <label class="quiz-option"><input> <span>Коробки порезаны</span></label>
+    <label class="quiz-option"><input> <span>Пункт чистый</span></label>
+    <label class="quiz-option"><input> <span>Проведена полная инвентаризация склада</span></label>
+    <label class="quiz-option"><input> <span>Пустые тарники в перевозке не висят</span></label>
+    <label class="quiz-option"><input> <span>Обо всех потеряшках и прочих моментах сообщили в ТПС</span></label>
+    <p class="quiz-explain">В чек-листе закрытия пять пунктов: возвраты, коробки, чистота, тарники и сообщение в ТПС. Выдать все заказы невозможно — они ждут своих клиентов, а полная инвентаризация — не ежедневная задача. Для зачёта нужно отметить все пять и ничего лишнего.</p>
+  </div>
+
+  <div class="quiz-q" data-type="tf">
+    <p class="quiz-question">Разберитесь, где правда, а где миф</p>
+    <div class="quiz-tf" data-answer="false">Если переложить товар в другую ячейку руками, система узнает об этом сама</div>
+    <div class="quiz-tf" data-answer="true">Клиент может проверить товар на пункте до завершения выдачи</div>
+    <div class="quiz-tf" data-answer="false">Товар можно положить в коробку на отправку, а отсканировать потом</div>
+    <div class="quiz-tf" data-answer="true">Если не знаете ответа на вопрос клиента, лучше сказать «Сейчас уточню», чем придумать ответ</div>
+    <p class="quiz-explain">Для системы существует только то, что прошло через сканер: <b>сначала скан — потом действие</b>. Проверить товар до завершения выдачи — право клиента. А честное «уточню» всегда лучше неверной информации.</p>
+  </div>
+
   <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
 </div>
 
