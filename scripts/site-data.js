@@ -32,26 +32,6 @@
           { slug: 'basics-test', title: 'Тест: основы', type: 'quiz' },
         ],
       },
-      {
-        id: 'prevention',
-        title: '[Профилактика]',
-        description: '[Как работать, чтобы посылки не терялись]',
-        lessons: [
-          { slug: 'acceptance', title: '[Приёмка]', description: '[Короткое описание урока]' },
-          { slug: 'placement', title: '[Размещение]', description: '[Короткое описание урока]' },
-          { slug: 'handout', title: '[Выдача]', description: '[Короткое описание урока]' },
-          { slug: 'shift', title: '[Передача смены]', description: '[Короткое описание урока]' },
-          { slug: 'prevention-test', title: 'Тест: профилактика', type: 'quiz' },
-        ],
-      },
-      {
-        id: 'notfound',
-        title: '[Если не нашли]',
-        description: '[Что делать, когда посылку найти не удалось]',
-        lessons: [
-          { slug: 'notfound', title: '[Порядок действий]', description: '[Короткое описание урока]' },
-        ],
-      },
     ],
 
     // Справочник — не входит в обучение, открывается с главной и из меню
