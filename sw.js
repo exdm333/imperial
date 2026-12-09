@@ -8,6 +8,7 @@ async function listFiles() {
     './', 'index.html', 'manifest.webmanifest',
     'styles/main.css', 'scripts/main.js',
     'assets/favicon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
+    'assets/icons/maskable-512.png', 'assets/icons/apple-touch-icon.png',
   ];
 
   self.SITE.modules.forEach(m => m.lessons.forEach(l => files.push('pages/' + l.slug + '.html')));

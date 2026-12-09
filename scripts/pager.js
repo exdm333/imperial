@@ -39,8 +39,13 @@
       if (pager.getBoundingClientRect().top > window.innerHeight * 0.85) return;
       I.progress.markDone(page.slug);
       window.removeEventListener('scroll', checkRead);
+      window.removeEventListener('resize', checkRead);
     };
     window.addEventListener('scroll', checkRead, { passive: true });
+    window.addEventListener('resize', checkRead);
+    // Короткий урок помещается на экран целиком — прокрутки не будет, проверяем сразу
+    if (document.readyState === 'complete') checkRead();
+    else window.addEventListener('load', checkRead, { once: true });
   }
 
   // ---------- Нижняя панель (видна на телефоне/планшете, см. styles/docs.css) ----------

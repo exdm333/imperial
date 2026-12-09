@@ -35,14 +35,19 @@
       q.addEventListener('change', () => q.classList.remove('is-missing'));
     });
 
-    // Прошлый результат
-    const saved = I && slug ? I.progress.quizResult(slug) : null;
-    if (saved) {
-      const prev = document.createElement('p');
-      prev.className = 'quiz-prev';
+    // Прошлый результат (обновляется после каждой проверки)
+    let prev = null;
+    function showPrev() {
+      const saved = I && slug ? I.progress.quizResult(slug) : null;
+      if (!saved) return;
+      if (!prev) {
+        prev = document.createElement('p');
+        prev.className = 'quiz-prev';
+        quiz.prepend(prev);
+      }
       prev.innerHTML = `Ваш прошлый результат: <span class="badge${saved.passed ? ' badge--done' : ''}">${saved.score} из ${saved.total}${saved.passed ? ' · сдан' : ''}</span>`;
-      quiz.prepend(prev);
     }
+    showPrev();
 
     const result = document.createElement('div');
     result.className = 'quiz-result';
@@ -95,6 +100,7 @@
     }
 
     function reset() {
+      showPrev();
       quiz.classList.remove('is-checked');
       quiz.querySelectorAll('.quiz-option').forEach(opt => {
         opt.classList.remove('is-correct', 'is-wrong');

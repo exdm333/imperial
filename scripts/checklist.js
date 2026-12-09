@@ -4,9 +4,11 @@
   if (!boxes.length) return;
 
   const KEY = 'imperial-checklist:' + location.pathname;
-  const fill = document.querySelector('.progress-fill');
-  const text = document.querySelector('.progress-text');
-  const reset = document.querySelector('.checklist-reset');
+  // Ищем внутри .checklist-bar: в боковом меню выше по странице есть своя .progress-fill
+  const bar = document.querySelector('.checklist-bar') || document;
+  const fill = bar.querySelector('.progress-fill');
+  const text = bar.querySelector('.progress-text');
+  const reset = bar.querySelector('.checklist-reset');
 
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }

@@ -21,13 +21,13 @@
     <div class="search-box" role="dialog" aria-modal="true" aria-label="Поиск">
       <div class="search-field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input class="search-input" type="search" placeholder="Что ищем? Например: соседние ячейки" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <input class="search-input" type="search" placeholder="Что ищем?" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <button class="search-close" type="button">Отмена</button>
       </div>
       <ul class="search-results" role="listbox"></ul>
       <div class="search-footer">
         <span class="keys"><kbd>${I.icon('arrow-up')}</kbd> <kbd>${I.icon('arrow-down')}</kbd> выбрать · <kbd>Enter</kbd> открыть · <kbd>Esc</kbd> закрыть</span>
-        <span class="note">${canFetch ? '' : 'С диска — поиск только по названиям'}</span>
+        <span class="note">${canFetch ? '' : 'Сайт открыт с диска — ищу только по названиям'}</span>
       </div>
     </div>`;
   document.body.appendChild(modal);
@@ -151,19 +151,34 @@
   // ---------- Поиск ----------
   const normalize = s => s.toLowerCase().replace(/ё/g, 'е');
 
+  const splitWords = query => normalize(query).split(/[^a-zа-я0-9]+/).filter(Boolean);
+
   // Отрезаем окончание у длинных слов: «потеряшку» найдёт и «потеряшка», и «потеряшки»
-  function stems(query) {
-    return normalize(query).split(/[^a-zа-я0-9]+/).filter(Boolean)
-      .map(w => (w.length > 5 ? w.slice(0, w.length - 2) : w));
-  }
+  const stem = w => (w.length > 5 ? w.slice(0, w.length - 2) : w);
+  const stems = query => splitWords(query).map(stem);
 
   const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  function highlight(text, words) {
-    const html = I.escapeHtml(text);
-    if (!words.length) return html;
-    const re = new RegExp('(' + words.map(escapeRegExp).join('|') + ')', 'gi');
-    return html.replace(re, '<mark>$1</mark>');
+  // Совпадения ищем в исходном тексте и только потом экранируем — иначе запрос «39» или «amp»
+  // попадал бы внутрь &#39; / &amp; и ломал разметку. normalize не меняет длину, так что позиции совпадают
+  function highlight(text, query) {
+    const words = splitWords(query);
+    if (!words.length) return I.escapeHtml(text);
+    // У длинных слов окончание отрезано (см. stem) — подсвечиваем до конца слова, вместе с окончанием.
+    // Короткие («о», «39») — ровно то, что ввели, иначе «о» в середине слова выделяла бы его хвост
+    const patterns = words
+      .sort((a, b) => stem(b).length - stem(a).length)
+      .map(w => (stem(w) === w ? escapeRegExp(w) : escapeRegExp(stem(w)) + '[a-zа-я0-9]*'));
+    const re = new RegExp(patterns.join('|'), 'g');
+    const lower = normalize(text);
+    let html = '';
+    let last = 0;
+    for (const m of lower.matchAll(re)) {
+      const end = m.index + m[0].length;
+      html += I.escapeHtml(text.slice(last, m.index)) + '<mark>' + I.escapeHtml(text.slice(m.index, end)) + '</mark>';
+      last = end;
+    }
+    return html + I.escapeHtml(text.slice(last));
   }
 
   function snippet(text, words) {
@@ -215,14 +230,14 @@
       results = search(q).map(({ entry, words }) => ({
         url: entry.url,
         path: entry.path,
-        titleHtml: highlight(entry.title, words),
-        headingHtml: entry.heading ? highlight(entry.heading, words) : '',
-        snippetHtml: entry.text.trim() ? highlight(snippet(entry.text, words), words) : '',
+        titleHtml: highlight(entry.title, q),
+        headingHtml: entry.heading ? highlight(entry.heading, q) : '',
+        snippetHtml: entry.text.trim() ? highlight(snippet(entry.text, words), q) : '',
       }));
     }
 
     if (!results.length) {
-      list.innerHTML = `<li class="search-empty">Ничего не нашлось по запросу «${I.escapeHtml(q)}».<br>Попробуйте другое слово.</li>`;
+      list.innerHTML = `<li class="search-empty">Ничего не нашлось по запросу «${I.escapeHtml(q)}».</li>`;
       return;
     }
 
