@@ -1,22 +1,75 @@
-// Главная: прогресс обучения, кнопка «Продолжить», карточки модулей, ссылки справочника.
+// Главная: кольцо прогресса, «Продолжить», цифры, модули, справочник, тесты, совет дня.
 // Всё строится из scripts/site-data.js — при добавлении урока главная обновится сама.
 (function () {
   const I = window.Imperial;
   const modulesEl = document.querySelector('[data-hub-modules]');
   if (!I || !modulesEl) return;
 
-  const fill = document.querySelector('[data-hub-progress-fill]');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ring = document.querySelector('[data-hub-ring]');
   const percentEl = document.querySelector('[data-hub-progress-text]');
+  const ringMeta = document.querySelector('[data-hub-ring-meta]');
+  const nextTitle = document.querySelector('[data-hub-next-title]');
   const continueBtn = document.querySelector('[data-hub-continue]');
   const referenceEl = document.querySelector('[data-hub-reference]');
+  const testsEl = document.querySelector('[data-hub-tests]');
+  const testsCard = document.querySelector('[data-hub-tests-card]');
   const resetBtn = document.querySelector('[data-progress-reset]');
+  const quizzes = I.lessons.filter(l => l.type === 'quiz');
+
+  // 1 урок, 2 урока, 5 уроков
+  function plural(n, forms) {
+    const a = n % 10, b = n % 100;
+    return forms[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2];
+  }
+
+  // Цифры в главном экране; data-count подхватит counter.js (он загружается позже)
+  const counts = {
+    modules: [I.site.modules.length, ['модуль', 'модуля', 'модулей']],
+    lessons: [I.lessons.length - quizzes.length, ['урок', 'урока', 'уроков']],
+    tests: [quizzes.length, ['тест', 'теста', 'тестов']],
+    reference: [I.reference.length, ['раздел справочника', 'раздела справочника', 'разделов справочника']],
+  };
+  document.querySelectorAll('[data-hub-stat]').forEach(el => {
+    const [n, forms] = counts[el.dataset.hubStat] || [];
+    if (n === undefined) return;
+    const num = el.querySelector('b');
+    num.dataset.count = n;
+    num.textContent = n;
+    el.querySelector('span').textContent = plural(n, forms);
+  });
+
+  // Процент в кольце считается синхронно с заполнением (задержка и длительность — как у .ring-fill в hub.css)
+  function countPercent(to) {
+    const from = parseInt(percentEl.textContent, 10) || 0;
+    if (reduceMotion.matches || from === to) {
+      percentEl.textContent = to + '%';
+      return;
+    }
+    const start = performance.now() + 600;
+    function frame(now) {
+      const t = Math.min(Math.max((now - start) / 1400, 0), 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      percentEl.textContent = Math.round(from + (to - from) * eased) + '%';
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
 
   function render() {
     const overall = I.progress.overall();
     const next = I.progress.next();
 
-    if (fill) fill.style.width = overall.percent + '%';
-    if (percentEl) percentEl.textContent = overall.percent + '%';
+    if (ring) {
+      ring.classList.toggle('is-empty', overall.percent === 0);
+      // Двойной кадр — чтобы заполнение анимировалось и при первой отрисовке
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        ring.style.strokeDashoffset = 100 - overall.percent;
+      }));
+    }
+    if (percentEl) countPercent(overall.percent);
+    if (ringMeta) ringMeta.textContent = `${overall.done} из ${overall.total} пройдено`;
+    if (nextTitle) nextTitle.textContent = next ? stripBrackets(next.title) : 'Обучение завершено';
 
     if (continueBtn) {
       const target = next || I.lessons[0];
@@ -35,8 +88,8 @@
         : '<span class="badge">Тест не пройден</span>';
 
       return `
-        <a class="module-card${stats.done === stats.total ? ' is-complete' : ''}" href="${I.url(nextInModule.slug)}">
-          <div class="module-num">${String(i + 1).padStart(2, '0')}</div>
+        <a class="module-card${stats.done === stats.total ? ' is-complete' : ''}" href="${I.url(nextInModule.slug)}" data-spot>
+          <div class="module-top"><div class="module-num">${String(i + 1).padStart(2, '0')}</div><span class="module-go">${I.icon('arrow-right')}</span></div>
           <h3>${module.title}</h3>
           <p>${module.description || ''}</p>
           <div class="module-meta"><span>${stats.done} из ${stats.total} пройдено</span>${badge}</div>
@@ -48,6 +101,17 @@
       referenceEl.innerHTML = I.reference
         .map(page => `<li><a href="${I.url(page.slug)}">${I.icon(page.icon)}${page.title}</a></li>`)
         .join('');
+    }
+
+    if (testsEl) {
+      if (testsCard) testsCard.hidden = !quizzes.length;
+      testsEl.innerHTML = quizzes.map(test => {
+        const r = I.progress.quizResult(test.slug);
+        const badge = r
+          ? `<span class="badge${r.passed ? ' badge--done' : ''}">${r.score}/${r.total}</span>`
+          : '<span class="badge">не пройден</span>';
+        return `<li><a href="${I.url(test.slug)}">${I.icon('list-checks')}<span>${stripBrackets(test.module.title)}</span>${badge}</a></li>`;
+      }).join('');
     }
   }
 
@@ -62,4 +126,47 @@
 
   render();
   document.addEventListener('imperial:progress', render);
+
+  // ---------- Совет дня ----------
+  const tipEl = document.querySelector('[data-hub-tip]');
+  const tipNext = document.querySelector('[data-hub-tip-next]');
+  const tips = [...document.querySelectorAll('[data-hub-tips] li')].map(li => li.textContent.trim());
+  if (tipEl && tips.length) {
+    const day = Math.floor(Date.now() / 86400000);
+    let tipIndex = day % tips.length;
+    tipEl.textContent = tips[tipIndex];
+
+    if (tipNext && tips.length > 1) {
+      tipNext.hidden = false;
+      tipNext.addEventListener('click', () => {
+        tipIndex = (tipIndex + 1) % tips.length;
+        if (reduceMotion.matches) {
+          tipEl.textContent = tips[tipIndex];
+          return;
+        }
+        tipEl.getAnimations().forEach(a => a.finish());
+        const opts = { duration: 180, easing: 'ease-in' };
+        tipEl.animate({ opacity: [1, 0], transform: ['none', 'translateY(-8px)'] }, opts).finished.then(() => {
+          tipEl.textContent = tips[tipIndex];
+          tipEl.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 260, easing: 'cubic-bezier(.22, .61, .36, 1)' });
+        });
+      });
+    }
+  }
+
+  // ---------- Подсветка карточек за курсором (только мышь) ----------
+  if (matchMedia('(hover: hover)').matches) {
+    let frame = 0;
+    document.addEventListener('pointermove', e => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const card = e.target.closest && e.target.closest('[data-spot]');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+      });
+    }, { passive: true });
+  }
 })();

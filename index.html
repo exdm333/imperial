@@ -48,17 +48,42 @@
 
 <!-- ======================= ГЛАВНЫЙ ЭКРАН ======================= -->
 <section class="hero">
-  <div class="container">
-    <div class="hero-badge">База знаний</div>
-    <h1 class="hero-title">IMPERIAL<em>Academy</em></h1>
-    <div class="hero-line"></div>
-    <p class="hero-sub">Всё необходимое для работы в IMPERIAL PVZ - от первых шагов до мастерства.</p>
-    <div class="hero-actions">
-      <button class="hub-search" data-search-open type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        Найти ответ…
-        <kbd>Ctrl K</kbd>
-      </button>
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-badge">База знаний</div>
+      <h1 class="hero-title">IMPERIAL<em>Academy</em></h1>
+      <div class="hero-line"></div>
+      <p class="hero-sub">Всё необходимое для работы в IMPERIAL PVZ — от первых шагов до мастерства.</p>
+      <div class="hero-actions">
+        <button class="hub-search" data-search-open type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          Найти ответ…
+          <kbd>Ctrl K</kbd>
+        </button>
+      </div>
+      <!-- Числа и подписи считает scripts/hub.js по site-data.js -->
+      <div class="hero-stats">
+        <div data-hub-stat="modules"><b>0</b><span>модулей</span></div>
+        <div data-hub-stat="lessons"><b>0</b><span>уроков</span></div>
+        <div data-hub-stat="tests"><b>0</b><span>тестов</span></div>
+        <div data-hub-stat="reference"><b>0</b><span>разделов справочника</span></div>
+      </div>
+    </div>
+
+    <div class="hero-panel" data-spot>
+      <div class="hero-panel-title">Ваш прогресс</div>
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-track" cx="60" cy="60" r="52" pathLength="100"/>
+          <circle class="ring-fill is-empty" cx="60" cy="60" r="52" pathLength="100" data-hub-ring/>
+        </svg>
+        <div class="ring-value"><b data-hub-progress-text>0%</b><span data-hub-ring-meta>пройдено</span></div>
+      </div>
+      <div class="hero-panel-next">
+        <span>Следующий шаг</span>
+        <b data-hub-next-title>Знакомство с платформой</b>
+      </div>
+      <a class="btn btn--gold" data-hub-continue href="pages/intro.html"><span data-label>Начать обучение</span> <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></a>
     </div>
   </div>
 </section>
@@ -66,37 +91,71 @@
 
 <main id="main">
 
-<!-- ======================= ТРИ ПУТИ ======================= -->
+<!-- ======================= БЫСТРЫЙ ДОСТУП ======================= -->
 <section class="section">
   <div class="container">
     <div class="paths" data-stagger>
 
-      <div class="path-card path-card--learn">
-        <div class="path-icon" aria-hidden="true"><span class="icon icon--graduation"></span></div>
-        <h3>Обучение</h3>
-        <p>Пройдите модули по порядку — от основ до действий. В конце модулей — короткие тесты.</p>
-        <div class="path-progress">
-          <div class="progress"><div class="progress-fill" data-hub-progress-fill></div></div>
-          <b data-hub-progress-text>0%</b>
-        </div>
-        <a class="btn btn--gold" data-hub-continue href="pages/intro.html"><span data-label>Начать обучение</span> <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></a>
-      </div>
-
-      <div class="path-card">
+      <div class="path-card" data-spot>
         <div class="path-icon" aria-hidden="true"><span class="icon icon--book"></span></div>
         <h3>Справочник</h3>
         <p>Ответы на вопросы, рабочие инструкции и полезная информация в одном месте.</p>
         <ul class="path-links" data-hub-reference></ul>
       </div>
 
-      <a class="path-card path-card--urgent" href="pages/algorithm.html">
-        <div class="path-icon" aria-hidden="true"><span class="icon icon--zap"></span></div>
-        <h3>Ищу потеряшку прямо сейчас</h3>
-        <p>Пошаговый алгоритм поиска — откройте и действуйте по шагам.</p>
-        <span class="btn btn--ghost">Открыть алгоритм <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></span>
+      <a class="path-card path-card--shift" href="pages/work_shift.html" data-spot>
+        <div class="path-icon" aria-hidden="true"><span class="icon icon--clock"></span></div>
+        <h3>Шпаргалка смены</h3>
+        <ul class="shift-mini">
+          <li><b>08:50</b><span>Вы уже на пункте</span></li>
+          <li><b>Утро</b><span>Собрать ночные возвраты</span></li>
+          <li><b>Вечер</b><span>5 пунктов закрытия смены</span></li>
+        </ul>
+        <span class="btn btn--ghost">Открыть чек-лист <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></span>
       </a>
 
+      <div class="path-card" data-spot data-hub-tests-card>
+        <div class="path-icon" aria-hidden="true"><span class="icon icon--list-checks"></span></div>
+        <h3>Тесты</h3>
+        <p>Проверьте себя после каждого модуля. Результаты сохраняются.</p>
+        <ul class="path-links" data-hub-tests></ul>
+      </div>
+
     </div>
+  </div>
+</section>
+
+
+<!-- ======================= ПУТЬ ОБУЧЕНИЯ ======================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal="head">
+      <div class="section-num">01</div>
+      <h2 class="section-title"><small>Как это работает</small>Путь обучения</h2>
+    </div>
+
+    <ol class="journey" data-stagger>
+      <li>
+        <div class="journey-dot" aria-hidden="true"><span class="icon icon--book"></span></div>
+        <h4>Изучите урок</h4>
+        <p>Короткие уроки с примерами и скриншотами — из реальной работы нашего пункта.</p>
+      </li>
+      <li>
+        <div class="journey-dot" aria-hidden="true"><span class="icon icon--check"></span></div>
+        <h4>Дочитайте до конца</h4>
+        <p>Урок засчитается сам. Прогресс сохраняется на устройстве — можно продолжить с того же места.</p>
+      </li>
+      <li>
+        <div class="journey-dot" aria-hidden="true"><span class="icon icon--list-checks"></span></div>
+        <h4>Пройдите тест</h4>
+        <p>В конце модуля — короткий тест с разными типами заданий.</p>
+      </li>
+      <li>
+        <div class="journey-dot" aria-hidden="true"><span class="icon icon--graduation"></span></div>
+        <h4>Получите зачёт</h4>
+        <p>Модуль засчитан — переходите к следующему.</p>
+      </li>
+    </ol>
   </div>
 </section>
 
@@ -105,15 +164,56 @@
 <section class="section section--alt" id="modules">
   <div class="container">
     <div class="section-head" data-reveal="head">
-      <div class="section-num">01</div>
+      <div class="section-num">02</div>
       <h2 class="section-title"><small>Программа обучения</small>Модули</h2>
     </div>
 
-    <div class="module-grid" data-hub-modules></div>
+    <div class="module-grid" data-hub-modules data-stagger></div>
 
     <div class="hub-actions">
-      <span class="muted">Прогресс хранится на Вашем устройстве.</span>
+      <span class="muted">Прогресс хранится на вашем устройстве.</span>
       <button class="link-btn" data-progress-reset type="button">Сбросить прогресс</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================= ЗОЛОТЫЕ ПРАВИЛА ======================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal="head">
+      <div class="section-num">03</div>
+      <h2 class="section-title"><small>Запомните главное</small>Золотые правила</h2>
+    </div>
+
+    <div class="grid-3 rules" data-stagger>
+      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--check"></span></div><h4>Сначала скан</h4><p>Любое действие с товаром — через сканер. Без скана для системы ничего не произошло.</p></div>
+      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--shield"></span></div><h4>Заказ — только по коду</h4><p>Ни фамилия, ни паспорт, ни «я спешу» не заменяют код получения.</p></div>
+      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--users"></span></div><h4>Клиент уходит последним</h4><p>Только когда выдача и оплата завершены в системе.</p></div>
+      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--clock"></span></div><h4>На месте до 8:50</h4><p>Утро — самое спокойное время. Используйте его, чтобы собрать ночные возвраты.</p></div>
+      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--phone"></span></div><h4>Обо всём — в ТПС</h4><p>Потеряшки, расхождения, странные ситуации — сразу и без исключений.</p></div>
+      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--help"></span></div><h4>Не уверены — спросите</h4><p>Лучше уточнить у старшего, чем исправлять ошибку потом.</p></div>
+    </div>
+
+    <!-- Совет дня: скрипт берёт один пункт из списка на день. Советы можно дописывать. -->
+    <div class="tip-card" data-reveal>
+      <div class="tip-icon" aria-hidden="true"><span class="icon icon--lightbulb"></span></div>
+      <div class="tip-body">
+        <div class="tip-label">Совет дня</div>
+        <p class="tip-text" data-hub-tip aria-live="polite">Десять секунд проверки при размещении экономят час поисков потом.</p>
+      </div>
+      <button class="icon-btn" data-hub-tip-next type="button" aria-label="Следующий совет" hidden><span class="icon icon--arrow-right" aria-hidden="true"></span></button>
+      <ul data-hub-tips hidden>
+        <li>Десять секунд проверки при размещении экономят час поисков потом.</li>
+        <li>Сначала скан — потом в коробку. Без скана товар останется на ПВЗ и станет потеряшкой.</li>
+        <li>Называйте клиенту не проблему, а следующий шаг: «Заказ придёт завтра, вам напишут».</li>
+        <li>Фотографируйте повреждения сразу при приёмке — пригодится, если придёт претензия.</li>
+        <li>Заглядывайте в новости Турбо ПВЗ в начале каждой смены: правила меняются.</li>
+        <li>Не знаете ответа — скажите «Сейчас уточню». Это лучше, чем неверная информация.</li>
+        <li>Всё, что сделано утром до наплыва клиентов, не придётся делать в спешке вечером.</li>
+        <li>Клиент вошёл — поздоровайтесь, даже если заняты. «Здравствуйте, минутку!» лучше молчания.</li>
+        <li>Перекладываете товар в другую ячейку — сначала отметьте это в системе.</li>
+      </ul>
     </div>
   </div>
 </section>
