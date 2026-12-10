@@ -130,7 +130,7 @@ html.js .journey.is-visible::before { transform: none; }
 }
 .module-card.is-complete { border-color: var(--accent-line); }
 .module-top { display: flex; align-items: flex-start; justify-content: space-between; }
-.module-num { font-size: 44px; font-weight: 800; line-height: .9; color: transparent; -webkit-text-stroke: 1.2px var(--gold-ui); transition: color var(--dur) var(--ease-out); }
+.module-num { font-size: 44px; font-weight: 800; line-height: .9; color: var(--surface); -webkit-text-stroke: 2.4px var(--gold-ui); paint-order: stroke fill; transition: color var(--dur) var(--ease-out); }
 .module-go {
   width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); color: var(--accent); font-size: 18px;
@@ -199,7 +199,7 @@ html.js .journey.is-visible::before { transform: none; }
   .path-card:hover .path-icon { transform: scale(1.08) rotate(-6deg); }
   .path-links a:hover { background: var(--surface-2); }
   [data-spot]:hover::after { opacity: 1; }
-  .module-card:hover .module-num { color: var(--accent-soft); }
+  .module-card:hover .module-num { color: color-mix(in srgb, var(--gold) 22%, var(--surface)); }
   .module-card:hover .module-go { transform: translateX(4px); border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
   .rules .card:hover .card-icon { transform: scale(1.1) rotate(-6deg); }
 }
