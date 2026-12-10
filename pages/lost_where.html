@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Где искать в первую очередь — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Где искать в первую очередь</h1>
+<p class="lead">Потеряшка — это товар, который по системе лежит на пункте, но на своём месте его нет. Хорошая новость: почти всегда он где-то рядом. Разберём, куда смотреть в первую очередь.</p>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">В этом уроке</div>
+  <ul class="list">
+    <li>почему товары «теряются» на пункте</li>
+    <li>как проверять похожие номера ячеек — с тренажёром</li>
+    <li>соседние ячейки и зона габарита</li>
+  </ul>
+</div>
+
+<h2>Почему товар теряется</h2>
+<p>Товар не исчезает сам по себе. Почти всегда его просто положили не туда. Четыре самые частые причины:</p>
+
+<div class="grid-3" data-stagger>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--swap"></span></div>
+    <h4>Перепутали цифру</h4>
+    <p>Услышали «двести тридцать три», а положили в 133 или 333.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--grid"></span></div>
+    <h4>Положили рядом</h4>
+    <p>Товар оказался в соседней ячейке или провалился за полку.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--package"></span></div>
+    <h4>Унесли в габарит</h4>
+    <p>Товар не влез в ячейку, и его поставили к крупным коробкам.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--undo"></span></div>
+    <h4>Ушёл с чужим заказом</h4>
+    <p>Его отдали клиенту вместе с другим заказом или по ошибке упаковали в коробку на отправку. Об этом — в уроке <a href="lost_algorithm.html">«Алгоритм поиска»</a>.</p>
+  </div>
+</div>
+
+<h2>Похожие номера ячеек</h2>
+<p>Когда Турбо ПВЗ озвучивает ячейку, легко ослышаться или ошибиться в одной цифре — особенно в спешке. Поэтому первым делом проверьте ячейки, номера которых <b>похожи на нужную</b>.</p>
+<p>Например, товар должен лежать в ячейке <b>233</b>. Вот как могли ошибиться:</p>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Ошибка</th><th>Что произошло</th><th>Что проверить</th></tr></thead>
+    <tbody>
+      <tr><td><b>Другая первая цифра</b></td><td data-label="Что произошло">Перепутали «двести» с «сто» или «триста»</td><td data-label="Что проверить">133, 333, 433, 533 …</td></tr>
+      <tr><td><b>Другая цифра в середине</b></td><td data-label="Что произошло">Ослышались в десятках</td><td data-label="Что проверить">203, 213, 223, 243 …</td></tr>
+      <tr><td><b>Другая последняя цифра</b></td><td data-label="Что произошло">Ошиблись в единицах — часто это ячейка рядом</td><td data-label="Что проверить">231, 232, 234, 235 …</td></tr>
+      <tr><td><b>Пропущена цифра</b></td><td data-label="Что произошло">Услышали только «тридцать три» или «двадцать три»</td><td data-label="Что проверить">33, 23</td></tr>
+      <tr><td><b>Переставлены цифры</b></td><td data-label="Что произошло">Цифры правильные, но не в том порядке</td><td data-label="Что проверить">323, 332</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Тренажёр: какие ячейки проверить</h3>
+<p>Введите номер ячейки, в которой должна лежать потеряшка, — и увидите все похожие номера. Им можно пользоваться и на смене.</p>
+
+<div class="cell-helper" data-cell-helper>
+  <label class="cell-helper-field">
+    <span>Номер ячейки</span>
+    <input type="text" inputmode="numeric" maxlength="5" value="233" autocomplete="off">
+  </label>
+  <div class="cell-helper-result" data-cell-result aria-live="polite"></div>
+</div>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">Фишка</div>
+  Не проверяйте всё подряд. Начните с ячеек, которые <b>ближе всего физически</b>, и с самых «созвучных» номеров: 133, 333, 33, 23.
+</div>
+
+<h2>Соседние ячейки</h2>
+<p>Если среди похожих номеров товара нет, осмотрите всё <b>вокруг нужной ячейки</b>. В спешке товар часто кладут «на соседнюю полку» или он съезжает при раскладке.</p>
+
+<ol class="steps" data-stagger>
+  <li><b>Слева и справа</b>Ячейки на той же полке по обе стороны от нужной.</li>
+  <li><b>Сверху и снизу</b>Полки над и под нужной ячейкой — особенно нижняя: туда товары падают.</li>
+  <li><b>В глубине ячейки</b>Отодвиньте другие товары: маленький пакет мог оказаться позади или внутри большого.</li>
+  <li><b>За и под стеллажом</b>Посветите фонариком телефона: товар мог провалиться в щель между полкой и стеной.</li>
+</ol>
+
+<h2>Зона габарита</h2>
+<p><b>Габарит</b> — место, где хранятся крупные товары, которые не помещаются в обычные ячейки. Сюда потеряшки попадают двумя путями:</p>
+<ul class="list">
+  <li><b>товар не влез в ячейку</b>, и его унесли к крупным коробкам — а в системе ячейку не поменяли;</li>
+  <li><b>маленький товар затерялся</b> среди больших коробок или оказался прижат ими.</li>
+</ul>
+<p>Осмотрите габарит внимательно: заглядывайте между коробками и под них, проверяйте штрихкоды, а не только внешний вид.</p>
+
+<div class="callout callout--danger" data-reveal="left">
+  <div class="callout-title">Частая ошибка</div>
+  Найти товар и просто положить его на правильное место. <b>Сначала отсканируйте товар и ячейку</b>, иначе система не узнает, где он теперь лежит.
+</div>
+
+<h2>Итог</h2>
+<ul class="list" data-stagger>
+  <li>Потеряшка почти всегда на пункте — её просто положили не туда.</li>
+  <li>Сначала — <b>похожие номера</b>: другая цифра, пропущенная цифра, переставленные цифры.</li>
+  <li>Потом — <b>соседние ячейки</b>: слева, справа, сверху, снизу, в глубине и за стеллажом.</li>
+  <li>Не забудьте про <b>габарит</b>.</li>
+</ul>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

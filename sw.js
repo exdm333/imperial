@@ -1,4 +1,4 @@
-const VERSION = 'v5';
+const VERSION = 'v7';
 const CACHE = 'imperial-' + VERSION;
 
 importScripts('scripts/site-data.js');

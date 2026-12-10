@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Архив перевозок — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Архив перевозок</h1>
+<p class="lead">Когда товары принимают по два сразу — в обе руки, — их легко перепутать местами. Архив перевозок помогает понять, с каким товаром «поменялась» потеряшка, и найти её за пару минут.</p>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">В этом уроке</div>
+  <ul class="list">
+    <li>как товары меняются ячейками при приёмке «в обе руки»</li>
+    <li>что такое архив перевозок и чем он помогает</li>
+    <li>пошаговый поиск по времени приёмки</li>
+  </ul>
+</div>
+
+<h2>Как это происходит</h2>
+<p>Курьер привёз много товаров, вы торопитесь и сканируете сразу два: один в левой руке, другой в правой. Турбо ПВЗ называет две ячейки, вы идёте раскладывать — и <b>кладёте товары наоборот</b>.</p>
+
+<div class="swap-demo" data-reveal>
+  <div class="swap-side">
+    <div class="swap-item"><span class="icon icon--package" aria-hidden="true"></span>Товар А</div>
+    <div class="swap-item"><span class="icon icon--package" aria-hidden="true"></span>Товар Б</div>
+  </div>
+  <div class="swap-lines" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path class="swap-line swap-line--ok" d="M0 25 L100 25"/>
+      <path class="swap-line swap-line--ok" d="M0 75 L100 75"/>
+    </svg>
+    <svg class="swap-lines-bad" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path class="swap-line swap-line--bad" d="M0 25 C50 25 50 75 100 75"/>
+      <path class="swap-line swap-line--bad" d="M0 75 C50 75 50 25 100 25"/>
+    </svg>
+  </div>
+  <div class="swap-side">
+    <div class="swap-cell">Ячейка <b>233</b></div>
+    <div class="swap-cell">Ячейка <b>517</b></div>
+  </div>
+  <div class="swap-legend">
+    <span><i class="swap-key swap-key--ok"></i>Как должно быть: А → 233, Б → 517</span>
+    <span><i class="swap-key swap-key--bad"></i>Что случилось: А → 517, Б → 233</span>
+  </div>
+</div>
+
+<p>В итоге <b>оба</b> товара лежат не на своих местах. Потеряшка А — в ячейке товара Б. Значит, если узнать, какой товар принимали вместе с потеряшкой, станет понятно, где её искать.</p>
+
+<h2>Что такое архив перевозок</h2>
+<p>Это история приёмки в Турбо ПВЗ: какие товары приняли, <b>в какое время</b> и в какие ячейки их распределили. По времени видно, какие товары сканировались рядом с потеряшкой — секунда в секунду.</p>
+<div class="shot">Скриншот архива перевозок</div>
+
+<h2>Как искать по архиву</h2>
+<ol class="steps" data-stagger>
+  <li><b>Найдите потеряшку в архиве</b>Откройте архив перевозок и найдите поставку, в которой пришла потеряшка. Запомните точное время её приёмки.</li>
+  <li><b>Посмотрите соседей по времени</b>Найдите товары, которые приняли <b>сразу до и сразу после</b> потеряшки — с разницей в несколько секунд. Это кандидаты на «обмен».</li>
+  <li><b>Проверьте их ячейки</b>Откройте ячейки этих товаров. Если потеряшка там — значит, товары перепутали местами.</li>
+  <li><b>Найдите и второй товар</b>Скорее всего, «напарник» потеряшки лежит в её ячейке. Проверьте — и переложите оба товара через сканер.</li>
+</ol>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">Фишка</div>
+  Если «напарник» потеряшки тоже не на своём месте — это почти наверняка обмен. Найдите одного — найдёте и второго.
+</div>
+
+<div class="callout callout--important" data-reveal="left">
+  <div class="callout-title">Профилактика</div>
+  Лучший способ не искать — не терять. При приёмке <b>берите по одному товару</b>: отсканировали, положили, взяли следующий. Это почти не медленнее, но ячейки не перепутаются.
+</div>
+
+<h2>Итог</h2>
+<ul class="list" data-stagger>
+  <li>Приёмка «в обе руки» — частая причина, по которой товары меняются ячейками.</li>
+  <li>В архиве перевозок по времени видно, какой товар принимали вместе с потеряшкой.</li>
+  <li>Проверьте ячейку «напарника»: потеряшка, скорее всего, там, а «напарник» — в её ячейке.</li>
+  <li>Принимайте по одному товару — и такие поиски не понадобятся.</li>
+</ul>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>
