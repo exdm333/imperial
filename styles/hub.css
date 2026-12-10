@@ -51,9 +51,9 @@
   transition: stroke-dashoffset 1.4s var(--ease-out) .6s, opacity .3s;
 }
 .ring-fill.is-empty { opacity: 0; }
-.ring-value { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ring-value b { color: var(--accent); font-size: 42px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.ring-value span { margin-top: 4px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ring-value { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20%; text-align: center; }
+.ring-value b { color: var(--accent); font-size: 40px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.ring-value span { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; }
 
 /* ---------- Быстрый доступ ---------- */
 .paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -217,8 +217,8 @@ html.js .journey.is-visible::before { transform: none; }
 @media (max-width: 600px) {
   .hero-stats { grid-template-columns: repeat(2, auto); }
   .hero-panel { max-width: none; padding: 24px 20px; }
-  .ring { width: 150px; height: 150px; }
-  .ring-value b { font-size: 36px; }
+  .ring { width: 168px; height: 168px; }
+  .ring-value b { font-size: 34px; }
   .paths { grid-template-columns: 1fr; }
   .path-card { padding: 22px; }
   .hub-search kbd { display: none; }

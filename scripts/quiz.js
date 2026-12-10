@@ -9,6 +9,9 @@
 //   order     — по порядку: <ol class="quiz-order"><li data-pos="2">…</li></ol>, пункты в HTML — вперемешку
 //   tf        — верно / неверно: <div class="quiz-tf" data-answer="true">Утверждение</div> …
 //   input     — вписать ответ: <input class="quiz-input">, data-answer="8:50|08:50" (варианты через |)
+//               data-format="time"   — время: двоеточие ставится само, «08:50» и «8:50» считаются одним ответом
+//               data-format="number" — только цифры, data-format="text" — только буквы
+//               data-max="5"         — максимум символов в поле
 (function () {
   const I = window.Imperial;
   const quizzes = document.querySelectorAll('.quiz');
@@ -67,6 +70,32 @@
 
   const numbers = str => String(str).split(',').map(n => parseInt(n, 10) - 1);
   const normalize = str => String(str).trim().toLowerCase().replace(/\s+/g, '').replace(/[.,-]/g, ':');
+
+  // Форматы поля «вписать ответ»: clean — чистит ввод, key — приводит ответ к виду для сравнения
+  const FORMATS = {
+    time: {
+      max: 5,
+      mode: 'numeric',
+      clean(value, deleting) {
+        const short = value.match(/^(\d):(\d{0,2})/); // «8:50» — час одной цифрой
+        if (short) return `${short[1]}:${short[2]}`;
+        const digits = value.replace(/\D/g, '').slice(0, 4);
+        // При стирании не возвращаем двоеточие — иначе «08:» не удалить
+        return digits.length > 2 || (digits.length === 2 && !deleting) ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
+      },
+      key: value => value.replace(/\D/g, '').replace(/^0+(?=\d)/, ''),
+    },
+    number: {
+      mode: 'numeric',
+      clean: value => value.replace(/\D/g, ''),
+      key: value => value.replace(/^0+(?=\d)/, ''),
+    },
+    text: {
+      mode: 'text',
+      clean: value => value.replace(/[^\p{L}\s-]/gu, ''),
+      key: value => value.trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' '),
+    },
+  };
   const initialOrder = new WeakMap();
 
   function renumber(list) {
@@ -171,11 +200,24 @@
     },
     input: {
       hint: 'Впишите ответ',
-      setup() {},
+      setup(q) {
+        const input = q.querySelector('.quiz-input');
+        const format = FORMATS[q.dataset.format];
+        const max = parseInt(q.dataset.max, 10) || (format && format.max);
+        if (max) input.maxLength = max;
+        if (!format) return;
+        input.inputMode = format.mode;
+        input.addEventListener('input', e => {
+          const value = format.clean(input.value, (e.inputType || '').startsWith('delete'));
+          if (value !== input.value) input.value = value;
+        });
+      },
       answered: q => q.querySelector('.quiz-input').value.trim() !== '',
       grade(q) {
         const input = q.querySelector('.quiz-input');
-        const ok = q.dataset.answer.split('|').map(normalize).includes(normalize(input.value));
+        const format = FORMATS[q.dataset.format];
+        const key = format ? format.key : normalize;
+        const ok = q.dataset.answer.split('|').map(key).includes(key(input.value));
         mark(input, ok);
         input.readOnly = true;
         return ok;
