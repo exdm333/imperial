@@ -130,7 +130,14 @@ html.js .journey.is-visible::before { transform: none; }
 }
 .module-card.is-complete { border-color: var(--accent-line); }
 .module-top { display: flex; align-items: flex-start; justify-content: space-between; }
-.module-num { font-size: 44px; font-weight: 800; line-height: .9; color: var(--surface); -webkit-text-stroke: 2.4px var(--gold-ui); paint-order: stroke fill; transition: color var(--dur) var(--ease-out); }
+.module-num {
+  --num-line: var(--gold-ui);
+  font-size: 44px; font-weight: 800; line-height: .9; color: var(--surface);
+  text-shadow:
+    1.2px 0 var(--num-line), -1.2px 0 var(--num-line), 0 1.2px var(--num-line), 0 -1.2px var(--num-line),
+    .85px .85px var(--num-line), -.85px .85px var(--num-line), .85px -.85px var(--num-line), -.85px -.85px var(--num-line);
+  transition: color var(--dur) var(--ease-out);
+}
 .module-go {
   width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); color: var(--accent); font-size: 18px;
@@ -139,7 +146,7 @@ html.js .journey.is-visible::before { transform: none; }
 .module-card h3 { font-size: 20px; }
 .module-card p { margin: 0; color: var(--muted); font-size: 15px; }
 .module-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; color: var(--muted); font-size: 13px; }
-.module-card .progress { height: 6px; }
+.module-card .progress { flex: none; height: 6px; }
 
 .hub-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
 .link-btn { border: none; background: none; color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

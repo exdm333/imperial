@@ -49,9 +49,9 @@
     reference: {
       title: 'Справочник',
       pages: [
-        { slug: 'checklist', title: 'Чек-лист поиска', icon: 'list-checks', description: '[Отмечайте пункты по ходу поиска]' },
-        { slug: 'glossary', title: 'Словарь терминов', icon: 'dictionary', description: '[Термины и сокращения]' },
-        { slug: 'faq', title: 'Частые вопросы', icon: 'help', description: '[Ответы на частые вопросы]' },
+        { slug: 'checklist', title: 'Чек-лист поиска', icon: 'list-checks', description: 'Отмечайте пункты по ходу поиска потеряшки' },
+        { slug: 'glossary', title: 'Словарь терминов', icon: 'dictionary', description: 'Термины и сокращения, которые встречаются в работе' },
+        { slug: 'faq', title: 'Частые вопросы', icon: 'help', description: 'Короткие ответы на вопросы новых сотрудников' },
       ],
     },
   };

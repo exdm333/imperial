@@ -77,10 +77,14 @@
   content: ""; position: absolute; left: 0; bottom: 0; width: 80px; height: 3px;
   background: var(--gold); border-radius: 2px; transform-origin: left;
 }
-/* Заливка цветом фона поверх двойной обводки прячет линию на пересечении контуров «2» */
+/* Контур цифр — тенями, а не text-stroke: тот рисует пересечения контуров шрифта и острые углы у «2» */
 .section-num {
+  --num-line: var(--gold-ui);
   font-size: clamp(56px, 9vw, 96px); font-weight: 800; line-height: .8;
-  color: var(--bg); -webkit-text-stroke: 3px var(--gold-ui); paint-order: stroke fill;
+  color: var(--bg);
+  text-shadow:
+    1.5px 0 var(--num-line), -1.5px 0 var(--num-line), 0 1.5px var(--num-line), 0 -1.5px var(--num-line),
+    1.1px 1.1px var(--num-line), -1.1px 1.1px var(--num-line), 1.1px -1.1px var(--num-line), -1.1px -1.1px var(--num-line);
 }
 .section--alt .section-num { color: var(--bg-alt); }
 .section-title { font-size: clamp(28px, 4.2vw, 44px); }
