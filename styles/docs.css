@@ -90,7 +90,7 @@
   margin-left: 10px; color: var(--muted); font-weight: 400; text-decoration: none;
   opacity: 0; transition: opacity var(--dur-fast);
 }
-.doc-content h2:hover .heading-anchor, .doc-content h3:hover .heading-anchor, .heading-anchor:focus { opacity: 1; }
+.heading-anchor:focus { opacity: 1; }
 
 /* ---------- Оглавление справа ---------- */
 .toc {
@@ -145,6 +145,7 @@
 .sidebar-backdrop { display: none; }
 
 @media (hover: hover) {
+  .doc-content h2:hover .heading-anchor, .doc-content h3:hover .heading-anchor { opacity: 1; }
   .sidebar-link:hover:not(.is-current), .sidebar-home:hover { background: var(--surface); color: var(--text); }
   .pager-link:hover { border-color: var(--accent-line); box-shadow: var(--shadow); transform: translateY(-2px); }
 }

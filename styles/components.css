@@ -206,6 +206,40 @@
 .glossary dt { padding-top: 18px; color: var(--accent); font-size: 18px; font-weight: 800; }
 .glossary dd { padding: 4px 0 18px; border-bottom: 1px solid var(--line); color: var(--text-soft); }
 
+/* Алфавитный указатель и группы по буквам (scripts/glossary.js; поле фильтра — .find в search.css) */
+.glossary-abc {
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+.glossary-abc button {
+  min-width: 34px; height: 34px; padding: 0 6px; border: 1px solid transparent; border-radius: 8px;
+  background: none; color: var(--text); font-size: 14px; font-weight: 800; cursor: pointer;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.glossary-abc .glossary-abc-all { padding: 0 12px; border-color: var(--line); }
+.glossary-abc .glossary-abc-wide { padding: 0 10px; }
+.glossary-abc button:disabled { color: var(--muted); opacity: .35; cursor: default; }
+.glossary-abc button[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: var(--on-gold); animation: pop .35s var(--ease-spring); }
+.glossary-abc button:active:not(:disabled) { transform: scale(.9); }
+.glossary-abc button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.glossary-group { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 16px; }
+.glossary-letter {
+  padding-top: 12px; color: var(--accent); font-size: 34px; font-weight: 800; line-height: 1.2; text-align: center;
+}
+.glossary-group .glossary { margin: 0; border-top: none; }
+.glossary-item:last-child dd:last-child { border-bottom: none; }
+.glossary-group + .glossary-group { padding-top: 8px; border-top: 1px solid var(--line); }
+
+/* Группы при загрузке и термины после фильтра всплывают по очереди */
+.glossary-group { animation: glossary-in .5s var(--ease-out) both; animation-delay: calc(var(--g, 0) * 60ms + 150ms); }
+.glossary-groups.is-filtered .glossary-group { animation: none; }
+.glossary-groups.is-filtered .glossary-item { animation: glossary-in .4s var(--ease-out) both; animation-delay: calc(var(--k, 0) * 40ms); }
+@keyframes glossary-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.glossary-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 16px; color: var(--muted); text-align: center; animation: glossary-in .4s var(--ease-out); }
+.glossary-empty > .icon { color: var(--accent); font-size: 40px; opacity: .7; }
+
 /* ---------- Частые вопросы (раскрывающиеся) ---------- */
 .faq { margin: 24px 0; }
 .faq details { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -364,6 +398,24 @@ html.js .swap-demo.is-visible .swap-lines-bad { clip-path: inset(-4px -4px -4px 
   .barcode-result { grid-template-columns: 1fr; padding: 16px 18px 18px; }
   .swap-demo { padding: 16px; gap: 0 8px; }
   .swap-item, .swap-cell { padding: 8px 10px; font-size: 14px; }
+  /* Алфавит — одной строкой, листается пальцем */
+  .glossary-abc { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-inline: 8px; }
+  .glossary-abc::-webkit-scrollbar { display: none; }
+  .glossary-abc button { flex-shrink: 0; min-width: 38px; height: 38px; }
+  .glossary-group { grid-template-columns: 36px minmax(0, 1fr); gap: 0 10px; }
+  .glossary-letter { font-size: 26px; }
+}
+
+/* Маленькие телефоны: схема «перепутали ячейки» помещается в ширину экрана */
+@media (max-width: 420px) {
+  .swap-demo { grid-template-columns: auto minmax(24px, 1fr) auto; gap: 0 6px; padding: 14px 12px; }
+  .swap-item, .swap-cell { gap: 6px; min-height: 46px; padding: 8px; font-size: 13px; }
+  .swap-item .icon { font-size: 16px; }
+}
+
+/* Телефон: панель словаря прилипает под шапкой, только пока ей пользуются, — иначе отнимает пол-экрана */
+@media (max-width: 640px), (max-height: 500px) {
+  .glossary-tools.is-pinned:not(.is-active):not(:focus-within) { position: static; box-shadow: none; }
 }
 
 /* ---------- Эффекты наведения — только для мыши ---------- */
@@ -376,4 +428,5 @@ html.js .swap-demo.is-visible .swap-lines-bad { clip-path: inset(-4px -4px -4px 
   .to-top:hover { background: var(--gold-light); }
   .barcode-card:not(.is-error):hover { border-color: var(--accent-line); box-shadow: var(--shadow); transform: translateY(-2px); }
   .barcode-btn:not(:disabled):hover { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
+  .glossary-abc button:not(:disabled):not([aria-pressed="true"]):hover { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
 }

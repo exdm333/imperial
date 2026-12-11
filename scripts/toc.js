@@ -74,7 +74,8 @@
       if (h.getBoundingClientRect().top - offset <= 0) active = h.id;
       else break;
     }
-    links.forEach(a => a.classList.toggle('is-active', a.hash === '#' + active));
+    // getAttribute, а не a.hash: hash отдаёт кириллицу закодированной (%D0%BF…) и не совпал бы с id
+    links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + active));
     ticking = false;
   }
 

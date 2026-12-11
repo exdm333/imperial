@@ -89,13 +89,21 @@
         ? `<span class="badge${quizResult.passed ? ' badge--done' : ''}">Тест: ${quizResult.score}/${quizResult.total}</span>`
         : '<span class="badge">Тест не пройден</span>';
 
+      // Полоска из сегментов: урок — сегмент, тест — сегмент с ромбом
+      const steps = module.lessons.map((lesson, k) => {
+        const isDone = I.progress.isDone(lesson.slug);
+        const cls = (isDone ? ' is-done' : '') + (lesson.type === 'quiz' ? ' is-quiz' : '') + (next && lesson.slug === next.slug ? ' is-next' : '');
+        return `<span class="module-step${cls}" style="--k:${k}" title="${stripBrackets(lesson.title)}${isDone ? ' — пройдено' : ''}"></span>`;
+      }).join('');
+      const current = next && next.module === module;
+
       return `
-        <a class="module-card${stats.done === stats.total ? ' is-complete' : ''}" href="${I.url(nextInModule.slug)}" data-spot>
+        <a class="module-card${stats.done === stats.total ? ' is-complete' : ''}${current ? ' is-current' : ''}" href="${I.url(nextInModule.slug)}" data-spot>
           <div class="module-top"><div class="module-num">${String(i + 1).padStart(2, '0')}</div><span class="module-go">${I.icon('arrow-right')}</span></div>
           <h3>${module.title}</h3>
           <p>${module.description || ''}</p>
           <div class="module-meta"><span>${stats.done} из ${stats.total} пройдено</span>${badge}</div>
-          <div class="progress"><div class="progress-fill" style="width:${stats.percent}%"></div></div>
+          <div class="module-steps" aria-hidden="true">${steps}</div>
         </a>`;
     }).join('');
 

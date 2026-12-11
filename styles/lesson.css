@@ -1,0 +1,267 @@
+/* =========================================================
+   Уроки: живой текст и интерактивные блоки (логика — scripts/lesson.js)
+   Анимируются transform и opacity; галочки — короткие перерисовки линии
+   ========================================================= */
+
+/* ---------- Разделы: «Часть N из M» и золотая линия ---------- */
+.doc-content > h2 { position: relative; }
+.doc-content > h2[data-chapter]::before {
+  content: attr(data-chapter); display: block; margin-bottom: 6px;
+  color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+}
+.doc-content > h2::after {
+  content: ""; position: absolute; left: 0; top: -1px; width: 96px; height: 3px; border-radius: 2px;
+  background: var(--gold); transform-origin: left;
+}
+html.js .doc-content > h2[data-reveal]::after { transform: scaleX(0); transition: transform 1s var(--ease-out) .2s; }
+html.js .doc-content > h2[data-reveal].is-visible::after { transform: none; }
+/* «Часть N из M» выезжает чуть раньше заголовка */
+html.js .doc-content > h2[data-reveal][data-chapter]::before {
+  opacity: 0; transform: translateX(-14px);
+  transition: opacity .6s var(--ease-out) .1s, transform .6s var(--ease-out) .1s;
+}
+html.js .doc-content > h2[data-reveal].is-visible::before { opacity: 1; transform: none; }
+
+/* ---------- Номера шагов и значки карточек «выпрыгивают» вслед за блоком ---------- */
+html.js .doc-content .steps[data-stagger] > li::before,
+html.js .doc-content [data-stagger] > .card .card-icon,
+html.js .doc-content .hacks[data-stagger] .hack-num {
+  opacity: 0; transform: scale(.4) rotate(-14deg);
+  transition: opacity .3s var(--ease-out) calc(var(--i, 0) * 90ms + 180ms), transform .6s var(--ease-spring) calc(var(--i, 0) * 90ms + 180ms);
+}
+html.js .doc-content .steps[data-stagger].is-visible > li::before,
+html.js .doc-content [data-stagger].is-visible > .card .card-icon,
+html.js .doc-content .hacks[data-stagger].is-visible .hack-num { opacity: 1; transform: none; }
+
+/* ---------- Плашки: значок появляется с пружинкой, «Важно» и «Ошибка» пульсируют ---------- */
+html.js .callout[data-reveal]::before { transform: scale(0) rotate(-40deg); transition: transform .6s var(--ease-spring) .3s; }
+html.js .callout[data-reveal].is-visible::before { transform: none; }
+.callout--important::after, .callout--danger::after {
+  content: ""; position: absolute; left: 17px; top: 14px; width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--accent); opacity: 0; pointer-events: none;
+}
+.callout--danger::after { border-color: var(--danger); }
+.callout--important.is-visible::after, .callout--danger.is-visible::after { animation: callout-ring 1.3s var(--ease-out) .7s 2; }
+@keyframes callout-ring { from { opacity: .7; transform: scale(.6); } to { opacity: 0; transform: scale(1.6); } }
+
+/* ---------- Таблица: строки появляются по очереди (--r ставит scripts/lesson.js) ---------- */
+html.js .table-wrap[data-reveal] tbody tr {
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .5s var(--ease-out), transform .5s var(--ease-out);
+  transition-delay: calc(var(--r, 0) * 80ms + 150ms);
+}
+html.js .table-wrap[data-reveal].is-visible tbody tr { opacity: 1; transform: none; }
+.table td { transition: background-color var(--dur-fast); }
+
+/* ---------- «Итог»: галочки отмечаются по очереди ---------- */
+.list--summary li { padding-left: 32px; }
+.list--summary li::before {
+  left: 0; top: .2em; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--gold); transform: none;
+}
+.list--summary li::after {
+  content: ""; position: absolute; left: 4px; top: calc(.2em + 4px); width: 12px; height: 12px;
+  --icon: var(--i-check); background-color: var(--on-gold);
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+html.js .list--summary[data-stagger] > li::before,
+html.js .list--summary[data-stagger] > li::after {
+  transform: scale(0);
+  transition: transform .5s var(--ease-spring) calc(var(--i, 0) * 90ms + 250ms);
+}
+html.js .list--summary[data-stagger].is-visible > li::before,
+html.js .list--summary[data-stagger].is-visible > li::after { transform: none; }
+
+/* ---------- Главная мысль ---------- */
+.key-idea {
+  position: relative; margin: 36px 0; padding: 26px 28px 26px 76px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: linear-gradient(120deg, var(--accent-soft), transparent 80%);
+  color: var(--text); font-size: clamp(19px, 2.3vw, 23px); font-weight: 700; line-height: 1.45;
+}
+.key-idea::before {
+  content: "\201C"; position: absolute; left: 20px; top: 10px;
+  color: var(--gold); font-family: Georgia, "Times New Roman", serif; font-size: 80px; line-height: 1;
+}
+/* Кавычка «падает» на место с пружинкой */
+html.js .key-idea[data-reveal]::before { opacity: 0; transform: translateY(-18px) scale(.5); transition: opacity .4s var(--ease-out) .35s, transform .7s var(--ease-spring) .35s; }
+html.js .key-idea[data-reveal].is-visible::before { opacity: 1; transform: none; }
+.key-idea::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 3px;
+  background: var(--gold); transform-origin: top;
+}
+html.js .key-idea[data-reveal]::after { transform: scaleY(0); transition: transform .9s var(--ease-out) .25s; }
+html.js .key-idea[data-reveal].is-visible::after { transform: none; }
+.key-idea cite { display: block; margin-top: 10px; color: var(--muted); font-size: 14px; font-style: normal; font-weight: 600; }
+
+/* ---------- Диалог ---------- */
+.chat {
+  display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin: 24px 0; padding: 20px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.chat-line {
+  position: relative; align-self: flex-start; max-width: 86%; margin: 0; padding: 10px 14px;
+  border: 1px solid transparent; border-radius: 16px 16px 16px 4px; background: var(--surface-2);
+  color: var(--text); font-size: 16px;
+}
+.chat-line--me { align-self: flex-end; border-color: var(--accent-line); border-radius: 16px 16px 4px 16px; background: var(--accent-soft); }
+.chat-who { display: block; margin-bottom: 2px; color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.chat-line:not(.chat-line--me) .chat-who { color: var(--muted); }
+.chat-typing { display: none; }
+
+/* Пока диалог ждёт своей очереди, место под реплики уже занято — текст ниже не прыгает */
+.chat.is-waiting .chat-line {
+  opacity: 0; transform: translateY(10px) scale(.94); transform-origin: left bottom;
+  transition: opacity .3s var(--ease-out), transform .5s var(--ease-spring);
+}
+.chat.is-waiting .chat-line--me { transform-origin: right bottom; }
+.chat.is-waiting .chat-line.is-typing,
+.chat.is-waiting .chat-line.is-shown { opacity: 1; transform: none; }
+.chat.is-waiting .chat-text, .chat.is-waiting .chat-who { transition: opacity .35s var(--ease-out); }
+.chat.is-waiting .chat-line:not(.is-shown) .chat-text,
+.chat.is-waiting .chat-line:not(.is-shown) .chat-who { opacity: 0; }
+.chat.is-waiting .chat-line.is-typing:not(.is-shown) .chat-typing {
+  position: absolute; left: 14px; top: 50%; display: flex; gap: 4px; margin-top: -3px;
+}
+.chat.is-waiting .chat-line--me.is-typing:not(.is-shown) .chat-typing { left: auto; right: 14px; }
+.chat-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: typing 1s ease-in-out infinite; }
+.chat-typing i:nth-child(2) { animation-delay: .15s; }
+.chat-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes typing { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } }
+
+/* ---------- «Проверьте себя» ---------- */
+.quick-check {
+  margin: 28px 0; padding: 20px 22px;
+  border: 1px solid var(--accent-line); border-radius: var(--radius);
+  background: linear-gradient(150deg, var(--accent-soft), var(--surface) 60%);
+  transition: border-color var(--dur);
+}
+.quick-check.is-right { border-color: color-mix(in srgb, var(--success) 60%, var(--line)); }
+.quick-check-head {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  transition: color var(--dur-fast);
+}
+.quick-check-head .icon { font-size: 18px; }
+.quick-check.is-right .quick-check-head { color: var(--success); }
+.quick-check.is-miss .quick-check-head { color: var(--danger); }
+.quick-check > p:not(.quick-check-explain) { margin-bottom: 12px; font-size: 18px; font-weight: 700; }
+.quick-check-options { display: grid; gap: 8px; }
+.quick-check-option {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
+  font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), opacity var(--dur);
+}
+.quick-check-option::before {
+  content: ""; flex: 0 0 20px; height: 20px; border: 2px solid var(--gold-ui); border-radius: 50%;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+}
+.quick-check-option:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.quick-check-option:disabled { cursor: default; }
+.quick-check.is-answered .quick-check-option:not(.is-correct):not(.is-wrong) { opacity: .55; }
+.quick-check-option.is-correct {
+  border-color: var(--success); background: color-mix(in srgb, var(--success) 14%, var(--bg));
+  animation: qc-pop .45s var(--ease-spring);
+}
+.quick-check-option.is-correct::before { border-color: var(--success); background: var(--success); box-shadow: inset 0 0 0 3px var(--bg); }
+.quick-check-option.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--bg)); animation: shake .4s var(--ease-out); }
+.quick-check-option.is-wrong::before { border-color: var(--danger); background: var(--danger); box-shadow: inset 0 0 0 3px var(--bg); }
+@keyframes qc-pop { 0% { transform: scale(.98); } 45% { transform: scale(1.025); } 100% { transform: none; } }
+/* Искры верного ответа — от кружка слева (scripts/lesson.js) */
+.quick-check-option { position: relative; }
+.qc-burst { position: absolute; left: 24px; top: 50%; width: 0; height: 0; pointer-events: none; }
+.qc-burst i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.qc-burst i:nth-child(odd) { width: 5px; height: 5px; background: var(--success); }
+.quick-check.is-right .quick-check-head .icon { animation: pop .5s var(--ease-spring); }
+.quick-check-explain {
+  display: none; margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--surface-2); color: var(--text-soft); font-size: 15px;
+}
+.quick-check.is-answered .quick-check-explain { display: block; }
+
+/* ---------- Карточки-перевёртыши ---------- */
+.flashcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 24px 0; }
+.flashcard { perspective: 1000px; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.flashcard-inner {
+  position: relative; display: grid; height: 100%; min-height: 148px;
+  transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.25, .5, 1);
+}
+.flashcard.is-flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-face {
+  grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 20px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.flashcard-front { font-size: 18px; font-weight: 800; line-height: 1.3; }
+.flashcard-front small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.flashcard-front small .icon { color: var(--accent); font-size: 14px; }
+.flashcard-back {
+  justify-content: center; transform: rotateY(180deg);
+  border-color: var(--accent-line); background: linear-gradient(150deg, var(--accent-soft), var(--surface) 70%);
+  color: var(--text-soft); font-size: 15px;
+}
+.flashcard:focus-visible .flashcard-face { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* Первая карточка чуть приоткрывается — подсказка, что её можно перевернуть */
+.flashcards.is-visible > .flashcard:first-child:not(.is-flipped) .flashcard-inner { animation: flash-peek 1.2s var(--ease-out) 1s; }
+@keyframes flash-peek { 0%, 100% { transform: none; } 35% { transform: rotateY(-28deg); } 65% { transform: rotateY(6deg); } }
+
+/* ---------- «Урок пройден» ---------- */
+.lesson-toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60;
+  display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--success) 60%, var(--line)); border-radius: 100px;
+  background: var(--surface); box-shadow: var(--shadow); pointer-events: none;
+  opacity: 0; transform: translate(-50%, 24px) scale(.94);
+  transition: opacity .4s var(--ease-out), transform .55s var(--ease-spring);
+}
+.lesson-toast.is-shown { opacity: 1; transform: translate(-50%, 0); }
+.lesson-toast svg { flex: 0 0 32px; height: 32px; fill: none; stroke: var(--success); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lesson-toast circle { stroke-dasharray: 63; stroke-dashoffset: 63; transition: stroke-dashoffset .6s var(--ease-out) .15s; }
+.lesson-toast path { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .4s var(--ease-out) .6s; }
+.lesson-toast.is-shown circle, .lesson-toast.is-shown path { stroke-dashoffset: 0; }
+.lesson-toast span { color: var(--muted); font-size: 13px; line-height: 1.3; }
+.lesson-toast b { display: block; color: var(--text); font-size: 15px; }
+
+@media (hover: hover) {
+  .quick-check-option:not(:disabled):hover { border-color: var(--accent-line); background: var(--surface); }
+  .flashcard:hover .flashcard-inner { transform: rotateY(-7deg); }
+  .flashcard.is-flipped:hover .flashcard-inner { transform: rotateY(173deg); }
+  .doc-content .card:hover .card-icon { animation: icon-wiggle .6s var(--ease-out); }
+  .doc-content .table tbody tr:hover td { background: var(--accent-soft); }
+}
+@keyframes icon-wiggle { 0%, 100% { transform: none; } 25% { transform: rotate(-12deg) scale(1.08); } 60% { transform: rotate(8deg) scale(1.08); } }
+
+@media (max-width: 1023px) {
+  .lesson-toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 560px) {
+  .key-idea { padding: 22px 20px 22px 56px; }
+  .key-idea::before { left: 14px; font-size: 64px; }
+  .chat { padding: 14px; }
+  .chat-line { max-width: 92%; font-size: 15px; }
+  .quick-check { padding: 18px; }
+  .flashcards { grid-template-columns: 1fr; }
+  .flashcard-inner { min-height: 120px; }
+  .callout--important::after, .callout--danger::after { left: 11px; top: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .doc-content > h2[data-chapter]::before, html.js .steps > li::before, html.js .card-icon, html.js .hack-num,
+  html.js .callout::before, html.js .key-idea::before, html.js .table-wrap tbody tr,
+  html.js .list--summary > li::before, html.js .list--summary > li::after { opacity: 1 !important; transform: none !important; }
+  .callout::after, .qc-burst { display: none; }
+}
+
+@media print {
+  .chat-line { opacity: 1 !important; transform: none !important; }
+  .chat-text, .chat-who { opacity: 1 !important; }
+  .quick-check-explain { display: block; }
+  .flashcard-inner { display: block; transform: none !important; }
+  .flashcard-face { transform: none; -webkit-backface-visibility: visible; backface-visibility: visible; }
+  .flashcard-front small { display: none; }
+  html.js .doc-content > h2[data-chapter]::before, html.js .steps > li::before, html.js .card-icon, html.js .hack-num,
+  html.js .callout::before, html.js .key-idea::before, html.js .table-wrap tbody tr,
+  html.js .list--summary > li::before, html.js .list--summary > li::after { opacity: 1 !important; transform: none !important; }
+}

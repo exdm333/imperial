@@ -1,5 +1,8 @@
-const VERSION = 'v12';
-const CACHE = 'imperial-' + VERSION;
+const VERSION = 'v15';
+// В имени кэша — папка сайта: копии на одном домене (например, user.github.io/imperial и /imperial-dev)
+// не стирают кэш друг друга
+const PREFIX = 'imperial-' + new URL(self.registration.scope).pathname + '-';
+const CACHE = PREFIX + VERSION;
 
 importScripts('scripts/site-data.js');
 
@@ -17,11 +20,11 @@ async function listFiles() {
 
   // Списки стилей и скриптов берём из точек входа — дописывать их сюда не нужно
   try {
-    const css = await (await fetch('styles/main.css')).text();
+    const css = await (await fetch('styles/main.css', { cache: 'reload' })).text();
     for (const m of css.matchAll(/@import\s+url\("([^"]+)"\)/g)) files.push('styles/' + m[1]);
   } catch (e) { /* без сети при установке — сохранится позже */ }
   try {
-    const js = await (await fetch('scripts/main.js')).text();
+    const js = await (await fetch('scripts/main.js', { cache: 'reload' })).text();
     for (const m of js.matchAll(/'([\w-]+\.js)'/g)) files.push('scripts/' + m[1]);
   } catch (e) { /* то же */ }
 
@@ -32,8 +35,9 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const files = await listFiles();
-    // По одному: если какого-то файла нет, остальные всё равно сохранятся
-    await Promise.allSettled(files.map(file => cache.add(file)));
+    // По одному: если какого-то файла нет, остальные всё равно сохранятся.
+    // cache: 'reload' — мимо HTTP-кэша браузера, иначе новая версия могла бы сохранить старые файлы
+    await Promise.allSettled(files.map(file => cache.add(new Request(file, { cache: 'reload' }))));
     await self.skipWaiting();
   })());
 });
@@ -41,7 +45,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith('imperial-') && k !== CACHE).map(k => caches.delete(k)));
+    // Свои старые версии и кэши прежнего формата имени (imperial-v14 и раньше)
+    const stale = k => (k.startsWith(PREFIX) && k !== CACHE) || /^imperial-v\d+$/.test(k);
+    await Promise.all(keys.filter(stale).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -69,7 +75,11 @@ self.addEventListener('fetch', event => {
 
     const response = await network;
     if (response) return response;
-    if (request.mode === 'navigate') return (await cache.match('index.html')) || Response.error();
+    // Страницы нет в памяти и нет сети — ведём на главную. Именно перенаправлением: если отдать index.html
+    // по адресу из pages/, его относительные пути к стилям и скриптам сломаются
+    if (request.mode === 'navigate' && (await cache.match('index.html'))) {
+      return Response.redirect(new URL('index.html', self.registration.scope).href, 302);
+    }
     return Response.error();
   })());
 });

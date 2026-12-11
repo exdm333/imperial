@@ -61,7 +61,7 @@
   --text:        #1F2023;
   --text-soft:   #34363B;
   --muted:       #5E6168;
-  --accent:      #8A6510;
+  --accent:      #7A5A0E;   /* темнее золота — контраст текста не ниже 4.5:1 */
   --accent-soft: rgba(212, 168, 58, .16);
   --accent-line: rgba(156, 122, 34, .45);
   --danger:      #B5391F;

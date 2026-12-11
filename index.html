@@ -265,6 +265,9 @@
       <h2 class="section-title"><small>Программа обучения</small>Модули</h2>
     </div>
 
+    <!-- Маршрут обучения: строит scripts/road.js из модулей в scripts/site-data.js -->
+    <div class="road" data-hub-road></div>
+
     <div class="module-grid" data-hub-modules data-stagger></div>
 
     <div class="hub-actions">
@@ -283,13 +286,40 @@
       <h2 class="section-title"><small>Запомните главное</small>Золотые правила</h2>
     </div>
 
-    <div class="grid-3 rules" data-stagger>
-      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--check"></span></div><h4>Сначала скан</h4><p>Любое действие с товаром — через сканер. Без скана для системы ничего не произошло.</p></div>
-      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--shield"></span></div><h4>Заказ — только по коду</h4><p>Ни фамилия, ни паспорт, ни «я спешу» не заменяют код получения.</p></div>
-      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--users"></span></div><h4>Клиент уходит последним</h4><p>Только когда выдача и оплата завершены в системе.</p></div>
-      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--clock"></span></div><h4>На месте до 8:50</h4><p>Утро — самое спокойное время. Используйте его, чтобы собрать ночные возвраты.</p></div>
-      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--phone"></span></div><h4>Обо всём — в ТПС</h4><p>Потеряшки, расхождения, странные ситуации — сразу и без исключений.</p></div>
-      <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--help"></span></div><h4>Не уверены — спросите</h4><p>Лучше уточнить у старшего, чем исправлять ошибку потом.</p></div>
+    <!-- Золотые правила — цепочка одной смены: золотая нить проходит через правила по порядку
+         и зажигает каждое, когда доходит до него (scripts/rules.js) -->
+    <div class="rules-chain" data-rules>
+      <svg class="rules-thread" aria-hidden="true" focusable="false">
+        <path class="rules-thread-track" data-rules-track/>
+        <path class="rules-thread-fill" data-rules-fill/>
+        <g data-rules-tip><circle class="rules-spark-glow" r="13"/><circle class="rules-spark" r="5"/></g>
+      </svg>
+      <ol class="rules-list">
+        <li class="rule">
+          <span class="rule-node" aria-hidden="true">1</span>
+          <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--clock"></span></div><h4>На месте до 8:50</h4><p>Утро — самое спокойное время. Используйте его, чтобы собрать ночные возвраты.</p></div>
+        </li>
+        <li class="rule">
+          <span class="rule-node" aria-hidden="true">2</span>
+          <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--shield"></span></div><h4>Заказ — только по коду</h4><p>Ни фамилия, ни паспорт, ни «я спешу» не заменяют код получения.</p></div>
+        </li>
+        <li class="rule">
+          <span class="rule-node" aria-hidden="true">3</span>
+          <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--check"></span></div><h4>Сначала скан</h4><p>Любое действие с товаром — через сканер. Без скана для системы ничего не произошло.</p></div>
+        </li>
+        <li class="rule">
+          <span class="rule-node" aria-hidden="true">4</span>
+          <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--users"></span></div><h4>Клиент уходит последним</h4><p>Только когда выдача и оплата завершены в системе.</p></div>
+        </li>
+        <li class="rule">
+          <span class="rule-node" aria-hidden="true">5</span>
+          <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--phone"></span></div><h4>Обо всём — в ТПС</h4><p>Потеряшки, расхождения, странные ситуации — сразу и без исключений.</p></div>
+        </li>
+        <li class="rule">
+          <span class="rule-node" aria-hidden="true">6</span>
+          <div class="card"><div class="card-icon" aria-hidden="true"><span class="icon icon--help"></span></div><h4>Не уверены — спросите</h4><p>Лучше уточнить у старшего, чем исправлять ошибку потом.</p></div>
+        </li>
+      </ol>
     </div>
 
     <!-- Совет дня: скрипт берёт один пункт из списка на день. Советы можно дописывать. -->
@@ -335,16 +365,10 @@
 
 
 <!-- ======================= ФУТЕР ======================= -->
+<!-- Содержимое строит scripts/footer.js из scripts/site-data.js (контакты — SITE.contacts там же) -->
 <footer class="footer">
-  <div class="container" data-reveal>
+  <div class="container">
     <a href="index.html" class="logo logo--lg">IMPERIAL <span>PVZ</span></a>
-    <div class="hero-line"></div>
-    <p class="lead">Лучшая команда</p>
-    <div class="contacts">
-      <!-- <div><b>[Руководитель:]</b> [Имя, телефон]</div> -->
-      <!-- <div><b>[Telegram:]</b> [@username]</div> -->
-      <!-- <div><b>[Адрес ПВЗ:]</b> [Адрес]</div> -->
-    </div>
     <div class="copyright">© <span class="year"></span> IMPERIAL PVZ</div>
   </div>
 </footer>

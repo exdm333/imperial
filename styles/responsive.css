@@ -27,6 +27,9 @@
   .checklist-bar .progress { min-width: 0; }
   .checklist-bar .progress-text { min-width: 0; white-space: nowrap; }
   .checklist-bar .btn { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+  .has-find-pinned .checklist-bar { position: static; }
+  /* Переход к разделу по оглавлению — заголовок не прячется под прилипшей полосой чек-листа */
+  html:has(.checklist-bar) { scroll-padding-top: calc(var(--topbar-h) + env(safe-area-inset-top) + 96px); }
 
   /* Таблица → карточки: каждая строка отдельной карточкой, подписи из data-label */
   .table-wrap { overflow: visible; border: none; border-radius: 0; }
@@ -91,7 +94,14 @@
 
 /* ---------- Печать ---------- */
 @media print {
-  .topbar, .sidebar, .sidebar-backdrop, .toc, .toc-inline, .pager, .bottombar,
+  /* Печать всегда в светлых цветах: иначе в тёмной теме — светлый текст на белой бумаге и тёмные плашки */
+  html[data-theme] {
+    color-scheme: light;
+    --bg: #fff; --bg-alt: #fff; --surface: #fff; --surface-2: #f2f2f2; --line: #ccc;
+    --text: #000; --text-soft: #222; --muted: #555; --accent: #6b4e0c;
+    --accent-soft: rgba(212, 168, 58, .12); --accent-line: rgba(156, 122, 34, .45); --gold-ui: #A47A1A;
+  }
+  .topbar, .sidebar, .sidebar-backdrop, .toc, .toc-inline, .pager, .bottombar, .footer,
   .to-top, .hero-actions, .checklist-bar, .lightbox, .search-modal { display: none !important; }
   .doc-layout { display: block !important; }
   /* Ответы FAQ печатаются, даже если вопрос свёрнут (Chrome, Edge) */

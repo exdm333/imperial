@@ -8,7 +8,7 @@
 
   function variants(s) {
     const seen = new Set([s]);
-    const take = list => list.filter(v => v && !(v.length > 1 && v[0] === '0') && !seen.has(v) && seen.add(v));
+    const take = list => list.filter(v => v && v !== '0' && !(v.length > 1 && v[0] === '0') && !seen.has(v) && seen.add(v));
     const groups = [];
 
     const n = parseInt(s, 10);
@@ -36,11 +36,12 @@
     const out = box.querySelector('[data-cell-result]');
 
     function render() {
-      const value = input.value.trim();
-      if (!/^\d{1,5}$/.test(value)) {
+      const raw = input.value.trim();
+      if (!/^\d{1,5}$/.test(raw) || !parseInt(raw, 10)) {
         out.innerHTML = '<p class="muted">Введите номер ячейки цифрами, например 233.</p>';
         return;
       }
+      const value = String(parseInt(raw, 10)); // «033» — это ячейка 33
       // Значения — только цифры, поэтому вставка через innerHTML безопасна
       out.innerHTML = variants(value).map(([title, list]) => `
         <div class="cell-group">

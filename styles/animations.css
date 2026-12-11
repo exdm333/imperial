@@ -37,6 +37,7 @@ html.js [data-reveal] {
   transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
 }
 html.js [data-reveal="fade"]  { transform: none; }
+html.js [data-reveal="soft"]  { transform: translateY(14px); }
 html.js [data-reveal="left"]  { transform: translateX(-32px); }
 html.js [data-reveal="right"] { transform: translateX(32px); }
 html.js [data-reveal="scale"] { transform: scale(.96); }

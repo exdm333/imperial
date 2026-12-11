@@ -41,7 +41,15 @@
   });
 
   box.addEventListener('click', close);
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && box.classList.contains('is-open')) close();
+  // Tab не уводит фокус на страницу за затемнением — в окне одна кнопка
+  box.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    closeBtn.focus();
   });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !box.classList.contains('is-open')) return;
+    e.preventDefault();
+    close();
+  }, true);
 })();

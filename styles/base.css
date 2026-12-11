@@ -25,6 +25,10 @@ body {
 img, svg { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; }
+/* Телефон: без задержки и случайного увеличения от двойного касания по кнопкам и ссылкам */
+a, button, input, label, summary, [role="button"] { touch-action: manipulation; }
+/* Поля поиска в iOS: без системного скругления и внутренних отступов */
+input[type="search"] { -webkit-appearance: none; appearance: none; }
 
 a {
   color: var(--accent);
@@ -33,7 +37,9 @@ a {
   text-underline-offset: 3px;
   transition: color var(--dur-fast), text-decoration-color var(--dur-fast);
 }
-a:hover { text-decoration-color: currentColor; }
+@media (hover: hover) {
+  a:hover { text-decoration-color: currentColor; }
+}
 
 :focus-visible { outline: 2px solid var(--gold-ui); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: var(--gold); color: var(--on-gold); }

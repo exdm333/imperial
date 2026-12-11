@@ -11,5 +11,6 @@
 @import url("hub.css");          /* главная: пути, модули */
 @import url("search.css");       /* окно поиска */
 @import url("quiz.css");         /* тесты */
+@import url("lesson.css");       /* уроки: анимации блоков, диалоги, «Проверьте себя», карточки */
 @import url("animations.css");   /* появление блоков, переходы, эффекты */
 @import url("responsive.css");   /* адаптация общих компонентов, печать */

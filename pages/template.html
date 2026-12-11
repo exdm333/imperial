@@ -127,6 +127,31 @@
 <div class="shot">Место под скриншот</div>
 <div class="caption">Подпись к скриншоту</div>
 
+<h2>Живые блоки</h2>
+<!-- Логика — scripts/lesson.js. Появление абзацев, списков, карточек, шагов и «Часть N из M» над h2 — сами.
+     Список сразу после заголовка «Итог» получает галочки вместо ромбиков -->
+<blockquote class="key-idea">Главная мысль урока — одной фразой. <b>Ключевые слова</b> — жирным.</blockquote>
+
+<!-- Диалог: реплики появятся по очереди. data-me — реплика справа (сотрудник) -->
+<div class="chat">
+  <p data-who="Клиент">Реплика клиента</p>
+  <p data-who="Вы" data-me>Ответ сотрудника</p>
+</div>
+
+<!-- «Проверьте себя»: data-answer — номер верной кнопки, с 1 -->
+<div class="quick-check" data-answer="2">
+  <p>Вопрос?</p>
+  <button>Вариант 1</button>
+  <button>Вариант 2 — верный</button>
+  <p class="quick-check-explain">Пояснение появится после ответа.</p>
+</div>
+
+<!-- Карточки-перевёртыши: первый div — лицо, второй — оборот -->
+<div class="flashcards">
+  <div class="flashcard"><div>Вопрос или термин</div><div>Ответ или определение</div></div>
+  <div class="flashcard"><div>Вопрос или термин</div><div>Ответ или определение</div></div>
+</div>
+
 <h2>Вопрос-ответ</h2>
 <div class="faq">
   <details><summary>Вопрос?</summary><div><p>Ответ.</p></div></details>

@@ -26,6 +26,8 @@
     });
   }
 
+  let active = null; // текущий переход: быстрый повторный клик запускает новый, старый не должен за ним убирать
+
   // x, y — откуда расходится круг (центр нажатой кнопки)
   function switchTo(theme, x, y) {
     if (!document.startViewTransition || reduceMotion.matches) {
@@ -36,7 +38,12 @@
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.classList.add('vt-theme'); // включает круговую анимацию (styles/animations.css)
     const transition = document.startViewTransition(() => apply(theme));
-    const cleanup = () => root.classList.remove('vt-theme');
+    active = transition;
+    const cleanup = () => {
+      if (active !== transition) return;
+      root.classList.remove('vt-theme');
+      active = null;
+    };
     transition.finished.then(cleanup, cleanup);
 
     transition.ready.then(() => {

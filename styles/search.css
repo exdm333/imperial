@@ -29,6 +29,28 @@
 .search-input::-webkit-search-cancel-button { display: none; }
 .search-close { min-height: 40px; padding: 0 10px; border: none; border-radius: 8px; background: none; color: var(--muted); font-size: 14px; cursor: pointer; }
 
+/* «Где искать»: везде / модуль / справочник — лента листается вбок */
+.search-scopes {
+  display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+.search-scopes::-webkit-scrollbar { display: none; }
+.search-scope {
+  position: relative; flex-shrink: 0; min-height: 34px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 100px; background: var(--surface);
+  color: var(--text-soft); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
+}
+.search-scope[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: var(--on-gold); animation: pop .35s var(--ease-spring); }
+/* Точка — раздел, в котором вы сейчас */
+.search-scope.is-here { padding-left: 24px; }
+.search-scope.is-here::before {
+  content: ""; position: absolute; left: 11px; top: 50%; width: 6px; height: 6px; margin-top: -3px;
+  border-radius: 50%; background: var(--accent);
+}
+.search-scope.is-here[aria-pressed="true"]::before { background: var(--on-gold); }
+.search-scope:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
 .search-results { list-style: none; padding: 8px; overflow-y: auto; overscroll-behavior: contain; }
 .search-result a {
   display: block; padding: 12px 14px; border-radius: var(--radius-sm);
@@ -42,11 +64,88 @@
 .search-results mark { background: none; color: var(--accent); font-weight: 700; }
 
 .search-empty { padding: 36px 20px; color: var(--muted); text-align: center; }
+.search-all { display: flex; margin: 16px auto 0; min-height: 40px; padding: 8px 18px; }
 .search-footer {
   display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 18px;
   border-top: 1px solid var(--line); color: var(--muted); font-size: 12px;
 }
 .search-footer .note { margin-left: auto; }
+
+@media (hover: hover) {
+  .search-scope:not([aria-pressed="true"]):hover { border-color: var(--accent-line); color: var(--text); }
+}
+
+/* =========================================================
+   Поиск по странице (scripts/find.js) и фильтр словаря (scripts/glossary.js)
+   Пока в поле курсор или есть запрос, блок прилипает под шапкой
+   ========================================================= */
+.find {
+  margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  transition: border-color var(--dur-fast), box-shadow var(--dur);
+}
+.find:focus-within { border-color: var(--accent-line); }
+.find.is-pinned { position: sticky; top: calc(var(--topbar-h) + env(safe-area-inset-top) + 10px); z-index: 6; box-shadow: var(--shadow); }
+.find-row { display: flex; align-items: center; gap: 8px; padding: 6px; }
+.find-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 10px; cursor: text; }
+.find-field svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--accent); }
+.find-input {
+  flex: 1; min-width: 0; height: 40px; border: none; outline: none; background: none;
+  color: var(--text); font: inherit; font-size: 16px; /* ≥16px — iPhone не увеличивает страницу */
+}
+.find-input::placeholder { color: var(--muted); }
+.find-input::-webkit-search-cancel-button { display: none; }
+.find-count { flex-shrink: 0; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.find.is-empty .find-count { color: var(--danger); }
+.find.is-empty .find-row { animation: shake .4s var(--ease-out); }
+.find.is-active .find-kbd { display: none; }
+
+.find-nav { display: none; gap: 4px; }
+.find.is-active .find-nav { display: flex; animation: find-in .3s var(--ease-out); }
+.find-btn {
+  width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--accent); font-size: 17px; cursor: pointer;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.find-btn:active:not(:disabled) { transform: scale(.9); }
+.find-btn:disabled { opacity: .35; cursor: default; }
+.find-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.find-more {
+  display: none; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 8px 16px;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
+}
+.find.is-active .find-more { display: flex; animation: find-in .3s var(--ease-out); }
+.find-more b { color: var(--text); }
+.find-link {
+  min-height: 32px; padding: 0; border: none; background: none; color: var(--accent); font-size: 13px; font-weight: 700;
+  text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; cursor: pointer;
+}
+@keyframes find-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* Подсветка совпадений; текущее — золотом */
+.find-hit { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--gold) 30%, transparent); color: inherit; }
+.find-hit.is-current { background: var(--gold); color: var(--on-gold); animation: find-pulse .7s var(--ease-out); }
+@keyframes find-pulse { from { box-shadow: 0 0 0 7px color-mix(in srgb, var(--gold) 45%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+
+@media (hover: hover) {
+  .find-btn:not(:disabled):hover { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
+  .find-link:hover { text-decoration-color: currentColor; }
+}
+@media (hover: none), (max-width: 640px) {
+  .find-kbd { display: none; }
+}
+/* Маленькие телефоны: компактнее, чтобы полю ввода хватало места */
+@media (max-width: 380px) {
+  .find-row { gap: 4px; padding: 4px; }
+  .find-field { gap: 8px; padding-left: 8px; }
+  .find-count { font-size: 12px; }
+  .find-nav { gap: 2px; }
+  .find-btn { width: 32px; height: 32px; font-size: 15px; }
+}
+@media print {
+  .find { display: none !important; }
+  .find-hit { background: none; color: inherit; }
+}
 
 @media (max-width: 640px) {
   .search-modal { padding: 0; align-items: stretch; }

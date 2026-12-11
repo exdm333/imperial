@@ -2,17 +2,30 @@
 // На опубликованном сайте ищет по всему тексту уроков (страницы скачиваются при первом поиске,
 // а при установленном приложении берутся из памяти телефона).
 // При открытии файла с диска браузер не даёт читать другие страницы — тогда ищем по названиям и описаниям.
+// Под полем — «где искать»: везде, в одном модуле, в справочнике или инструментах.
+//   data-search-open="lost"            — открыть поиск сразу по модулю с id 'lost' (id — из site-data.js)
+//   Imperial.openSearch('lost', 'ячейка') — то же из скрипта, с готовым запросом
 (function () {
   const I = window.Imperial;
   if (!I) return;
 
   const canFetch = /^https?:$/.test(location.protocol);
   const MAX_RESULTS = 20;
-  let index = null;        // [{ url, path, title, heading, text }]
+  let index = null;        // [{ url, path, group, title, heading, text }]
   let indexing = null;     // Promise загрузки
   let results = [];
   let selected = 0;
   let opener = null;
+  let scope = '';          // '' — везде, иначе id модуля, 'reference' или 'tools'
+
+  // Группа страницы для «где искать»
+  const groupOf = page => (page.reference ? 'reference' : page.tool ? 'tools' : page.module.id);
+  const scopes = [{ id: '', title: 'Везде' }]
+    .concat(I.site.modules.map(m => ({ id: m.id, title: m.title })))
+    .concat({ id: 'reference', title: I.site.reference.title })
+    .concat(I.tools.length ? { id: 'tools', title: I.site.tools.title } : []);
+  const here = I.current ? groupOf(I.current) : null;
+  const scopeTitle = id => (scopes.find(s => s.id === id) || scopes[0]).title;
 
   // ---------- Окно ----------
   const modal = document.createElement('div');
@@ -24,6 +37,9 @@
         <input class="search-input" type="search" placeholder="Что ищем?" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <button class="search-close" type="button">Отмена</button>
       </div>
+      <div class="search-scopes" role="group" aria-label="Где искать">
+        ${scopes.map(s => `<button type="button" class="search-scope${s.id === here ? ' is-here' : ''}" data-scope="${s.id}"${s.id === here ? ' title="Вы сейчас здесь"' : ''}>${I.escapeHtml(s.title)}</button>`).join('')}
+      </div>
       <ul class="search-results" role="listbox"></ul>
       <div class="search-footer">
         <span class="keys"><kbd>${I.icon('arrow-up')}</kbd> <kbd>${I.icon('arrow-down')}</kbd> выбрать · <kbd>Enter</kbd> открыть · <kbd>Esc</kbd> закрыть</span>
@@ -34,16 +50,32 @@
 
   const input = modal.querySelector('.search-input');
   const list = modal.querySelector('.search-results');
+  const scopeButtons = [...modal.querySelectorAll('.search-scope')];
 
-  function open() {
-    if (modal.classList.contains('is-open')) return;
+  function setScope(id) {
+    scope = scopes.some(s => s.id === id) ? id : '';
+    scopeButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.scope === scope));
+    input.placeholder = scope ? `Искать в разделе «${scopeTitle(scope)}»` : 'Что ищем?';
+    const active = scopeButtons.find(b => b.dataset.scope === scope);
+    if (active && modal.classList.contains('is-open')) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  setScope('');
+
+  function open(scopeId, query) {
+    if (typeof query === 'string') input.value = query;
+    if (modal.classList.contains('is-open')) {
+      setScope(scopeId || '');
+      return index && render(input.value);
+    }
     opener = document.activeElement;
     modal.classList.add('is-open');
+    setScope(scopeId || '');
     document.documentElement.style.overflow = 'hidden';
     input.focus(); // синхронно в обработчике нажатия — иначе на iPhone не откроется клавиатура
     input.select();
     buildIndex().then(() => render(input.value));
   }
+  I.openSearch = open;
 
   function close() {
     modal.classList.remove('is-open');
@@ -52,13 +84,28 @@
   }
 
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-search-open]')) {
+    const trigger = e.target.closest('[data-search-open]');
+    if (trigger) {
       e.preventDefault();
-      open();
+      open(trigger.dataset.searchOpen);
     }
   });
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
   modal.querySelector('.search-close').addEventListener('click', close);
+  modal.querySelector('.search-scopes').addEventListener('click', e => {
+    const btn = e.target.closest('[data-scope]');
+    if (!btn) return;
+    setScope(btn.dataset.scope);
+    input.focus();
+    if (index) render(input.value);
+  });
+  // «Искать везде» под пустым результатом
+  list.addEventListener('click', e => {
+    if (!e.target.closest('[data-scope-all]')) return;
+    setScope('');
+    input.focus();
+    render(input.value);
+  });
 
   document.addEventListener('keydown', e => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
@@ -94,7 +141,7 @@
   }
 
   function basicEntry(page) {
-    return { url: I.url(page.slug), path: pathOf(page), title: page.title, heading: '', text: page.description || '' };
+    return { url: I.url(page.slug), path: pathOf(page), group: groupOf(page), title: page.title, heading: '', text: page.description || '' };
   }
 
   // Текст блока с пробелами между элементами (иначе соседние карточки слипаются),
@@ -122,7 +169,7 @@
 
     [...article.children].forEach(el => {
       if (/^H[23]$/.test(el.tagName)) {
-        current = { url: I.url(page.slug) + '#' + el.id, path: pathOf(page), title: page.title, heading: el.textContent.trim(), text: '' };
+        current = { url: I.url(page.slug) + '#' + el.id, path: pathOf(page), group: groupOf(page), title: page.title, heading: el.textContent.trim(), text: '' };
         sections.push(current);
       } else if (el.tagName !== 'H1' && el.tagName !== 'SCRIPT') {
         current.text += ' ' + textOf(el);
@@ -201,6 +248,7 @@
     if (!words.length) return [];
     const found = [];
     index.forEach(entry => {
+      if (scope && entry.group !== scope) return;
       const title = normalize(entry.title);
       const heading = normalize(entry.heading);
       const text = normalize(entry.text);
@@ -220,9 +268,12 @@
     const q = query.trim();
 
     if (!q) {
-      // Пустой запрос — подсказки: следующий урок и справочник
+      // Пустой запрос — подсказки: страницы выбранного раздела или следующий урок и справочник
       const nextLesson = I.progress.next();
-      results = (nextLesson ? [nextLesson] : []).concat(I.reference, I.tools).map(page => ({
+      const pages = scope
+        ? I.all.filter(page => groupOf(page) === scope)
+        : (nextLesson ? [nextLesson] : []).concat(I.reference, I.tools);
+      results = pages.map(page => ({
         url: I.url(page.slug),
         path: pathOf(page),
         titleHtml: I.escapeHtml(page.title),
@@ -240,7 +291,10 @@
     }
 
     if (!results.length) {
-      list.innerHTML = `<li class="search-empty">Ничего не нашлось по запросу «${I.escapeHtml(q)}».</li>`;
+      list.innerHTML = scope
+        ? `<li class="search-empty">В разделе «${I.escapeHtml(scopeTitle(scope))}» ничего не нашлось по запросу «${I.escapeHtml(q)}».
+            <button class="btn btn--ghost search-all" type="button" data-scope-all>Искать везде</button></li>`
+        : `<li class="search-empty">Ничего не нашлось по запросу «${I.escapeHtml(q)}».</li>`;
       return;
     }
 

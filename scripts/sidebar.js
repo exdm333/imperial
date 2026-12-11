@@ -117,7 +117,7 @@
   backdrop.addEventListener('click', () => setOpen(false));
   sidebar.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && root.classList.contains('sidebar-open')) {
+    if (e.key === 'Escape' && !e.defaultPrevented && root.classList.contains('sidebar-open')) {
       setOpen(false);
       toggle.focus();
     }
