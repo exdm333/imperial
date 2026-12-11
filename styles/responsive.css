@@ -99,4 +99,13 @@
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   html.js [data-reveal], html.js [data-stagger] > *,
   html.js [data-reveal="head"] .section-num, html.js [data-reveal="head"] .section-title { opacity: 1 !important; transform: none !important; }
+
+  /* Генератор ШК: на листе только сами штрихкоды */
+  body:has(.barcode-tool) { background: #fff !important; }
+  .doc-content:has(.barcode-tool) > :not(.barcode-tool),
+  .barcode-form, .barcode-bar, .barcode-empty, .barcode-more, .barcode-card.is-error, .barcode-actions { display: none !important; }
+  .barcode-tool, .barcode-result { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+  .barcode-result { grid-template-columns: repeat(auto-fill, minmax(60mm, 1fr)); gap: 6mm; }
+  .barcode-card { break-inside: avoid; border: 1px dashed #bbb; border-radius: 0; animation: none; }
+  .barcode-card figcaption { display: none; }
 }

@@ -243,6 +243,92 @@
 }
 @keyframes chip-in { from { opacity: 0; transform: translateY(6px) scale(.9); } to { opacity: 1; transform: none; } }
 
+/* ---------- Генератор штрихкодов (scripts/barcode.js) ---------- */
+.barcode-tool {
+  margin: 20px 0 36px; border: 1px solid var(--accent-line); border-radius: calc(var(--radius) + 4px);
+  background: linear-gradient(150deg, var(--accent-soft), var(--surface) 55%); box-shadow: var(--shadow); overflow: hidden;
+}
+.barcode-form { display: grid; gap: 20px; padding: 24px 24px 20px; }
+.barcode-field { display: grid; gap: 10px; }
+.barcode-label { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.barcode-label small { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.barcode-input {
+  width: 100%; min-height: 112px; padding: 14px 16px; resize: vertical;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
+  font: 600 18px/1.5 Consolas, "Courier New", monospace; letter-spacing: .04em;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.barcode-input::placeholder { color: var(--muted); opacity: .7; }
+.barcode-input:focus { outline: none; border-color: var(--gold-ui); box-shadow: 0 0 0 3px var(--accent-soft); }
+.barcode-hint { color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+/* Переключатели-«таблетки», как «Верно / Неверно» в тестах */
+.barcode-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.barcode-pills label { position: relative; cursor: pointer; }
+.barcode-pills input { position: absolute; opacity: 0; pointer-events: none; }
+.barcode-pills span {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px;
+  border: 1px solid var(--line); border-radius: 100px; background: var(--bg); font-size: 14px; font-weight: 700;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
+}
+.barcode-pills input:checked + span { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
+.barcode-pills input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.barcode-options { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
+.barcode-switch { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.barcode-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.barcode-switch-track {
+  position: relative; flex-shrink: 0; width: 44px; height: 26px; border: 1px solid var(--line); border-radius: 100px; background: var(--bg);
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+}
+.barcode-switch-track::after {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted);
+  transition: transform var(--dur) var(--ease-spring), background-color var(--dur-fast);
+}
+.barcode-switch input:checked + .barcode-switch-track { border-color: var(--gold); background: var(--gold); }
+.barcode-switch input:checked + .barcode-switch-track::after { background: var(--on-gold); transform: translateX(18px); }
+.barcode-switch input:focus-visible + .barcode-switch-track { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.barcode-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 24px;
+  border-block: 1px solid var(--line); background: var(--surface);
+}
+.barcode-bar .btn { min-height: 42px; padding: 8px 18px; }
+.barcode-bar .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.barcode-count { margin-right: auto; color: var(--muted); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.barcode-result { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; padding: 20px 24px 24px; background: var(--bg-alt); }
+.barcode-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 12px; color: var(--muted); text-align: center; }
+.barcode-empty .icon { color: var(--accent); font-size: 40px; opacity: .7; }
+.barcode-empty p { margin: 0; font-size: 15px; }
+.barcode-more { grid-column: 1 / -1; margin: 0; font-size: 14px; text-align: center; }
+
+.barcode-card {
+  display: flex; flex-direction: column; margin: 0; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); overflow: hidden;
+  animation: chip-in .35s var(--ease-out) both; animation-delay: calc(min(var(--k, 0), 12) * 30ms);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+}
+/* Штрихкод всегда чёрный на белом — в любой теме, иначе сканер не прочитает */
+.barcode-paper { display: flex; align-items: center; justify-content: center; padding: 14px; background: #fff; }
+.barcode-paper svg { display: block; max-width: 100%; height: auto; }
+.barcode-card figcaption { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-top: 1px solid var(--line); }
+.barcode-value { flex: 1; min-width: 0; overflow: hidden; font: 700 14px Consolas, "Courier New", monospace; text-overflow: ellipsis; white-space: nowrap; }
+.barcode-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.barcode-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px;
+  border: 1px solid var(--accent-line); border-radius: 100px; background: transparent; color: var(--accent);
+  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: .06em; cursor: pointer;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
+}
+.barcode-btn:disabled { opacity: .5; cursor: progress; }
+.barcode-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.barcode-card.is-error { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.barcode-error { display: flex; gap: 12px; padding: 16px; }
+.barcode-error .icon { color: var(--danger); font-size: 22px; }
+.barcode-error b { display: block; font-family: Consolas, "Courier New", monospace; word-break: break-all; }
+.barcode-error p { margin: 4px 0 0; color: var(--text-soft); font-size: 14px; line-height: 1.4; }
+
 /* ---------- Схема «перепутали ячейки» (урок про архив перевозок) ---------- */
 .swap-demo {
   display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; align-items: stretch; gap: 0 12px;
@@ -272,6 +358,11 @@ html.js .swap-demo.is-visible .swap-lines-bad { clip-path: inset(-4px -4px -4px 
 
 @media (max-width: 560px) {
   .cell-helper { padding: 18px; }
+  .barcode-form { padding: 18px; }
+  .barcode-bar { padding: 12px 18px; }
+  .barcode-bar .btn { flex: 1; }
+  .barcode-count { flex-basis: 100%; }
+  .barcode-result { grid-template-columns: 1fr; padding: 16px 18px 18px; }
   .swap-demo { padding: 16px; gap: 0 8px; }
   .swap-item, .swap-cell { padding: 8px 10px; font-size: 14px; }
 }
@@ -284,4 +375,6 @@ html.js .swap-demo.is-visible .swap-lines-bad { clip-path: inset(-4px -4px -4px 
   .icon-btn:hover { border-color: var(--gold); }
   .card:hover { border-color: var(--accent-line); box-shadow: var(--shadow); transform: translateY(-3px); }
   .to-top:hover { background: var(--gold-light); }
+  .barcode-card:not(.is-error):hover { border-color: var(--accent-line); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .barcode-btn:not(:disabled):hover { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
 }

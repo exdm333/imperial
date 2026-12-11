@@ -4,6 +4,7 @@
 //   Imperial.lessons         — все уроки по порядку обучения
 //   Imperial.progress        — прогресс обучения (хранится в браузере)
 //   Imperial.assignHeadingIds(el) — проставляет id заголовкам h2/h3 (для оглавления и поиска)
+//   Imperial.estimateMinutes(el)  — примерное время на страницу (чтение или тест), мин
 // При изменении прогресса на document срабатывает событие 'imperial:progress'.
 (function () {
   const SITE = globalThis.SITE;
@@ -119,10 +120,19 @@
   // <span class="icon icon--check"> — иконки из styles/icons.css
   const icon = name => (name ? `<span class="icon icon--${name}" aria-hidden="true"></span>` : '');
 
+  // Примерное время на страницу в минутах: текст — 180 слов в минуту, тест — минута на вопрос.
+  // article — .doc-content (живой или из скачанной страницы)
+  function estimateMinutes(article) {
+    const questions = article.querySelectorAll('.quiz-q').length;
+    if (questions) return questions;
+    const words = article.textContent.trim().split(/\s+/).length;
+    return Math.max(1, Math.round(words / 180));
+  }
+
   const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   window.Imperial = {
     site: SITE, root, home, url, lessons, reference, tools, all,
-    currentSlug, current, progress, assignHeadingIds, escapeHtml, icon,
+    currentSlug, current, progress, assignHeadingIds, estimateMinutes, escapeHtml, icon,
   };
 })();

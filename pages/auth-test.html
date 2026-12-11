@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: вход в систему — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Тест: вход в систему</h1>
+<p class="lead">Шесть заданий по урокам модуля: авторизация по Ozon ID и сессии входа. Для зачёта нужно выполнить правильно пять из шести.</p>
+
+<!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
+<div class="quiz" data-pass="80">
+
+  <div class="quiz-q" data-answer="2">
+    <p class="quiz-question">Вы впервые открыли стартовую страницу Турбо ПВЗ. Что нажать?</p>
+    <label class="quiz-option"><input> <span>«Регистрация» — и придумать логин и пароль</span></label>
+    <label class="quiz-option"><input> <span>«Войти через Ozon ID»</span></label>
+    <label class="quiz-option"><input> <span>Ничего: попросить коллегу войти под своими данными</span></label>
+    <p class="quiz-explain">Вход в Турбо ПВЗ — <b>только через Ozon ID</b>. Это ключ ко всем системам Ozon, он привязан к вашему номеру телефона и почте. Входить под чужими данными нельзя.</p>
+  </div>
+
+  <div class="quiz-q" data-type="multi" data-answer="1,2,3,4">
+    <p class="quiz-question">Вы ввели номер телефона и нажали «Получить код». Как можно подтвердить вход?</p>
+    <label class="quiz-option"><input> <span>Ввести код из push-уведомления приложения Ozon</span></label>
+    <label class="quiz-option"><input> <span>Позвонить на бесплатный номер и ввести код, который продиктуют</span></label>
+    <label class="quiz-option"><input> <span>Ввести последние 6 цифр входящего номера</span></label>
+    <label class="quiz-option"><input> <span>Ввести код из СМС</span></label>
+    <label class="quiz-option"><input> <span>Попросить код у руководителя</span></label>
+    <p class="quiz-explain">Код приходит <b>только вам</b>: push в приложении Ozon, звонок на бесплатный номер, последние 6 цифр входящего номера или СМС. Руководитель кодов не выдаёт — и никому не передавайте свои коды сами.</p>
+  </div>
+
+  <div class="quiz-q" data-type="input" data-format="number" data-max="3" data-answer="21">
+    <p class="quiz-question">Через сколько дней без входа в систему учётная запись блокируется автоматически?</p>
+    <input class="quiz-input" type="text" placeholder="дней" autocomplete="off" aria-label="Количество дней">
+    <p class="quiz-explain">Правильный ответ — <b>21 день</b> подряд без авторизации. Чтобы восстановить доступ, обратитесь к руководителю, дождитесь разблокировки и войдите снова.</p>
+  </div>
+
+  <div class="quiz-q" data-answer="2">
+    <p class="quiz-question">Вы работаете в двух пунктах выдачи, у которых разные владельцы. Как будет со входом?</p>
+    <label class="quiz-option"><input> <span>Один логин сразу на оба пункта — его создаст любой из владельцев</span></label>
+    <label class="quiz-option"><input> <span>Каждый владелец создаёт для вас свой логин, и при входе система предложит выбрать нужный</span></label>
+    <label class="quiz-option"><input> <span>Логины создаёт сам сотрудник в профиле Ozon ID</span></label>
+    <p class="quiz-explain">Логин создаёт и добавляет <b>владелец ПВЗ</b>, и он работает только для пунктов этого владельца. У разных владельцев — разные логины; при авторизации Турбо ПВЗ покажет доступные варианты.</p>
+  </div>
+
+  <div class="quiz-q" data-type="order">
+    <p class="quiz-question">Нужно сменить номер телефона, привязанный к Ozon ID. Расставьте шаги по порядку</p>
+    <ol class="quiz-order">
+      <li data-pos="3">В разделе «Учётные данные» выбрать «Изменить в Ozon ID»</li>
+      <li data-pos="1">Открыть личный кабинет Ozon в браузере на компьютере</li>
+      <li data-pos="4">Нажать «Изменить» под номером телефона и указать новый</li>
+      <li data-pos="2">Нажать «Изменить профиль» под фотографией и именем</li>
+    </ol>
+    <p class="quiz-explain">Правильно: личный кабинет в браузере → «Изменить профиль» → «Изменить в Ozon ID» → «Изменить» под номером. <b>Через мобильное приложение номер не изменить.</b></p>
+  </div>
+
+  <div class="quiz-q" data-type="tf">
+    <p class="quiz-question">Сессии входа: где правда, а где миф</p>
+    <div class="quiz-tf" data-answer="false">Сотрудник ПВЗ видит активные сессии всех сотрудников своего пункта</div>
+    <div class="quiz-tf" data-answer="false">Кнопкой «Завершить» можно закрыть сессию, в которой вы сейчас работаете</div>
+    <div class="quiz-tf" data-answer="true">Кнопка «Завершить сессии» над списком закроет все сессии, кроме текущей</div>
+    <div class="quiz-tf" data-answer="true">Под одной учётной записью можно одновременно работать в веб-версии Турбо ПВЗ и в приложении «Пункт Ozon»</div>
+    <p class="quiz-explain">Все сессии пункта видит <b>только владелец</b>, сотрудник — лишь свои. Текущую сессию кнопкой «Завершить» не закрыть — для выхода нажмите на свой логин в правом верхнем углу и выберите «Выход». Веб-версию и приложение можно использовать одновременно.</p>
+  </div>
+
+  <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
+</div>
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

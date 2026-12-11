@@ -68,7 +68,7 @@
     tools: {
       title: 'Инструменты',
       pages: [
-        { slug: 'barcode_generator', title: 'Генератор ШК', description: 'Генератор шк'}
+        { slug: 'barcode_generator', title: 'Генератор ШК', icon: 'barcode', description: 'Штрихкоды Code 128 и EAN-13: печать и скачивание в PNG / SVG' }
       ]
     },
 

@@ -1,4 +1,4 @@
-// Главная: кольцо прогресса, «Продолжить», цифры, модули, справочник, тесты, совет дня.
+// Главная: кольцо прогресса, «Продолжить», цифры, время на обучение, модули, справочник, тесты, совет дня.
 // Всё строится из scripts/site-data.js — при добавлении урока главная обновится сама.
 (function () {
   const I = window.Imperial;
@@ -98,7 +98,7 @@
     }).join('');
 
     if (referenceEl) {
-      referenceEl.innerHTML = I.reference
+      referenceEl.innerHTML = I.reference.concat(I.tools)
         .map(page => `<li><a href="${I.url(page.slug)}">${I.icon(page.icon)}${page.title}</a></li>`)
         .join('');
     }
@@ -126,6 +126,80 @@
 
   render();
   document.addEventListener('imperial:progress', render);
+
+  // ---------- Время на обучение ----------
+  // Считается так же, как «≈ N мин» над заголовком урока (Imperial.estimateMinutes):
+  // страницы уроков скачиваются (у установленного приложения — из памяти телефона).
+  // При открытии с диска скачать их нельзя — берём minutes из site-data.js или среднее значение.
+  const timeEl = document.querySelector('[data-hub-time]');
+  const timeLeftEl = document.querySelector('[data-hub-time-left]');
+  const DEFAULT_MINUTES = 5;
+  const minutes = new Map(I.lessons.map(l => [l.slug, l.minutes || DEFAULT_MINUTES]));
+  let timeShown = 0;
+
+  const sumMinutes = list => list.reduce((sum, l) => sum + minutes.get(l.slug), 0);
+
+  // До часа — минуты, дальше — часы с точностью до получаса
+  function duration(min) {
+    if (min < 60) return { value: min, decimals: 0, unit: plural(min, ['минута', 'минуты', 'минут']), short: 'мин' };
+    const hours = Math.round(min / 30) / 2;
+    const decimals = hours % 1 ? 1 : 0;
+    return { value: hours, decimals, unit: decimals ? 'часа' : plural(hours, ['час', 'часа', 'часов']), short: 'ч' };
+  }
+
+  const formatNumber = (value, decimals) =>
+    value.toLocaleString('ru-RU', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+  function renderTimeLeft() {
+    if (!timeLeftEl) return;
+    const left = I.lessons.filter(l => !I.progress.isDone(l.slug));
+    const overall = I.progress.overall();
+    timeLeftEl.hidden = !left.length || overall.done === 0;
+    if (timeLeftEl.hidden) return;
+    const d = duration(sumMinutes(left));
+    timeLeftEl.textContent = `До конца обучения ≈ ${formatNumber(d.value, d.decimals)} ${d.short}`;
+  }
+
+  function renderTime() {
+    renderTimeLeft();
+    if (!timeEl) return;
+    const d = duration(sumMinutes(I.lessons));
+    const num = timeEl.querySelector('b');
+    timeEl.querySelector('span').textContent = `${d.unit} на всё обучение`;
+    const from = timeShown;
+    timeShown = d.value;
+    if (reduceMotion.matches || from === d.value) {
+      num.textContent = '≈ ' + formatNumber(d.value, d.decimals);
+      return;
+    }
+    // Как у остальных цифр главного экрана (counter.js)
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min((now - start) / 1400, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      num.textContent = '≈ ' + formatNumber(from + (d.value - from) * eased, d.decimals);
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function loadMinutes() {
+    const pending = I.lessons.filter(l => !l.minutes);
+    if (!/^https?:$/.test(location.protocol) || !pending.length) return Promise.resolve();
+    const parser = new DOMParser();
+    return Promise.all(pending.map(lesson =>
+      fetch(I.url(lesson.slug))
+        .then(r => (r.ok ? r.text() : Promise.reject()))
+        .then(html => {
+          const article = parser.parseFromString(html, 'text/html').querySelector('.doc-content');
+          if (article) minutes.set(lesson.slug, I.estimateMinutes(article));
+        })
+        .catch(() => { /* нет страницы или сети — остаётся оценка по умолчанию */ })
+    ));
+  }
+
+  loadMinutes().then(renderTime);
+  document.addEventListener('imperial:progress', renderTimeLeft);
 
   // ---------- Совет дня ----------
   const tipEl = document.querySelector('[data-hub-tip]');

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Генератор ШК — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page tool-page">
+<a class="skip-link" href="#content">К содержимому</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Генератор ШК</h1>
+<p class="lead">Введите код — штрихкод появится сразу. Его можно распечатать или сохранить картинкой.</p>
+
+<!-- Логика — scripts/barcode.js. Введённые коды и настройки сохраняются в браузере -->
+<div class="barcode-tool" data-barcode>
+  <div class="barcode-form">
+    <div class="barcode-field">
+      <span class="barcode-label" id="barcode-format-label">Формат</span>
+      <div class="barcode-pills" role="radiogroup" aria-labelledby="barcode-format-label">
+        <label><input type="radio" name="barcode-format" value="code128" checked><span>Code 128</span></label>
+        <label><input type="radio" name="barcode-format" value="ean13"><span>EAN-13</span></label>
+      </div>
+    </div>
+
+    <label class="barcode-field">
+      <span class="barcode-label">Коды <small>каждый с новой строки</small></span>
+      <textarea class="barcode-input" data-barcode-input rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Например: 1234567890"></textarea>
+      <small class="barcode-hint" data-barcode-hint>Цифры, латинские буквы и знаки. Например: номер отправления, ячейки или тарника.</small>
+    </label>
+
+    <div class="barcode-options">
+      <div class="barcode-field">
+        <span class="barcode-label" id="barcode-height-label">Высота</span>
+        <div class="barcode-pills" role="radiogroup" aria-labelledby="barcode-height-label">
+          <label><input type="radio" name="barcode-height" value="low"><span>Низкий</span></label>
+          <label><input type="radio" name="barcode-height" value="normal" checked><span>Обычный</span></label>
+          <label><input type="radio" name="barcode-height" value="high"><span>Высокий</span></label>
+        </div>
+      </div>
+      <label class="barcode-switch">
+        <input type="checkbox" name="barcode-label" checked>
+        <span class="barcode-switch-track" aria-hidden="true"></span>
+        <span>Подпись под кодом</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="barcode-bar">
+    <span class="barcode-count" data-barcode-count aria-live="polite"></span>
+    <button class="btn btn--ghost" type="button" data-barcode-clear>Очистить</button>
+    <button class="btn btn--gold" type="button" data-barcode-print><span class="icon icon--printer" aria-hidden="true"></span>Печать</button>
+  </div>
+
+  <div class="barcode-result" data-barcode-result aria-live="polite"></div>
+</div>
+
+<h2>Какой формат выбрать</h2>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--barcode"></span></div>
+    <h4>Code 128</h4>
+    <p>Для любых внутренних кодов: цифры, латиница, знаки. Подходит для номеров отправлений, ячеек и тарников.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--package"></span></div>
+    <h4>EAN-13</h4>
+    <p>Товарный штрихкод из 13 цифр. Введите 12 — контрольная цифра допишется сама.</p>
+  </div>
+</div>
+
+<h2>Как распечатать</h2>
+<ol class="steps" data-stagger>
+  <li><b>Введите коды</b>Каждый — с новой строки. Ошибочные коды подсветятся, на печать они не попадут.</li>
+  <li><b>Нажмите «Печать»</b>На листе будут только штрихкоды — без меню и текста страницы.</li>
+  <li><b>Проверьте сканером</b>Прежде чем клеить, отсканируйте распечатку — так ошибка не уйдёт дальше.</li>
+</ol>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">Фишка</div>
+  Штрихкод всегда чёрный на белом — даже в тёмной теме. Сканер плохо читает инвертированные цвета, поэтому так и задумано.
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние страницы"></nav>
+  </main>
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+</body>
+</html>

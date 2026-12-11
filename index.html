@@ -67,6 +67,8 @@
         <div data-hub-stat="lessons"><b>0</b><span>уроков</span></div>
         <div data-hub-stat="tests"><b>0</b><span>тестов</span></div>
         <div data-hub-stat="reference"><b>0</b><span>разделов справочника</span></div>
+        <!-- Время: сумма «≈ N мин» всех уроков и тестов (scripts/hub.js) -->
+        <div class="hero-stat-time" data-hub-time><b>≈ 0</b><span>минут на всё обучение</span></div>
       </div>
     </div>
 
@@ -82,6 +84,7 @@
       <div class="hero-panel-next">
         <span>Следующий шаг</span>
         <b data-hub-next-title>Знакомство с платформой</b>
+        <small data-hub-time-left hidden></small>
       </div>
       <a class="btn btn--gold" data-hub-continue href="pages/intro.html"><span data-label>Начать обучение</span> <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></a>
     </div>
@@ -99,7 +102,7 @@
       <div class="path-card" data-spot>
         <div class="path-icon" aria-hidden="true"><span class="icon icon--book"></span></div>
         <h3>Справочник</h3>
-        <p>Ответы на вопросы, рабочие инструкции и полезная информация в одном месте.</p>
+        <p>Ответы на вопросы, рабочие инструкции и инструменты для смены в одном месте.</p>
         <ul class="path-links" data-hub-reference></ul>
       </div>
 

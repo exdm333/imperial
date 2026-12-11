@@ -14,7 +14,7 @@
     if (isCurrent) classes.push('is-current');
     if (!page.reference && !page.tool && I.progress.isDone(page.slug)) classes.push('is-done');
 
-    const icon = page.reference
+    const icon = page.reference || page.tool
       ? `<span class="status status--ref" aria-hidden="true">${I.icon(page.icon)}</span>`
       : `<span class="status${page.type === 'quiz' ? ' status--quiz' : ''}" aria-hidden="true"></span>`;
 

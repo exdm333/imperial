@@ -87,7 +87,10 @@
 
   // ---------- Индекс ----------
   function pathOf(page) {
-    return page.reference ? I.site.reference.title : `Модуль ${page.moduleIndex + 1} · ${page.module.title}`;
+    if (page.reference) return I.site.reference.title;
+    if (page.tool) return I.site.tools.title;
+
+    return `Модуль ${page.moduleIndex + 1} · ${page.module.title}`;
   }
 
   function basicEntry(page) {
@@ -219,7 +222,7 @@
     if (!q) {
       // Пустой запрос — подсказки: следующий урок и справочник
       const nextLesson = I.progress.next();
-      results = (nextLesson ? [nextLesson] : []).concat(I.reference).map(page => ({
+      results = (nextLesson ? [nextLesson] : []).concat(I.reference, I.tools).map(page => ({
         url: I.url(page.slug),
         path: pathOf(page),
         titleHtml: I.escapeHtml(page.title),

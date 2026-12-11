@@ -13,7 +13,7 @@
   const i = list.findIndex(p => p.slug === page.slug);
   const prev = list[i - 1] || null;
   const next = list[i + 1] || null;
-  const countsAsLesson = !page.reference && page.type !== 'quiz';
+  const countsAsLesson = !page.reference && !page.tool && page.type !== 'quiz';
 
   // ---------- Под текстом ----------
   const pager = document.querySelector('.pager');
@@ -22,7 +22,7 @@
     if (prev) html += `<a class="pager-link pager-link--prev" href="${I.url(prev.slug)}"><small>${I.icon('arrow-left')} Назад</small><b>${prev.title}</b></a>`;
     html += next
       ? `<a class="pager-link pager-link--next" href="${I.url(next.slug)}"><small>Далее ${I.icon('arrow-right')}</small><b>${next.title}</b></a>`
-      : `<a class="pager-link pager-link--next" href="${I.home}"><small>${page.reference ? 'Готово' : 'Обучение завершено'} ${I.icon('arrow-right')}</small><b>На главную</b></a>`;
+      : `<a class="pager-link pager-link--next" href="${I.home}"><small>${page.reference || page.tool ? 'Готово' : 'Обучение завершено'} ${I.icon('arrow-right')}</small><b>На главную</b></a>`;
     if (countsAsLesson) html += '<div class="pager-status" aria-live="polite"></div>';
     pager.innerHTML = html;
   }
@@ -57,12 +57,22 @@
   const LEFT = 'M15 18l-6-6 6-6';
   const RIGHT = 'M9 18l6-6-6-6';
 
-  const group = page.reference ? I.reference : I.lessons.filter(l => l.module === page.module);
+  const group = page.reference
+    ? I.reference
+    : page.tool
+      ? I.tools
+      : I.lessons.filter(l => l.module === page.module);
   const position = group.findIndex(p => p.slug === page.slug) + 1;
-  const title = page.reference ? I.site.reference.title : `${page.moduleIndex + 1}. ${page.module.title}`;
+  const title = page.reference
+    ? I.site.reference.title 
+    : page.tool
+      ? I.site.tools.title
+      : `${page.moduleIndex + 1}. ${page.module.title}`;
 
   function barHtml() {
-    const percent = page.reference ? Math.round(position / group.length * 100) : I.progress.moduleStats(page.module).percent;
+    const percent = page.reference || page.tool
+      ? Math.round(position / group.length * 100)
+      : I.progress.moduleStats(page.module).percent;
     return `
       ${prev ? `<a class="icon-btn" href="${I.url(prev.slug)}" aria-label="Назад: ${I.escapeHtml(prev.title)}">${arrow(LEFT)}</a>`
              : `<span class="icon-btn is-disabled" aria-hidden="true">${arrow(LEFT)}</span>`}

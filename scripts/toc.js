@@ -9,17 +9,18 @@
   const h1 = article.querySelector('h1');
   const page = I.current;
   if (h1 && page) {
-    const words = article.textContent.trim().split(/\s+/).length;
-    const minutes = Math.max(1, Math.round(words / 180));
+    const minutes = I.estimateMinutes(article);
     const parts = [];
 
     if (page.reference) {
       parts.push(`<span>${I.site.reference.title}</span>`);
+    } else if (page.tool) {
+      parts.push(`<span>${I.site.tools.title}</span>`);
     } else {
       parts.push(`<span>Модуль ${page.moduleIndex + 1} · ${page.module.title}</span>`);
       parts.push(`<span class="muted">${page.type === 'quiz' ? 'Тест' : `Урок ${page.index + 1} из ${page.module.lessons.length}`}</span>`);
     }
-    if (page.type !== 'quiz') parts.push(`<span class="muted">≈ ${minutes} мин</span>`);
+    if (page.type !== 'quiz' && !page.tool) parts.push(`<span class="muted">≈ ${minutes} мин</span>`);
 
     const eyebrow = document.createElement('div');
     eyebrow.className = 'doc-eyebrow';
