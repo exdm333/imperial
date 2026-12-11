@@ -20,7 +20,8 @@
     });
   });
   const reference = SITE.reference.pages.map((page, index) => Object.assign({}, page, { reference: true, index }));
-  const all = lessons.concat(reference);
+  const tools = SITE.tools.pages.map((page, index) => Object.assign({}, page, { tool: true, index}));
+  const all = lessons.concat(reference, tools);
 
   const url = slug => root + 'pages/' + slug + '.html';
   const home = root + 'index.html';
@@ -121,7 +122,7 @@
   const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   window.Imperial = {
-    site: SITE, root, home, url, lessons, reference, all,
+    site: SITE, root, home, url, lessons, reference, tools, all,
     currentSlug, current, progress, assignHeadingIds, escapeHtml, icon,
   };
 })();

@@ -12,7 +12,7 @@
     const classes = ['sidebar-link'];
     const isCurrent = page.slug === I.currentSlug;
     if (isCurrent) classes.push('is-current');
-    if (!page.reference && I.progress.isDone(page.slug)) classes.push('is-done');
+    if (!page.reference && !page.tool && I.progress.isDone(page.slug)) classes.push('is-done');
 
     const icon = page.reference
       ? `<span class="status status--ref" aria-hidden="true">${I.icon(page.icon)}</span>`
@@ -61,6 +61,16 @@
       <div class="sidebar-group">
         <div class="sidebar-title"><span>${I.site.reference.title}</span></div>
         <ul class="sidebar-list">${I.reference.map(link).join('')}</ul>
+      </div>`;
+
+    html += `
+      <div class="sidebar-group">
+        <div class="sidebar-title">
+          <span>${I.site.tools.title}</span>
+        </div>
+        <ul class="sidebar-list">
+          ${I.tools.map(link).join('')}
+        </ul>
       </div>`;
 
     (I.site.linkGroups || []).forEach(group => {

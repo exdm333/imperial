@@ -26,7 +26,9 @@
         title: 'Вход в систему',
         description: 'Вход в Турбо ПВЗ',
         lessons: [
-          { slug: 'turbo_auth', title: 'Авторизация по Ozon ID', description: 'Как войти в Турбо ПВЗ'}
+          { slug: 'turbo_auth', title: 'Авторизация по Ozon ID', description: 'Как войти в Турбо ПВЗ'},
+          { slug: 'turbo_sessions', title: 'Сессии входа в систему', description: 'Все о сессиях' },
+          { slug: 'auth-test', title: 'Тест: вход в систему', type: 'quiz' }
         ]
       },
       {
@@ -61,6 +63,13 @@
         { slug: 'glossary', title: 'Словарь терминов', icon: 'dictionary', description: 'Термины и сокращения, которые встречаются в работе' },
         { slug: 'faq', title: 'Частые вопросы', icon: 'help', description: 'Короткие ответы на вопросы новых сотрудников' },
       ],
+    },
+
+    tools: {
+      title: 'Инструменты',
+      pages: [
+        { slug: 'barcode_generator', title: 'Генератор ШК', description: 'Генератор шк'}
+      ]
     },
 
     linkGroups: [

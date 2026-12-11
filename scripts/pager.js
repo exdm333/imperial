@@ -5,7 +5,11 @@
   if (!I || !I.current) return;
 
   const page = I.current;
-  const list = page.reference ? I.reference : I.lessons;
+  const list = page.reference
+    ? I.reference
+    : page.tool
+      ? I.tools
+      : I.lessons;
   const i = list.findIndex(p => p.slug === page.slug);
   const prev = list[i - 1] || null;
   const next = list[i + 1] || null;
