@@ -173,7 +173,6 @@
 .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--gold); transition: width var(--dur) var(--ease-out); }
 .progress-text { min-width: 64px; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.checklist-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .check-group { padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .check-group h4 { margin-bottom: 8px; color: var(--accent); font-size: 13px; letter-spacing: .15em; text-transform: uppercase; }
 .checklist { list-style: none; }

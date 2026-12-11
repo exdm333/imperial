@@ -51,7 +51,6 @@ b, strong { font-weight: 700; }
 }
 
 .muted  { color: var(--muted); }
-.accent { color: var(--accent); }
 
 /* Ссылка «к содержимому» для клавиатуры и экранных дикторов */
 .skip-link {

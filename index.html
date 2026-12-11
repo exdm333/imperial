@@ -102,7 +102,7 @@
       <div class="path-card" data-spot>
         <div class="path-icon" aria-hidden="true"><span class="icon icon--book"></span></div>
         <h3>Справочник</h3>
-        <p>Ответы на вопросы, рабочие инструкции и инструменты для смены в одном месте.</p>
+        <p>Ответы на вопросы и рабочие инструкции в одном месте.</p>
         <ul class="path-links" data-hub-reference></ul>
       </div>
 
@@ -125,6 +125,18 @@
       </div>
 
     </div>
+
+    <!-- Инструменты: список строит scripts/hub.js из tools в scripts/site-data.js -->
+    <div class="tools-strip" data-spot data-hub-tools-card data-reveal>
+      <div class="tools-head">
+        <div class="path-icon" aria-hidden="true"><span class="icon icon--zap"></span></div>
+        <div>
+          <h3>Инструменты</h3>
+          <p>Помощники для смены — открываются в один клик.</p>
+        </div>
+      </div>
+      <ul class="tools-list" data-hub-tools></ul>
+    </div>
   </div>
 </section>
 
@@ -135,6 +147,88 @@
     <div class="section-head" data-reveal="head">
       <div class="section-num">01</div>
       <h2 class="section-title"><small>Как это работает</small>Путь обучения</h2>
+    </div>
+
+    <!-- Подъём в гору: человек идёт по тропе по мере прокрутки (scripts/climb.js).
+         Точки 1–3 и флаг на вершине — четыре шага пути ниже -->
+    <div class="climb" data-climb aria-hidden="true">
+      <svg viewBox="0 -40 1200 400" preserveAspectRatio="xMidYMid meet" focusable="false">
+        <defs>
+          <radialGradient id="climb-glow">
+            <stop class="climb-glow-stop" offset="0" stop-opacity=".5"/>
+            <stop class="climb-glow-stop" offset="1" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <g data-climb-sun>
+          <circle cx="1060" cy="112" r="96" fill="url(#climb-glow)"/>
+          <circle class="climb-sun" cx="1060" cy="112" r="28"/>
+        </g>
+
+        <g data-climb-depth="40"><g class="climb-cloud" transform="translate(170 92)"><circle cx="0" cy="0" r="13"/><circle cx="19" cy="-8" r="17"/><circle cx="40" cy="0" r="12"/><rect x="-13" y="0" width="65" height="12" rx="6"/></g></g>
+        <g data-climb-depth="70"><g class="climb-cloud" transform="translate(560 58) scale(.8)"><circle cx="0" cy="0" r="13"/><circle cx="19" cy="-8" r="17"/><circle cx="40" cy="0" r="12"/><rect x="-13" y="0" width="65" height="12" rx="6"/></g></g>
+        <g data-climb-depth="25"><g class="climb-cloud" transform="translate(1110 196) scale(.65)"><circle cx="0" cy="0" r="13"/><circle cx="19" cy="-8" r="17"/><circle cx="40" cy="0" r="12"/><rect x="-13" y="0" width="65" height="12" rx="6"/></g></g>
+
+        <g data-climb-depth="18">
+          <path class="climb-far" d="M-40 252 L70 212 L130 230 L220 166 L300 212 L370 188 L450 224 L560 174 L640 212 L720 194 L800 226 L900 168 L980 204 L1060 158 L1130 196 L1240 178 L1240 360 L-40 360 Z"/>
+        </g>
+        <path class="climb-mid" d="M0 296 C80 276 140 248 220 260 C300 272 340 238 420 248 C480 256 530 286 620 300 L620 360 L0 360 Z"/>
+
+        <path class="climb-main" d="M330 360 L470 268 L540 280 L640 196 L700 214 L860 48 L930 120 L985 100 L1200 270 L1200 360 Z"/>
+        <path class="climb-lit" d="M860 48 L930 120 L985 100 L1200 270 L1200 360 L960 360 L905 250 L880 140 Z"/>
+        <path class="climb-snow" d="M860 48 L899 88 L884 84 L872 95 L860 86 L846 99 L831 90 L814 96 Z"/>
+
+        <path class="climb-front" d="M0 360 L0 326 C90 312 170 332 260 322 C330 314 380 334 440 360 Z"/>
+        <g class="climb-pines">
+          <path d="M112 330 l11 -32 l11 32 z M116 318 l7 -26 l7 26 z"/>
+          <path d="M146 326 l9 -26 l9 26 z"/>
+          <path d="M214 332 l12 -36 l12 36 z M218 318 l8 -28 l8 28 z"/>
+          <path d="M386 344 l9 -26 l9 26 z"/>
+        </g>
+
+        <path class="climb-trail" data-climb-trail d="M30 338 C120 332 220 316 300 306 C400 294 450 292 520 286 C600 278 640 270 690 262 C780 250 860 246 905 236 C945 227 940 212 905 206 C850 198 800 194 760 186 C720 178 715 166 750 158 C800 147 840 138 870 128 C895 119 893 106 868 98 C850 92 846 80 852 68 C855 60 858 54 860 50"/>
+        <path class="climb-trail-done" data-climb-done d="M30 338 C120 332 220 316 300 306 C400 294 450 292 520 286 C600 278 640 270 690 262 C780 250 860 246 905 236 C945 227 940 212 905 206 C850 198 800 194 760 186 C720 178 715 166 750 158 C800 147 840 138 870 128 C895 119 893 106 868 98 C850 92 846 80 852 68 C855 60 858 54 860 50"/>
+
+        <g data-climb-points></g>
+
+        <g class="climb-flag" data-climb-flag>
+          <circle class="climb-flag-burst" r="16"/>
+          <line class="climb-flag-pole" x1="0" y1="0" x2="0" y2="-34"/>
+          <g class="climb-flag-cloth"><path class="climb-flag-wave" d="M0 -34 L24 -28.5 L0 -22 Z"/></g>
+        </g>
+
+        <g class="climber" data-climber>
+          <ellipse class="climber-shadow" cx="0" cy="0.5" rx="8" ry="1.8"/>
+          <g data-climber-body>
+            <g class="climber-limb climber-limb--far" data-leg transform="translate(0 -17)">
+              <line x1="0" y1="0" x2="0" y2="9"/>
+              <g data-knee transform="translate(0 9)"><line x1="0" y1="0" x2="0" y2="8.5"/><line x1="0" y1="8.5" x2="3.4" y2="8.5"/></g>
+            </g>
+            <g data-torso>
+              <g class="climber-limb climber-limb--far" data-arm transform="translate(1 -29)">
+                <line x1="0" y1="0" x2="0" y2="7"/>
+                <g data-elbow transform="translate(0 7)"><line x1="0" y1="0" x2="0" y2="6"/></g>
+              </g>
+              <rect class="climber-pack" x="-9" y="-31.5" width="7.5" height="12.5" rx="2.6"/>
+              <line class="climber-torso" x1="0" y1="-17" x2="1" y2="-29.5"/>
+              <circle class="climber-head" cx="1.8" cy="-35.4" r="4"/>
+              <path class="climber-cap" d="M-2.4 -35.8 A4.2 4.2 0 0 1 6 -35.8 Z"/>
+              <path class="climber-brim" d="M5 -35.8 h3.6"/>
+              <g class="climber-limb" data-arm transform="translate(1 -29)">
+                <line x1="0" y1="0" x2="0" y2="7"/>
+                <g data-elbow transform="translate(0 7)">
+                  <line x1="0" y1="0" x2="0" y2="6"/>
+                  <g data-pole transform="translate(0 6)"><line class="climber-pole" x1="0" y1="-4" x2="0" y2="15"/></g>
+                </g>
+              </g>
+            </g>
+            <g class="climber-limb" data-leg transform="translate(0 -17)">
+              <line x1="0" y1="0" x2="0" y2="9"/>
+              <g data-knee transform="translate(0 9)"><line x1="0" y1="0" x2="0" y2="8.5"/><line x1="0" y1="8.5" x2="3.4" y2="8.5"/></g>
+            </g>
+          </g>
+        </g>
+      </svg>
     </div>
 
     <ol class="journey" data-stagger>

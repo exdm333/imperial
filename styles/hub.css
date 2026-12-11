@@ -103,6 +103,117 @@
   opacity: 0; transition: opacity var(--dur) var(--ease-out);
 }
 
+/* ---------- Инструменты: длинная полоса под тремя карточками ---------- */
+.tools-strip {
+  position: relative; display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); align-items: center; gap: 18px 28px;
+  margin-top: 16px; padding: 22px 22px 22px 28px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.tools-strip[hidden] { display: none; }
+.tools-head { display: flex; align-items: center; gap: 16px; }
+.tools-head .path-icon { flex-shrink: 0; }
+.tools-head h3 { font-size: 22px; }
+.tools-head p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+/* Лента: инструменты в ряд, лишние листаются вбок */
+.tools-list {
+  list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, 1fr); gap: 12px;
+  margin: -4px; padding: 4px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.tools-list::-webkit-scrollbar { display: none; }
+.tools-list li { scroll-snap-align: start; }
+.tools-list:has(> li:only-child) { grid-auto-columns: 1fr; }
+.tools-list.fade-start { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px); mask-image: linear-gradient(90deg, transparent, #000 48px); }
+.tools-list.fade-end { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.tools-list.fade-start.fade-end {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+.tool-tile {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; height: 100%; min-height: 76px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg);
+  color: var(--text); text-decoration: none;
+  transition: border-color var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+}
+.tool-icon {
+  flex: 0 0 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent); font-size: 22px;
+  transition: transform var(--dur) var(--ease-spring);
+}
+.tool-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tool-text b { font-size: 16px; }
+.tool-text small { color: var(--muted); font-size: 13px; line-height: 1.35; }
+.tool-go {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); color: var(--accent); font-size: 16px;
+  transition: transform var(--dur) var(--ease-out), background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+
+/* ---------- Подъём в гору (scripts/climb.js) ----------
+   Цвета гор смешиваются из текста и фона — сцена подстраивается под тему */
+.climb {
+  --m-far:   color-mix(in srgb, var(--text) 4%, var(--bg));
+  --m-mid:   color-mix(in srgb, var(--text) 7%, var(--bg));
+  --m-main:  color-mix(in srgb, var(--text) 11%, var(--bg));
+  --m-lit:   color-mix(in srgb, var(--text) 16%, var(--bg));
+  --m-front: color-mix(in srgb, var(--text) 8%, var(--bg));
+  --m-snow:  color-mix(in srgb, var(--text) 70%, var(--bg));
+  margin-bottom: clamp(28px, 4vw, 44px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+[data-theme="light"] .climb {
+  --m-far:   color-mix(in srgb, var(--text) 6%, var(--bg));
+  --m-mid:   color-mix(in srgb, var(--text) 9%, var(--bg));
+  --m-main:  color-mix(in srgb, var(--text) 15%, var(--bg));
+  --m-lit:   color-mix(in srgb, var(--text) 9%, var(--bg));
+  --m-front: color-mix(in srgb, var(--text) 12%, var(--bg));
+  --m-snow:  #FFFFFF;
+}
+.climb svg { display: block; width: 100%; height: auto; }
+
+.climb-glow-stop { stop-color: var(--gold); }
+.climb-sun   { fill: var(--gold); }
+.climb-cloud { fill: var(--m-mid); }
+.climb-far   { fill: var(--m-far); }
+.climb-mid   { fill: var(--m-mid); }
+.climb-main  { fill: var(--m-main); }
+.climb-lit   { fill: var(--m-lit); }
+.climb-snow  { fill: var(--m-snow); }
+.climb-front { fill: var(--m-front); }
+.climb-pines { fill: var(--m-main); }
+
+.climb-trail { fill: none; stroke: var(--accent-line); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 8; }
+.climb-trail-done { fill: none; stroke: var(--gold); stroke-width: 3.5; stroke-linecap: round; }
+
+/* Точки на тропе: золотеют, когда человек до них дошёл */
+.climb-point-dot { fill: var(--bg); stroke: var(--accent-line); stroke-width: 2; transition: fill .45s var(--ease-out), stroke .45s var(--ease-out); }
+.climb-point-num { fill: var(--muted); font: 800 11px var(--font); text-anchor: middle; transition: fill .45s var(--ease-out); }
+.climb-point-ring, .climb-flag-burst { fill: none; stroke: var(--gold); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.climb-point.is-reached .climb-point-dot { fill: var(--gold); stroke: var(--gold); }
+.climb-point.is-reached .climb-point-num { fill: var(--on-gold); }
+.climb-point.is-reached .climb-point-ring { animation: climb-ping .9s var(--ease-out); }
+.climb-flag.is-reached .climb-flag-burst { animation: climb-ping 1.1s var(--ease-out); }
+@keyframes climb-ping { from { opacity: .9; transform: scale(.7); } to { opacity: 0; transform: scale(2.4); } }
+
+/* Флаг на вершине разворачивается и плещется */
+.climb-flag-pole { stroke: var(--text-soft); stroke-width: 2; stroke-linecap: round; }
+.climb-flag-cloth { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform .7s var(--ease-spring); }
+.climb-flag.is-reached .climb-flag-cloth { transform: none; }
+.climb-flag-wave { fill: var(--gold); transform-box: fill-box; transform-origin: left center; }
+.climb-flag.is-reached .climb-flag-wave { animation: flag-wave 2.2s ease-in-out .6s infinite; }
+@keyframes flag-wave { 0%, 100% { transform: none; } 50% { transform: skewY(-8deg) scaleX(.88); } }
+
+/* Человечек: позу на каждом кадре ставит scripts/climb.js */
+.climber-limb line { stroke: var(--text); stroke-width: 3.4; stroke-linecap: round; }
+.climber-limb--far line { stroke: color-mix(in srgb, var(--text) 50%, var(--bg)); }
+.climber-torso { stroke: var(--text); stroke-width: 6; stroke-linecap: round; }
+.climber-head  { fill: var(--text); }
+.climber-cap, .climber-pack { fill: var(--gold); }
+.climber-brim  { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; }
+.climber-pole  { stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
+.climber-shadow { fill: #000; opacity: .2; }
+
 /* ---------- Путь обучения ---------- */
 .journey { position: relative; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 /* Линия между точками прорисовывается слева направо */
@@ -118,8 +229,15 @@ html.js .journey.is-visible::before { transform: none; }
   display: flex; align-items: center; justify-content: center;
   border: 2px solid var(--gold); background: var(--bg); color: var(--accent); font-size: 24px;
   box-shadow: 0 0 0 6px var(--bg);
+  transition: background-color .5s var(--ease-out), color .5s var(--ease-out), box-shadow .5s var(--ease-out);
 }
 .journey li:last-child .journey-dot { background: var(--gold); color: var(--on-gold); }
+/* Шаг, до которого дошёл человек в горной сцене */
+.journey li.is-reached .journey-dot {
+  background: var(--gold); color: var(--on-gold);
+  box-shadow: 0 0 0 6px var(--bg), 0 0 0 10px var(--accent-soft);
+  animation: pop .5s var(--ease-spring);
+}
 .journey h4 { margin-bottom: 6px; font-size: 18px; }
 .journey p { color: var(--muted); font-size: 15px; }
 
@@ -212,6 +330,10 @@ html.js .journey.is-visible::before { transform: none; }
   .module-card:hover .module-num { color: color-mix(in srgb, var(--gold) 22%, var(--surface)); }
   .module-card:hover .module-go { transform: translateX(4px); border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
   .rules .card:hover .card-icon { transform: scale(1.1) rotate(-6deg); }
+  .tools-strip:hover { border-color: var(--accent-line); }
+  .tool-tile:hover { border-color: var(--accent-line); transform: translateY(-2px); }
+  .tool-tile:hover .tool-icon { transform: scale(1.08) rotate(-6deg); }
+  .tool-tile:hover .tool-go { transform: translateX(3px); border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
 }
 
 @media (max-width: 1100px) {
@@ -223,6 +345,7 @@ html.js .journey.is-visible::before { transform: none; }
   .hero-panel { width: 100%; max-width: 460px; }
   .paths { grid-template-columns: 1fr 1fr; }
   .paths > :last-child { grid-column: 1 / -1; }
+  .tools-strip { grid-template-columns: 1fr; padding: 22px; }
 }
 @media (max-width: 600px) {
   .hero-stats { grid-template-columns: repeat(2, auto); }
@@ -233,6 +356,8 @@ html.js .journey.is-visible::before { transform: none; }
   .ring-value b { font-size: 34px; }
   .paths { grid-template-columns: 1fr; }
   .path-card { padding: 22px; }
+  .tools-strip { padding: 20px; }
+  .tools-list { grid-auto-columns: minmax(240px, 86%); }
   .hub-search kbd { display: none; }
   .install-card { flex-wrap: wrap; }
   .install-card .btn { width: 100%; margin-left: 0; }

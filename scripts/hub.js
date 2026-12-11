@@ -1,4 +1,4 @@
-// Главная: кольцо прогресса, «Продолжить», цифры, время на обучение, модули, справочник, тесты, совет дня.
+// Главная: кольцо прогресса, «Продолжить», цифры, время на обучение, модули, справочник, инструменты, тесты, совет дня.
 // Всё строится из scripts/site-data.js — при добавлении урока главная обновится сама.
 (function () {
   const I = window.Imperial;
@@ -14,6 +14,8 @@
   const referenceEl = document.querySelector('[data-hub-reference]');
   const testsEl = document.querySelector('[data-hub-tests]');
   const testsCard = document.querySelector('[data-hub-tests-card]');
+  const toolsEl = document.querySelector('[data-hub-tools]');
+  const toolsCard = document.querySelector('[data-hub-tools-card]');
   const resetBtn = document.querySelector('[data-progress-reset]');
   const quizzes = I.lessons.filter(l => l.type === 'quiz');
 
@@ -98,9 +100,20 @@
     }).join('');
 
     if (referenceEl) {
-      referenceEl.innerHTML = I.reference.concat(I.tools)
+      referenceEl.innerHTML = I.reference
         .map(page => `<li><a href="${I.url(page.slug)}">${I.icon(page.icon)}${page.title}</a></li>`)
         .join('');
+    }
+
+    if (toolsEl) {
+      if (toolsCard) toolsCard.hidden = !I.tools.length;
+      toolsEl.innerHTML = I.tools.map(tool => `
+        <li><a class="tool-tile" href="${I.url(tool.slug)}">
+          <span class="tool-icon">${I.icon(tool.icon || 'zap')}</span>
+          <span class="tool-text"><b>${tool.title}</b>${tool.description ? `<small>${tool.description}</small>` : ''}</span>
+          <span class="tool-go">${I.icon('arrow-right')}</span>
+        </a></li>`).join('');
+      updateToolsOverflow();
     }
 
     if (testsEl) {
@@ -113,6 +126,18 @@
         return `<li><a href="${I.url(test.slug)}">${I.icon('list-checks')}<span>${stripBrackets(test.module.title)}</span>${badge}</a></li>`;
       }).join('');
     }
+  }
+
+  // Инструментов больше, чем влезает в строку, — лента листается вбок, края мягко затухают
+  function updateToolsOverflow() {
+    if (!toolsEl) return;
+    const max = toolsEl.scrollWidth - toolsEl.clientWidth;
+    toolsEl.classList.toggle('fade-start', toolsEl.scrollLeft > 4);
+    toolsEl.classList.toggle('fade-end', max - toolsEl.scrollLeft > 4);
+  }
+  if (toolsEl) {
+    toolsEl.addEventListener('scroll', updateToolsOverflow, { passive: true });
+    window.addEventListener('resize', updateToolsOverflow);
   }
 
   // «[Алгоритм поиска]» → «Алгоритм поиска» — заготовочные скобки на кнопке смотрятся странно

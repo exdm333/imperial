@@ -24,7 +24,7 @@
 .hero-title   { --d: 1; }
 .hero-sub     { --d: 3; }
 .hero-actions { --d: 4; }
-.hero-badge, .hero-title, .hero-sub, .hero-actions, .breadcrumbs {
+.hero-badge, .hero-title, .hero-sub, .hero-actions {
   animation: fade-up .9s var(--ease-out) both;
   animation-delay: calc(var(--d, 0) * 120ms + 80ms);
 }
