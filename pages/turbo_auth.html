@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: поиск потеряшек — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Авторизация по Ozon ID</h1>
+<p><b>Ozon ID</b> – это ключ доступа ко всем системам Ozon. С его помощью вы можете попасть в систему Турбо ПВЗ и другие системы и сервисы Ozon. Ozon ID связан с вашим номером телефона и электронной почтой, поэтому они, а также проверочные коды из СМС и писем понадобятся для входа в систему.</p>
+
+<h2>Первый вход в систему Турбо ПВЗ</h2>
+<ol class="steps" data-stagger>
+  <li><b>Шаг 1</b>На стартовой странице Турбо ПВЗ выберите «Войти через Ozon ID».</li>
+  <li><b>Шаг 2</b>В появившемся окне «Ozon ID» введите в поле «Введите номер телефона» свой номер мобильного телефона. Он должен быть действующим и принадлежать именно вам. Нажмите на кнопку «Получить код».</li>
+  <li>
+    <b>Шаг 3</b>
+    <ul class="list">
+      <li>Введите код, который вам придет в push уведомлении приложения Ozon</li>
+      <li>Если у вас еще нет приложений Ozon, то: позвоните по указанному бесплатному номеру и введите код для входа, который услышите.</li>
+      <li>Если по какой либо причине дозвониться не удалось, введите последние 6 цифр входящего номера или код, который вам придет в СМС.</li>
+    </ul>
+  </li>
+</ol>
+
+<h2>О работе в нескольких ПВЗ</h2>
+<p>Учитывая сменный график, сотрудник может работатьс разу в нескольких пунктах выдачи заказов, которые принадлежат разным юридическим лицам или ИП. В этой ситуации важно легко и быстро подключаться к системе Турбо ПВЗ в каждом пункте. Для комфортной работы таких сотрудников система Турбо ПВЗ при авторизации предлагает доступные логины для входа.</p>
+<div class="callout callout--important" data-reveal="left">
+  <div class="callout-title">Важно</div>
+  Логин сотрудника создает и добавляет владелец ПВЗ. Каждый логин работает для пунктов, которые принадлежат одному владельцу. Если вы планируете работать у разных юридических лиц или ИП, каждый из них должен создать и добавить для вас новый логин.
+</div>
+<p>Если вы работаете в нескольких пунктах выдачи и у них один владелец, в системе Турбо ПВЗ будет один логин и несколько доступных ПВЗ.</p>
+<img class="shot-img" src="../assets/images/single_owner.webp"
+  alt="Несколько ПВЗ. Один владелец."
+  width="1280" height="720" loading="lazy">
+<div class="caption">Нажмите, чтобы увеличить</div>
+<p>Если вы работаете в нескольких пунктах выдачи и у них разные владельцы</p>
+<img class="shot-img" src="../assets/images/multiple_owners.webp"
+  alt="Несколько ПВЗ и владельцев."
+  width="1280" height="720" loading="lazy">
+<div class="caption">Нажмите, чтобы увеличить</div>
+
+<h2>Нестандартные ситуации</h2>
+
+<div class="grid-2" data-stagger>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--shield-exclamation-point"></span></div>
+    <h4>Блокировка аккаунта</h4>
+    <p>Учётная запись автоматически блокируется, если пользователь не авторизовывался в системе <b>21 день подряд</b>.</p>
+    <p><b>Как восстановить доступ:</b></p>
+    <ol class="steps">
+      <li>Обратитесь к своему руководителю.</li>
+      <li>Дождитесь разблокировки учётной записи.</li>
+      <li>Повторите попытку входа в систему.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--smartphone"></span></div>
+    <h4>Смена номера телефона</h4>
+    <p>Если нужно изменить номер, привязанный к Ozon ID, выполните следующие действия:</p>
+    <ol class="steps">
+      <li>Откройте личный кабинет Ozon в браузере на компьютере.</li>
+      <li>Нажмите «Изменить профиль» под фотографией и именем.</li>
+      <li>В разделе «Учётные данные» выберите «Изменить в Ozon ID».</li>
+      <li>Нажмите «Изменить» под номером телефона и укажите новый.</li>
+    </ol>
+    <p><b>Важно:</b> изменить номер через мобильное приложение нельзя.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--mail"></span></div>
+    <h4>Смена электронной почты</h4>
+    <p>Если нужная почта уже привязана к другому номеру Ozon ID, сначала освободите её:</p>
+    <ol class="steps">
+      <li>Войдите в личный кабинет Ozon по номеру, к которому привязана нужная почта.</li>
+      <li>Откройте «Изменить профиль» → «Изменить в Ozon ID».</li>
+      <li>Замените старую почту на другую.</li>
+      <li>Войдите в Турбо ПВЗ с актуальным номером и нужной почтой.</li>
+    </ol>
+    <p><b>Если другой почты нет:</b> создайте новую и используйте её для замены.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--siren"></span></div>
+    <h4>Технические проблемы</h4>
+    <p>Если нет доступа к чату поддержки в Турбо ПВЗ, порядок действий зависит от вашей должности:</p>
+    <p><b>Сотрудник ПВЗ:</b></p>
+    <ol class="steps">
+      <li>Обратитесь к руководителю ПВЗ.</li>
+      <li>Попросите его составить обращение в чат поддержки.</li>
+    </ol>
+    <p><b>Руководитель ПВЗ:</b></p>
+    <ol class="steps">
+      <li>Обратитесь к любому сотруднику своего ПВЗ.</li>
+      <li>Попросите его составить обращение в чат поддержки.</li>
+    </ol>
+  </div>
+</div>
+<div class="callout callout--important" data-reveal="left">
+  <div class="callout-title">Важно</div>
+  <b>НЕ ПЕРЕДАВАЙТЕ</b> свой телефон, почту и коды <b>посторонним</b> людям.
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

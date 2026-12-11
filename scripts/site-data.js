@@ -22,6 +22,14 @@
         ],
       },
       {
+        id: 'authorization',
+        title: 'Вход в систему',
+        description: 'Вход в Турбо ПВЗ',
+        lessons: [
+          { slug: 'turbo_auth', title: 'Авторизация по Ozon ID', description: 'Как войти в Турбо ПВЗ'}
+        ]
+      },
+      {
         id: 'basics',
         title: 'Основы',
         description: 'Основы работы в IMPERIAL PVZ',
@@ -34,7 +42,7 @@
       },
       {
         id: 'lost',
-        title: 'Поиск потеряшек',
+        title: 'Потеряшки',
         description: 'Где искать потерявшийся товар и как действовать по шагам',
         lessons: [
           { slug: 'lost_where', title: 'Где искать в первую очередь', description: 'Похожие номера ячеек, соседние ячейки и габарит' },
@@ -54,5 +62,22 @@
         { slug: 'faq', title: 'Частые вопросы', icon: 'help', description: 'Короткие ответы на вопросы новых сотрудников' },
       ],
     },
+
+    linkGroups: [
+      {
+        id: 'useful-links',
+        title: 'Полезные ссылки',
+        items: [
+          {
+            title: 'Турбо ПВЗ',
+            url: 'https://turbo-pvz.ozon.ru'
+          },
+          {
+            title: 'Ozon универ',
+            url: 'https://univer.ozon.ru'
+          }
+        ]
+      }
+    ]
   };
 })();

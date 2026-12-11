@@ -21,6 +21,21 @@
     return `<li><a class="${classes.join(' ')}" href="${I.url(page.slug)}"${isCurrent ? ' aria-current="page"' : ''}>${icon}<span>${page.title}</span></a></li>`;
   }
 
+  function externalLink(item) {
+    return `
+      <li>
+        <a class="sidebar-link"
+          href="${I.escapeHtml(item.url)}"
+          target="_blank"
+          rel="noopener noreferrer">
+          <span class="status status--ref" aria-hidden="true">
+            ${I.icon('arrow-up-right')}
+          </span>
+          <span>${I.escapeHtml(item.title)}</span>
+        </a>
+      </li>`;
+  }
+
   function render() {
     const scroll = sidebar.scrollTop;
     const overall = I.progress.overall();
@@ -47,6 +62,18 @@
         <div class="sidebar-title"><span>${I.site.reference.title}</span></div>
         <ul class="sidebar-list">${I.reference.map(link).join('')}</ul>
       </div>`;
+
+    (I.site.linkGroups || []).forEach(group => {
+      html += `
+        <div class="sidebar-group">
+          <div class="sidebar-title">
+            <span>${I.escapeHtml(group.title)}</span>
+          </div>
+          <ul class="sidebar-list">
+            ${group.items.map(externalLink).join('')}
+          </ul>
+        </div>`;
+    });
 
     sidebar.innerHTML = html;
     sidebar.scrollTop = scroll;
