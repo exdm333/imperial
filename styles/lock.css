@@ -1,0 +1,109 @@
+/* =========================================================
+   Уроки по порядку (scripts/lock.js, правило — scripts/core.js)
+   Экран закрытого урока и замки на ссылках [data-locked] по всему сайту
+   (подсказка при нажатии на закрытый урок — общее уведомление, styles/notify.css)
+   ========================================================= */
+
+/* ---------- Экран «Урок пока закрыт» ---------- */
+.lock-screen { max-width: 620px; margin: clamp(8px, 4vw, 40px) auto 0; text-align: center; animation: fade-up .6s var(--ease-out) both; }
+.lock-screen .doc-eyebrow { justify-content: center; }
+.lock-screen h1 { margin-bottom: 12px; }
+.lock-screen .lead { margin: 0 auto 28px; }
+.lock-badge {
+  position: relative; width: 88px; height: 88px; margin: 0 auto 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent); font-size: 40px;
+}
+.lock-badge .icon { animation: lock-shake .7s var(--ease-out) .5s; transform-origin: 50% 30%; }
+.lock-badge::after {
+  content: ""; position: absolute; inset: -1px; border: 2px solid var(--gold); border-radius: 50%; opacity: 0; pointer-events: none;
+  animation: lock-ring 2.4s var(--ease-out) 1.2s infinite;
+}
+@keyframes lock-shake { 0%, 100% { transform: none; } 20% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 70% { transform: rotate(-5deg); } }
+@keyframes lock-ring { from { opacity: .7; transform: scale(1); } 60%, to { opacity: 0; transform: scale(1.5); } }
+.lock-continue { max-width: 100%; }
+.lock-continue .icon { flex-shrink: 0; }
+
+/* Путь по модулю: пройдено · открыт · этот урок · закрыто */
+.lock-path {
+  margin-top: 36px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); text-align: left;
+}
+.lock-path-title { margin-bottom: 10px; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.lock-path ol { list-style: none; display: grid; gap: 2px; }
+.lock-path li { display: flex; align-items: center; gap: 12px; min-height: 40px; color: var(--muted); font-size: 15px; line-height: 1.3; }
+.lock-path li a { color: var(--accent); font-weight: 700; }
+.lock-path-dot {
+  flex: 0 0 26px; height: 26px; border: 1.5px solid var(--line); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.lock-path .is-done .lock-path-dot { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
+.lock-path .is-open .lock-path-dot { border-color: var(--gold); color: var(--accent); }
+.lock-path .is-here { color: var(--text); font-weight: 700; }
+.lock-path .is-here .lock-path-dot { border-color: var(--accent-line); color: var(--accent); }
+
+/* ---------- Замки на ссылках ---------- */
+a[data-locked] { cursor: not-allowed; }
+a.is-denied { animation: shake .4s var(--ease-out); }
+/* Только что открылся — золотая вспышка */
+a.is-unlocked { animation: unlock-flash 1.4s var(--ease-out); }
+@keyframes unlock-flash { 0% { box-shadow: 0 0 0 0 var(--glow); } 30% { box-shadow: 0 0 0 6px var(--accent-soft); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* Ссылка в тексте урока */
+.doc-content a[data-locked] { color: var(--muted); text-decoration-style: dashed; }
+.doc-content a[data-locked]::after {
+  content: ""; display: inline-block; width: .85em; height: .85em; margin-left: .3em; vertical-align: -.05em;
+  background-color: currentColor; -webkit-mask: var(--i-lock) center / contain no-repeat; mask: var(--i-lock) center / contain no-repeat;
+}
+
+/* Боковое меню */
+.sidebar-link.is-locked { color: var(--muted); }
+.status--lock { border: none; color: var(--muted); font-size: 15px; }
+
+/* «Далее» под уроком */
+.pager-link[data-locked] { border-style: dashed; background: transparent; box-shadow: none; transform: none; }
+.pager-link[data-locked] b { color: var(--muted); }
+.pager-link small .icon { vertical-align: -.15em; }
+.pager-link.is-unlocked { border-color: var(--gold); }
+.pager-link.is-unlocked small { color: var(--accent); }
+
+/* Нижняя панель на телефоне */
+.bottombar a.icon-btn[data-locked] { opacity: .5; }
+/* Значок замка в уголке кнопки: кружок-подложка + иконка */
+.bottombar a.icon-btn[data-locked]::before,
+.bottombar a.icon-btn[data-locked]::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; }
+.bottombar a.icon-btn[data-locked]::before { background: var(--surface-2); }
+.bottombar a.icon-btn[data-locked]::after {
+  background-color: var(--text); -webkit-mask: var(--i-lock) center / 11px no-repeat; mask: var(--i-lock) center / 11px no-repeat;
+}
+
+/* Главная: карточки модулей, тесты, шпаргалка, маршрут; футер; поиск */
+.module-card.is-locked { border-style: dashed; background: transparent; box-shadow: none; }
+.module-card.is-locked h3, .module-card.is-locked p, .module-card.is-locked .module-steps { opacity: .55; }
+.module-card.is-locked .module-go { color: var(--muted); }
+.module-lock-note { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.path-links a[data-locked] { color: var(--muted); }
+.path-links a[data-locked] > .icon, .path-card[data-locked] .btn .icon { --icon: var(--i-lock); }
+.badge .icon { font-size: 12px; }
+.route-stop.is-locked .route-node { color: var(--muted); }
+.route-stop.is-locked .route-ring-track { stroke-dasharray: 3 5; }
+.route-stop.is-locked .route-text { opacity: .55; }
+.footer-links a[data-locked] { color: var(--muted); }
+.footer-links a[data-locked] .footer-num { border-color: var(--line); color: var(--muted); }
+.search-result a[data-locked] { opacity: .6; }
+.search-result a[data-locked] .search-result-path::before {
+  content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px;
+  background-color: currentColor; -webkit-mask: var(--i-lock) center / contain no-repeat; mask: var(--i-lock) center / contain no-repeat;
+}
+
+/* Карточки и ссылки без «подпрыгивания» при наведении, если закрыты */
+@media (hover: hover) {
+  .module-card.is-locked:hover, .pager-link[data-locked]:hover { transform: none; box-shadow: none; border-color: var(--accent-line); }
+  .module-card.is-locked:hover .module-go { transform: none; background: transparent; color: var(--muted); }
+}
+
+@media (max-width: 560px) {
+  .lock-badge { width: 76px; height: 76px; font-size: 34px; }
+  .lock-path { padding: 16px; }
+  .lock-continue { width: 100%; white-space: normal; }
+}

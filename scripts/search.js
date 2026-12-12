@@ -306,6 +306,7 @@
           ${r.snippetHtml ? `<div class="search-result-snippet">${r.snippetHtml}</div>` : ''}
         </a>
       </li>`).join('');
+    if (I.decorateLocks) I.decorateLocks(list);
     select(0);
   }
 

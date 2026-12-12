@@ -16,18 +16,32 @@
   const countsAsLesson = !page.reference && !page.tool && page.type !== 'quiz';
 
   // ---------- Под текстом ----------
+  // «Далее» на закрытый урок — с замком и подсказкой, что его откроет; открылся — короткая вспышка
   const pager = document.querySelector('.pager');
-  if (pager) {
+  let nextWasLocked = null;
+  function pagerHtml() {
     let html = '';
     if (prev) html += `<a class="pager-link pager-link--prev" href="${I.url(prev.slug)}"><small>${I.icon('arrow-left')} Назад</small><b>${prev.title}</b></a>`;
-    html += next
-      ? `<a class="pager-link pager-link--next" href="${I.url(next.slug)}"><small>Далее ${I.icon('arrow-right')}</small><b>${next.title}</b></a>`
-      : `<a class="pager-link pager-link--next" href="${I.home}"><small>${page.reference || page.tool ? 'Готово' : 'Обучение завершено'} ${I.icon('arrow-right')}</small><b>На главную</b></a>`;
+    if (next) {
+      const locked = I.progress.isLocked(next.slug);
+      const opened = nextWasLocked && !locked;
+      nextWasLocked = locked;
+      const why = page.type === 'quiz' ? 'Откроется, когда сдадите тест' : 'Откроется, когда дочитаете урок';
+      html += `<a class="pager-link pager-link--next${opened ? ' is-unlocked' : ''}" href="${I.url(next.slug)}">
+        <small>${locked ? `${I.icon('lock')} ${why}` : `${opened ? I.icon('lock-open') : ''} Далее ${I.icon('arrow-right')}`}</small><b>${next.title}</b></a>`;
+    } else {
+      html += `<a class="pager-link pager-link--next" href="${I.home}"><small>${page.reference || page.tool ? 'Готово' : 'Обучение завершено'} ${I.icon('arrow-right')}</small><b>На главную</b></a>`;
+    }
     if (countsAsLesson) html += '<div class="pager-status" aria-live="polite"></div>';
-    pager.innerHTML = html;
+    return html;
+  }
+  if (pager) {
+    // На закрытой странице свой экран с кнопкой «Продолжить» (scripts/lock.js)
+    if (I.locked) pager.hidden = true;
+    else pager.innerHTML = pagerHtml();
   }
 
-  const status = pager && pager.querySelector('.pager-status');
+  let status = pager && pager.querySelector('.pager-status');
   function updateStatus() {
     if (!status) return;
     const done = I.progress.isDone(page.slug);
@@ -35,10 +49,17 @@
     status.innerHTML = done ? `${I.icon('check')} Урок пройден` : 'Дочитайте до конца, чтобы урок засчитался';
   }
   updateStatus();
-  document.addEventListener('imperial:progress', updateStatus);
+  document.addEventListener('imperial:progress', () => {
+    if (pager && !I.locked) {
+      pager.innerHTML = pagerHtml();
+      status = pager.querySelector('.pager-status');
+      if (I.decorateLocks) I.decorateLocks(pager);
+    }
+    updateStatus();
+  });
 
   // Урок дочитан, когда блок «Назад / Далее» показался на экране
-  if (countsAsLesson && pager && !I.progress.isDone(page.slug)) {
+  if (countsAsLesson && pager && !I.locked && !I.progress.isDone(page.slug)) {
     const checkRead = () => {
       if (pager.getBoundingClientRect().top > window.innerHeight * 0.85) return;
       I.progress.markDone(page.slug);

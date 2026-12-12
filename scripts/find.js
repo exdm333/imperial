@@ -7,7 +7,7 @@
 (function () {
   const I = window.Imperial;
   const article = document.querySelector('.doc-content');
-  if (!I || !article) return;
+  if (!I || !article || I.locked) return;
   const page = I.current;
   if (page && (page.tool || page.type === 'quiz')) return;
   if (article.querySelector('.glossary')) return;

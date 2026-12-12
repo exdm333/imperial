@@ -5,7 +5,10 @@
   if (!I || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
 
   function register() {
-    navigator.serviceWorker.register(I.root + 'sw.js').catch(() => { /* без офлайна сайт всё равно работает */ });
+    // updateViaCache: 'none' — новая версия sw.js и site-data.js подхватывается сразу, мимо HTTP-кэша
+    navigator.serviceWorker.register(I.root + 'sw.js', { updateViaCache: 'none' })
+      .then(reg => reg.update())
+      .catch(() => { /* без офлайна сайт всё равно работает */ });
   }
   if (document.readyState === 'complete') register();
   else window.addEventListener('load', register);

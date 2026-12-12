@@ -1,0 +1,115 @@
+/* =========================================================
+   Уведомления (scripts/notify.js)
+   Всплывающие сообщения внизу экрана и окна подтверждения.
+   Цвет — по типу: --tone (info и lock — золото, success — зелёный, warning — золото, danger — красный)
+   ========================================================= */
+
+/* ---------- Всплывающие уведомления ---------- */
+.toasts {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 110; /* над окнами (105) и поиском (90) */
+  display: flex; flex-direction: column; gap: 10px;
+  width: min(460px, calc(100vw - 24px)); transform: translateX(-50%); pointer-events: none;
+}
+.toast-wrap { pointer-events: auto; }
+
+.toast {
+  --tone: var(--accent);
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px;
+  padding: 12px 8px 12px 12px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow); touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  /* backwards, а не both: после появления transform свободен — для смахивания и ухода */
+  animation: toast-in .5s var(--ease-spring) backwards;
+  transition: transform .3s var(--ease-out), opacity .3s var(--ease-out);
+}
+.toast.is-dragging { transition: none; }
+.toast-wrap.is-leaving .toast { opacity: 0; transform: translateY(14px) scale(.95); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+
+.toast--success { --tone: var(--success); }
+.toast--danger  { --tone: var(--danger); }
+.toast--success, .toast--danger, .toast--warning { border-color: color-mix(in srgb, var(--tone) 45%, var(--line)); }
+
+.toast-icon {
+  flex: 0 0 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); font-size: 19px;
+}
+.toast-icon .icon { animation: pop .5s var(--ease-spring) .15s both; }
+.toast--lock .toast-icon .icon { animation: lock-shake .6s var(--ease-out) .15s; }
+.toast-body { flex: 1; min-width: 0; }
+.toast-title { display: block; color: var(--text); font-size: 15px; line-height: 1.3; }
+.toast-text { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.toast-action { flex-shrink: 0; min-height: 38px; padding: 6px 14px; font-size: 14px; }
+.toast-close {
+  flex-shrink: 0; width: 34px; height: 34px; border: none; border-radius: 50%; background: none;
+  display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.toast-close:focus-visible, .toast-action:focus-visible { outline: 2px solid var(--gold-ui); outline-offset: 2px; }
+/* Полоска времени до закрытия */
+.toast-timer {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--tone); opacity: .55;
+  transform-origin: left; pointer-events: none;
+}
+
+/* ---------- Окна подтверждения ---------- */
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 105;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: var(--overlay); opacity: 0; transition: opacity .25s var(--ease-out);
+}
+.dialog-backdrop.is-open { opacity: 1; }
+.dialog {
+  --tone: var(--accent);
+  width: 100%; max-width: 420px; padding: 28px 26px 22px; text-align: center;
+  border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); background: var(--bg); box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  transform: translateY(12px) scale(.96); transition: transform .4s var(--ease-spring);
+}
+.dialog-backdrop.is-open .dialog { transform: none; }
+.dialog--success { --tone: var(--success); }
+.dialog--danger  { --tone: var(--danger); }
+.dialog-icon {
+  width: 60px; height: 60px; margin: 0 auto 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--tone) 15%, transparent); color: var(--tone); font-size: 28px;
+}
+.dialog-backdrop.is-open .dialog-icon .icon { animation: pop .5s var(--ease-spring) .1s both; }
+.dialog-title { margin-bottom: 8px; font-size: 21px; }
+.dialog-text { margin: 0 0 22px; color: var(--text-soft); font-size: 15px; }
+.dialog-title + .dialog-actions { margin-top: 18px; } /* окно без текста */
+.dialog-actions { display: flex; gap: 10px; justify-content: center; }
+.dialog-actions .btn { flex: 1; max-width: 180px; }
+
+/* Кнопка опасного действия */
+.btn--danger { background: var(--danger); color: #fff; }
+.btn--danger:focus-visible { outline: 2px solid var(--danger); outline-offset: 3px; }
+
+@media (hover: hover) {
+  .toast-close:hover { background: var(--surface-2); color: var(--text); }
+  .btn--danger:hover { background: color-mix(in srgb, var(--danger) 85%, #fff); }
+}
+
+/* Страницы уроков на телефоне и планшете: уведомления над нижней панелью «Назад / Далее» */
+@media (max-width: 1023px) {
+  .doc-page .toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+
+/* Телефон: окно подтверждения выезжает снизу, кнопки — во всю ширину, «Да» сверху */
+@media (max-width: 560px) {
+  .toasts { bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .toast { flex-wrap: wrap; }
+  .toast-body { flex-basis: calc(100% - 98px); }
+  .toast-action { order: 3; flex: 1 1 100%; margin: 2px 0 2px 50px; }
+
+  .dialog-backdrop { align-items: flex-end; padding: 0; }
+  .dialog {
+    max-width: none; padding: 26px 20px calc(18px + env(safe-area-inset-bottom));
+    border-radius: calc(var(--radius) + 6px) calc(var(--radius) + 6px) 0 0; border-bottom: none;
+    transform: translateY(100%); transition: transform .45s var(--ease-out);
+  }
+  .dialog-actions { flex-direction: column-reverse; }
+  .dialog-actions .btn { max-width: none; }
+}
+
+@media print {
+  .toasts, .dialog-backdrop { display: none !important; }
+}

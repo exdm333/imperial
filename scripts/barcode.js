@@ -268,7 +268,7 @@
     btn.disabled = true;
     toPng(code.svg)
       .then(blob => download(blob, fileName(code.text, 'png')))
-      .catch(() => alert('Не получилось сохранить PNG. Попробуйте SVG.'))
+      .catch(() => window.Imperial.toast(window.Imperial.message('barcodePngError')))
       .finally(() => { btn.disabled = false; });
   });
 

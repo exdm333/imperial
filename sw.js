@@ -1,4 +1,4 @@
-const VERSION = 'v15';
+const VERSION = 'v18';
 // В имени кэша — папка сайта: копии на одном домене (например, user.github.io/imperial и /imperial-dev)
 // не стирают кэш друг друга
 const PREFIX = 'imperial-' + new URL(self.registration.scope).pathname + '-';
@@ -52,34 +52,54 @@ self.addEventListener('activate', event => {
   })());
 });
 
-// Сначала из памяти (мгновенно и без интернета), параллельно обновляем из сети
+// Страницы, скрипты и стили — сначала из сети: правки на сайте видны сразу, а не через одно открытие.
+// Нет сети или она не ответила за NETWORK_WAIT_MS — из памяти. Картинки — сначала из памяти
+// (они почти не меняются), параллельно обновляются из сети.
+const NETWORK_WAIT_MS = 4000;
+const isCode = url => /\.(html|js|css|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
+
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== location.origin) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(request, { ignoreSearch: true });
 
-    const network = fetch(request)
+    // cache: 'no-cache' — браузер всё равно сверится с сервером, даже если файл лежит в его HTTP-кэше
+    const network = fetch(request.mode === 'navigate' ? request.url : request, { cache: 'no-cache' })
       .then(response => {
+        // Сервер перенаправил (например, /imperial → /imperial/): переход нужно отдать браузеру
+        // именно как перенаправление, иначе он покажет ошибку
+        if (response.redirected && request.mode === 'navigate') return Response.redirect(response.url, 302);
         if (response.ok) cache.put(request, response.clone());
         return response;
-      })
-      .catch(() => null);
+      });
+    network.catch(() => { /* без сети — ответ из памяти ниже */ });
 
+    if (request.mode === 'navigate' || isCode(url)) {
+      try {
+        return await Promise.race([
+          network,
+          new Promise((resolve, reject) => setTimeout(reject, NETWORK_WAIT_MS)),
+        ]);
+      } catch (e) {
+        const cached = await cache.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        // Страницы нет в памяти и нет сети — ведём на главную. Именно перенаправлением: если отдать index.html
+        // по адресу из pages/, его относительные пути к стилям и скриптам сломаются
+        if (request.mode === 'navigate' && (await cache.match('index.html'))) {
+          return Response.redirect(new URL('index.html', self.registration.scope).href, 302);
+        }
+        return network.catch(() => Response.error()); // медленная сеть без копии в памяти — ждём её
+      }
+    }
+
+    const cached = await cache.match(request, { ignoreSearch: true });
     if (cached) {
-      event.waitUntil(network);
+      event.waitUntil(network.catch(() => {}));
       return cached;
     }
-
-    const response = await network;
-    if (response) return response;
-    // Страницы нет в памяти и нет сети — ведём на главную. Именно перенаправлением: если отдать index.html
-    // по адресу из pages/, его относительные пути к стилям и скриптам сломаются
-    if (request.mode === 'navigate' && (await cache.match('index.html'))) {
-      return Response.redirect(new URL('index.html', self.registration.scope).href, 302);
-    }
-    return Response.error();
+    return network.catch(() => Response.error());
   })());
 });

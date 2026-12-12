@@ -42,7 +42,9 @@
       const complete = s.done === s.total;
       const current = Boolean(next && next.module === module);
       const last = i === n - 1;
+      const locked = I.progress.isModuleLocked(module);
       stop.classList.toggle('is-done', complete);
+      stop.classList.toggle('is-locked', locked);
       stop.classList.toggle('is-empty', !s.done);
       stop.classList.toggle('is-current', current);
       // Готовые числа для CSS: смещение кольца (из 100) и доля заполнения линии
@@ -51,8 +53,8 @@
 
       const link = stop.querySelector('.route-link-area');
       link.href = I.url((I.progress.next(module) || module.lessons[0]).slug);
-      link.setAttribute('aria-label', `Модуль ${i + 1}: ${module.title}, пройдено ${s.done} из ${s.total}${current ? ' — вы здесь' : ''}`);
-      stop.querySelector('.route-num').innerHTML = complete ? I.icon('check') : last ? I.icon('graduation') : i + 1;
+      link.setAttribute('aria-label', `Модуль ${i + 1}: ${module.title}, ${locked ? 'пока закрыт' : `пройдено ${s.done} из ${s.total}`}${current ? ' — вы здесь' : ''}`);
+      stop.querySelector('.route-num').innerHTML = complete ? I.icon('check') : locked ? I.icon('lock') : last ? I.icon('graduation') : i + 1;
       stop.querySelector('.route-text small').textContent = `${s.done} из ${s.total}`;
       stop.querySelector('.route-here').textContent = current
         ? 'Вы здесь'

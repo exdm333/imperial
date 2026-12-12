@@ -206,23 +206,6 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
 .flashcards.is-visible > .flashcard:first-child:not(.is-flipped) .flashcard-inner { animation: flash-peek 1.2s var(--ease-out) 1s; }
 @keyframes flash-peek { 0%, 100% { transform: none; } 35% { transform: rotateY(-28deg); } 65% { transform: rotateY(6deg); } }
 
-/* ---------- «Урок пройден» ---------- */
-.lesson-toast {
-  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60;
-  display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--success) 60%, var(--line)); border-radius: 100px;
-  background: var(--surface); box-shadow: var(--shadow); pointer-events: none;
-  opacity: 0; transform: translate(-50%, 24px) scale(.94);
-  transition: opacity .4s var(--ease-out), transform .55s var(--ease-spring);
-}
-.lesson-toast.is-shown { opacity: 1; transform: translate(-50%, 0); }
-.lesson-toast svg { flex: 0 0 32px; height: 32px; fill: none; stroke: var(--success); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.lesson-toast circle { stroke-dasharray: 63; stroke-dashoffset: 63; transition: stroke-dashoffset .6s var(--ease-out) .15s; }
-.lesson-toast path { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .4s var(--ease-out) .6s; }
-.lesson-toast.is-shown circle, .lesson-toast.is-shown path { stroke-dashoffset: 0; }
-.lesson-toast span { color: var(--muted); font-size: 13px; line-height: 1.3; }
-.lesson-toast b { display: block; color: var(--text); font-size: 15px; }
-
 @media (hover: hover) {
   .quick-check-option:not(:disabled):hover { border-color: var(--accent-line); background: var(--surface); }
   .flashcard:hover .flashcard-inner { transform: rotateY(-7deg); }
@@ -231,10 +214,6 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
   .doc-content .table tbody tr:hover td { background: var(--accent-soft); }
 }
 @keyframes icon-wiggle { 0%, 100% { transform: none; } 25% { transform: rotate(-12deg) scale(1.08); } 60% { transform: rotate(8deg) scale(1.08); } }
-
-@media (max-width: 1023px) {
-  .lesson-toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
-}
 
 @media (max-width: 560px) {
   .key-idea { padding: 22px 20px 22px 56px; }

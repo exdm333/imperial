@@ -2,7 +2,7 @@
 //   Imperial.url(slug)       — адрес страницы урока
 //   Imperial.current         — описание текущей страницы из site-data.js (или null)
 //   Imperial.lessons         — все уроки по порядку обучения
-//   Imperial.progress        — прогресс обучения (хранится в браузере)
+//   Imperial.progress        — прогресс обучения (хранится в браузере); isLocked(slug) — урок ещё закрыт
 //   Imperial.assignHeadingIds(el) — проставляет id заголовкам h2/h3 (для оглавления и поиска)
 //   Imperial.estimateMinutes(el)  — примерное время на страницу (чтение или тест), мин
 // При изменении прогресса на document срабатывает событие 'imperial:progress'.
@@ -32,10 +32,18 @@
   const current = all.find(p => p.slug === currentSlug) || null;
 
   // ---------- Прогресс ----------
+  // Отметки «пройдено» дальше первого непройденного урока остались от времени, когда порядок не соблюдался
+  // (или пришли из другой вкладки со старой версией сайта). Убираем — такие уроки проходятся заново, по порядку
+  function keepInOrder(data) {
+    const gap = lessons.findIndex(l => !data.done[l.slug]);
+    if (gap !== -1) lessons.slice(gap + 1).forEach(l => { delete data.done[l.slug]; });
+    return data;
+  }
+
   function load() {
     try {
       const data = JSON.parse(localStorage.getItem(KEY));
-      if (data && data.done && data.quiz) return data;
+      if (data && data.done && data.quiz) return keepInOrder(data);
     } catch (e) { /* повреждённые данные — начинаем заново */ }
     return { done: {}, quiz: {} };
   }
@@ -47,11 +55,33 @@
     document.dispatchEvent(new CustomEvent('imperial:progress'));
   }
 
+  // Номер первого непройденного урока — «граница» обучения (если всё пройдено — длина списка)
+  function frontier() {
+    const i = lessons.findIndex(l => !state.done[l.slug]);
+    return i === -1 ? lessons.length : i;
+  }
+  const lessonIndex = slug => lessons.findIndex(l => l.slug === slug);
+
   const progress = {
-    isDone: slug => Boolean(state.done[slug]),
+    // Урок пройден, только если пройдены и все уроки до него: отметки, сделанные не по порядку
+    // (например, сохранённые до появления правила), не засчитываются, пока до урока не дойдёшь
+    isDone(slug) {
+      const i = lessonIndex(slug);
+      return i === -1 ? Boolean(state.done[slug]) : i < frontier();
+    },
+
+    // Уроки открываются строго по порядку: открыты пройденные и первый непройденный, дальше — замок.
+    // Так модуль открывается только после сданного теста предыдущего. Справочник и инструменты открыты всегда.
+    isLocked(slug) {
+      const i = lessonIndex(slug);
+      return i !== -1 && i > frontier();
+    },
+
+    // Модуль закрыт, пока закрыт его первый урок
+    isModuleLocked: module => progress.isLocked(module.lessons[0].slug),
 
     markDone(slug) {
-      if (state.done[slug]) return;
+      if (state.done[slug] || progress.isLocked(slug)) return;
       state.done[slug] = Date.now();
       save();
     },
@@ -59,6 +89,7 @@
     quizResult: slug => state.quiz[slug] || null,
 
     saveQuiz(slug, score, total, passed) {
+      if (progress.isLocked(slug)) return;
       state.quiz[slug] = { score, total, passed, at: Date.now() };
       if (passed) state.done[slug] = state.done[slug] || Date.now();
       save();
@@ -66,19 +97,19 @@
 
     moduleStats(module) {
       const total = module.lessons.length;
-      const done = module.lessons.filter(l => state.done[l.slug]).length;
+      const done = module.lessons.filter(l => progress.isDone(l.slug)).length;
       return { done, total, percent: total ? Math.round(done / total * 100) : 0 };
     },
 
     overall() {
-      const done = lessons.filter(l => state.done[l.slug]).length;
+      const done = lessons.filter(l => progress.isDone(l.slug)).length;
       return { done, total: lessons.length, percent: lessons.length ? Math.round(done / lessons.length * 100) : 0 };
     },
 
     // Первый непройденный урок (всего обучения или модуля)
     next(module) {
       const list = module ? lessons.filter(l => l.module === module) : lessons;
-      return list.find(l => !state.done[l.slug]) || null;
+      return list.find(l => !progress.isDone(l.slug)) || null;
     },
 
     reset() {

@@ -39,8 +39,9 @@
       const stats = I.progress.moduleStats(module);
       const target = I.progress.next(module) || module.lessons[0];
       const done = stats.done === stats.total;
+      const locked = I.progress.isModuleLocked(module);
       return `<li><a href="${I.url(target.slug)}">
-        <span class="footer-num${done ? ' is-done' : ''}" aria-hidden="true">${done ? I.icon('check') : i + 1}</span>
+        <span class="footer-num${done ? ' is-done' : ''}" aria-hidden="true">${done ? I.icon('check') : locked ? I.icon('lock') : i + 1}</span>
         <span class="footer-link-text">${module.title}</span>
         <small title="Пройдено">${stats.done}/${stats.total}</small>
       </a></li>`;

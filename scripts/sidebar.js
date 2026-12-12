@@ -13,10 +13,14 @@
     const isCurrent = page.slug === I.currentSlug;
     if (isCurrent) classes.push('is-current');
     if (!page.reference && !page.tool && I.progress.isDone(page.slug)) classes.push('is-done');
+    const locked = !page.reference && !page.tool && I.progress.isLocked(page.slug);
+    if (locked) classes.push('is-locked');
 
     const icon = page.reference || page.tool
       ? `<span class="status status--ref" aria-hidden="true">${I.icon(page.icon)}</span>`
-      : `<span class="status${page.type === 'quiz' ? ' status--quiz' : ''}" aria-hidden="true"></span>`;
+      : locked
+        ? `<span class="status status--lock" aria-hidden="true">${I.icon('lock')}</span>`
+        : `<span class="status${page.type === 'quiz' ? ' status--quiz' : ''}" aria-hidden="true"></span>`;
 
     return `<li><a class="${classes.join(' ')}" href="${I.url(page.slug)}"${isCurrent ? ' aria-current="page"' : ''}>${icon}<span>${page.title}</span></a></li>`;
   }

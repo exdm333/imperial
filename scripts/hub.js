@@ -96,13 +96,18 @@
         return `<span class="module-step${cls}" style="--k:${k}" title="${stripBrackets(lesson.title)}${isDone ? ' — пройдено' : ''}"></span>`;
       }).join('');
       const current = next && next.module === module;
+      // Закрытый модуль: откроется после теста предыдущего (ссылку и замок оформляет scripts/lock.js)
+      const locked = I.progress.isModuleLocked(module);
+      const meta = locked
+        ? `<span class="module-lock-note">${I.icon('lock')} Откроется после модуля «${I.site.modules[i - 1].title}»</span>`
+        : `<span>${stats.done} из ${stats.total} пройдено</span>${badge}`;
 
       return `
-        <a class="module-card${stats.done === stats.total ? ' is-complete' : ''}${current ? ' is-current' : ''}" href="${I.url(nextInModule.slug)}" data-spot>
-          <div class="module-top"><div class="module-num">${String(i + 1).padStart(2, '0')}</div><span class="module-go">${I.icon('arrow-right')}</span></div>
+        <a class="module-card${stats.done === stats.total ? ' is-complete' : ''}${current ? ' is-current' : ''}${locked ? ' is-locked' : ''}" href="${I.url(nextInModule.slug)}" data-spot>
+          <div class="module-top"><div class="module-num">${String(i + 1).padStart(2, '0')}</div><span class="module-go">${I.icon(locked ? 'lock' : 'arrow-right')}</span></div>
           <h3>${module.title}</h3>
           <p>${module.description || ''}</p>
-          <div class="module-meta"><span>${stats.done} из ${stats.total} пройдено</span>${badge}</div>
+          <div class="module-meta">${meta}</div>
           <div class="module-steps" aria-hidden="true">${steps}</div>
         </a>`;
     }).join('');
@@ -128,9 +133,11 @@
       if (testsCard) testsCard.hidden = !quizzes.length;
       testsEl.innerHTML = quizzes.map(test => {
         const r = I.progress.quizResult(test.slug);
-        const badge = r
-          ? `<span class="badge${r.passed ? ' badge--done' : ''}">${r.score}/${r.total}</span>`
-          : '<span class="badge">не пройден</span>';
+        const badge = I.progress.isLocked(test.slug)
+          ? `<span class="badge">${I.icon('lock')} закрыт</span>`
+          : r
+            ? `<span class="badge${r.passed ? ' badge--done' : ''}">${r.score}/${r.total}</span>`
+            : '<span class="badge">не пройден</span>';
         return `<li><a href="${I.url(test.slug)}">${I.icon('list-checks')}<span>${stripBrackets(test.module.title)}</span>${badge}</a></li>`;
       }).join('');
     }
@@ -153,8 +160,13 @@
     return text.replace(/^\[|\]$/g, '');
   }
 
+  // Окно подтверждения и уведомление — тексты в SITE.messages (scripts/site-data.js)
   if (resetBtn) resetBtn.addEventListener('click', () => {
-    if (confirm('Сбросить прогресс обучения и результаты тестов на этом устройстве?')) I.progress.reset();
+    I.confirm(I.message('resetProgress')).then(ok => {
+      if (!ok) return;
+      I.progress.reset();
+      I.toast(I.message('progressReset'));
+    });
   });
 
   render();

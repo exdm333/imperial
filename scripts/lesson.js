@@ -168,16 +168,11 @@
   function celebrate() {
     if (!I.progress.isDone(page.slug)) return;
     document.removeEventListener('imperial:progress', celebrate);
-    const toast = document.createElement('div');
-    toast.className = 'lesson-toast';
-    toast.setAttribute('role', 'status');
-    toast.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg><span><b>Урок пройден</b>${I.progress.next() ? 'Можно переходить к следующему' : 'Всё обучение завершено!'}</span>`;
-    document.body.appendChild(toast);
-    requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('is-shown')));
-    setTimeout(() => {
-      toast.classList.remove('is-shown');
-      setTimeout(() => toast.remove(), 600);
-    }, 3600);
+    // Тексты — SITE.messages.lessonDone / courseDone в scripts/site-data.js
+    const opened = I.progress.next();
+    I.toast(opened
+      ? Object.assign(I.message('lessonDone', { next: opened.title }), { href: I.url(opened.slug) })
+      : Object.assign(I.message('courseDone'), { duration: 8000 }));
   }
   document.addEventListener('imperial:progress', celebrate);
 })();

@@ -20,7 +20,7 @@
       parts.push(`<span>Модуль ${page.moduleIndex + 1} · ${page.module.title}</span>`);
       parts.push(`<span class="muted">${page.type === 'quiz' ? 'Тест' : `Урок ${page.index + 1} из ${page.module.lessons.length}`}</span>`);
     }
-    if (page.type !== 'quiz' && !page.tool) parts.push(`<span class="muted">≈ ${minutes} мин</span>`);
+    if (page.type !== 'quiz' && !page.tool && !I.locked) parts.push(`<span class="muted">≈ ${minutes} мин</span>`);
 
     const eyebrow = document.createElement('div');
     eyebrow.className = 'doc-eyebrow';
