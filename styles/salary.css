@@ -1,0 +1,266 @@
+/* =========================================================
+   Калькулятор зарплаты (pages/salary_calculator.html, scripts/salary.js)
+   Шапка с итогом → смена → обязанности → график → расчёт по периодам.
+   ========================================================= */
+.salary {
+  margin: 20px 0 36px; border: 1px solid var(--accent-line); border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); box-shadow: var(--shadow); overflow: clip;
+}
+
+/* ---------- Шапка ---------- */
+/* Итог остаётся под верхней панелью: сумма видна, пока меняют галочки (поэтому у блока overflow: clip, а не hidden) */
+.salary-head {
+  position: sticky; top: calc(var(--topbar-h) + env(safe-area-inset-top)); z-index: 3;
+  display: flex; align-items: center; gap: 16px; padding: 12px 24px;
+  border-bottom: 1px solid var(--line); background: linear-gradient(150deg, var(--accent-soft), transparent 60%) var(--surface);
+}
+.salary-head-icon {
+  flex: 0 0 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  background: var(--gold); color: var(--on-gold); font-size: 21px;
+}
+.salary-head-item { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.salary-head-item + .salary-head-item { padding-left: 16px; border-left: 1px solid var(--line); }
+.salary-head-item small { color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.salary-head-item b { font-size: 22px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Разделы формы ---------- */
+.salary-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 22px 24px 24px; border-bottom: 1px solid var(--line); }
+.salary-title { display: flex; align-items: center; gap: 12px; }
+.salary-title b { flex: 1; min-width: 0; font-size: 19px; font-weight: 800; line-height: 1.25; }
+.salary-num {
+  flex: 0 0 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 800;
+}
+.salary-live {
+  display: inline-flex; align-items: center; gap: 6px; color: var(--muted);
+  font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.salary-live.is-full { color: var(--success); }
+.salary-live .icon { font-size: 16px; }
+
+.salary-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; }
+.salary-label { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.salary-label small { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.salary-hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.salary-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+
+/* ---------- Поля ввода ---------- */
+.salary-input, .salary-stepper, .salary-time label {
+  display: inline-flex; align-items: center; height: 48px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.salary-input:focus-within, .salary-stepper:focus-within, .salary-time label:focus-within {
+  border-color: var(--gold-ui); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.salary input[type="text"], .salary input[type="time"] {
+  min-width: 0; height: 100%; padding: 0; border: none; border-radius: 0; background: none; color: var(--text);
+  font: 700 18px var(--font); font-variant-numeric: tabular-nums; outline: none;
+}
+.salary-input { width: 190px; gap: 8px; padding: 0 14px; }
+.salary-input input { flex: 1; width: 100%; }
+.salary-input input::placeholder { color: var(--muted); font-size: 15px; font-weight: 600; opacity: .8; }
+.salary-input i, .salary-stepper i { color: var(--muted); font-style: normal; font-weight: 700; }
+
+.salary-stepper { overflow: hidden; }
+.salary-stepper button {
+  flex: 0 0 44px; height: 100%; border: none; background: none; color: var(--accent);
+  font-size: 22px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color var(--dur-fast);
+}
+.salary-stepper button:active { background: var(--accent-soft); }
+.salary-stepper button:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; border-radius: var(--radius-sm); }
+.salary-stepper input { width: 44px; text-align: center; }
+.salary-stepper.has-unit input { width: 52px; text-align: right; }
+.salary-stepper i { margin: 0 8px 0 6px; }
+
+.salary-time { display: flex; align-items: center; gap: 8px; }
+.salary-time label { gap: 8px; padding: 0 12px; color: var(--muted); font-size: 14px; font-weight: 700; }
+
+/* Кнопки-подсказки: готовые значения часов и ставок */
+.salary-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.salary-chips button {
+  min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 100px; background: none;
+  color: var(--text-soft); font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
+}
+.salary-chips button.is-active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+
+/* Переключатели-«таблетки»: оформление, график, дни недели */
+.salary-pills, .salary-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.salary-pills label, .salary-days label { position: relative; cursor: pointer; }
+.salary-pills input, .salary-days input { position: absolute; opacity: 0; pointer-events: none; }
+.salary-pills span, .salary-days span {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px;
+  border: 1px solid var(--line); border-radius: 100px; background: var(--bg); font-size: 14px; font-weight: 700; user-select: none;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
+}
+.salary-pills input:checked + span, .salary-days input:checked + span { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
+.salary-pills input:focus-visible + span, .salary-days input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+.salary-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; color: var(--text-soft); font-size: 15px; font-weight: 600; }
+.salary-days { gap: 6px; }
+.salary-days span { min-width: 48px; padding: 0 10px; }
+
+/* ---------- Обязанности ---------- */
+.salary-meter { flex: none; min-width: 0; height: 6px; }
+.salary-duties { list-style: none; display: grid; gap: 8px; }
+.salary-duty {
+  display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 10px 16px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); cursor: pointer; user-select: none;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.salary-duty input {
+  appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 24px; height: 24px;
+  border: 2px solid var(--gold-ui); border-radius: 6px; cursor: pointer; transition: background-color var(--dur-fast);
+}
+.salary-duty input:checked { background: var(--gold); animation: pop .35s var(--ease-spring); }
+.salary-duty input:checked::after {
+  content: ""; position: absolute; inset: 3px; --icon: var(--i-check);
+  color: var(--on-gold); background-color: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+.salary-duty-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.salary-duty-text b { font-size: 16px; line-height: 1.3; }
+.salary-duty-text small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.salary-duty-cost {
+  flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; color: var(--muted);
+  font-variant-numeric: tabular-nums; line-height: 1.35; white-space: nowrap; transition: color var(--dur-fast);
+}
+.salary-duty-cost b { font-size: 15px; }
+.salary-duty-cost small { font-size: 12px; font-weight: 600; }
+.salary-duty.is-missed { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.salary-duty.is-missed .salary-duty-cost { color: var(--danger); }
+.salary-all {
+  justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0;
+  border: none; background: none; color: var(--accent); font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.salary-all .icon { font-size: 16px; }
+
+/* ---------- Итог ---------- */
+.salary-result { display: grid; gap: 16px; padding: 24px; background: var(--bg-alt); }
+.salary-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.salary-tile {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; text-align: left;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); cursor: pointer;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+}
+.salary-tile small { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.salary-tile b { font-size: 20px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.salary-tile span { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.salary-tile[aria-pressed="true"] {
+  border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold);
+  background: linear-gradient(150deg, var(--accent-soft), transparent 70%) var(--surface);
+}
+.salary-tile[aria-pressed="true"] small { color: var(--accent); }
+.salary-tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--radius); }
+
+/* Расчёт выбранного периода — как чек: строка за строкой до суммы на руки */
+.salary-receipt { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.salary-receipt-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px;
+  padding: 14px 18px; border-bottom: 1px solid var(--line);
+}
+.salary-receipt-head b { font-size: 17px; font-weight: 800; }
+.salary-receipt-head span { color: var(--muted); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.salary-receipt dl { padding: 4px 18px; }
+.salary-line { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px dashed var(--line); }
+.salary-line:last-child { border-bottom: none; }
+.salary-line dt { min-width: 0; color: var(--text-soft); font-size: 15px; line-height: 1.4; }
+.salary-line dt small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.salary-line dd {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.salary-line.is-minus dd { color: var(--danger); }
+.salary-line.is-ok dd { color: var(--success); font-size: 14px; }
+.salary-line.is-total { align-items: center; padding: 14px 0; }
+.salary-line.is-total dt { color: var(--text); font-size: 17px; font-weight: 800; }
+.salary-line.is-total dd { color: var(--accent); font-size: 26px; font-weight: 800; }
+
+.salary-insight { display: grid; gap: 8px; }
+.salary-insight:empty { display: none; }
+.salary-insight p {
+  display: flex; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--text-soft); font-size: 14px; line-height: 1.5; hyphens: manual;
+}
+.salary-insight .icon { flex-shrink: 0; margin-top: 2px; color: var(--accent); font-size: 18px; }
+.salary-insight .is-ok .icon { color: var(--success); }
+.salary-insight .is-warn { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.salary-insight .is-warn .icon { color: var(--danger); }
+.salary-insight b { color: var(--text); white-space: nowrap; }
+
+.salary-goal { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.salary-goal .salary-row { flex-wrap: nowrap; }
+.salary-goal .salary-input { flex: 0 0 190px; }
+.salary-goal p { flex: 1; min-width: 0; margin: 0; color: var(--text-soft); font-size: 14px; line-height: 1.5; hyphens: manual; }
+.salary-goal p b { color: var(--accent); font-size: 16px; }
+
+.salary-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.salary-actions .btn { min-height: 44px; padding: 8px 18px; white-space: nowrap; }
+
+/* ---------- Формула на странице ---------- */
+.salary-formula {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 24px; padding: 18px 20px;
+  border: 1px solid var(--accent-line); border-radius: var(--radius); background: var(--accent-soft);
+}
+.salary-formula span {
+  padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+  font-size: 15px; font-weight: 700; line-height: 1.3;
+}
+.salary-formula i { color: var(--accent); font-size: 22px; font-style: normal; font-weight: 700; line-height: 1; }
+
+/* Печать: шапка не прилипает, кнопки не нужны */
+@media print {
+  .salary-head { position: static; }
+  .salary-actions, .salary-all { display: none; }
+}
+
+@media (hover: hover) {
+  .salary-stepper button:hover, .salary-chips button:hover { background: var(--accent-soft); }
+  .salary-pills input:not(:checked) + span:hover, .salary-days input:not(:checked) + span:hover { border-color: var(--accent-line); }
+  .salary-duty:not(.is-missed):hover, .salary-tile:hover { border-color: var(--accent-line); }
+  .salary-tile[aria-pressed="true"]:hover { border-color: var(--gold); }
+  .salary-tile:hover { transform: translateY(-2px); }
+  .salary-all:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+@media (max-width: 640px) {
+  .salary-head { gap: 12px; padding: 9px 16px 10px; }
+  .salary-head-icon { display: none; }
+  .salary-head-item + .salary-head-item { padding-left: 12px; }
+  .salary-head-item b { font-size: 19px; }
+
+  .salary-section { gap: 16px; padding: 18px 16px 20px; }
+  .salary-title { flex-wrap: wrap; gap: 4px 10px; }
+  .salary-title b { font-size: 18px; }
+  .salary-live { flex-basis: 100%; padding-left: 38px; }
+  .salary-field { justify-items: stretch; }
+  .salary-input { width: 100%; }
+  .salary-time { flex: 1 1 100%; min-width: 0; gap: 6px; }
+  .salary-time label { flex: 1; min-width: 0; gap: 6px; padding: 0 10px; }
+  .salary-time input { flex: 1; }
+  .salary-pills span { padding: 0 16px; }
+  .salary-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .salary-days span { width: 100%; min-width: 0; padding: 0; }
+
+  .salary-duty { gap: 12px; padding: 10px 12px; }
+  .salary-duty-text b { font-size: 15px; }
+
+  .salary-result { gap: 12px; padding: 16px; }
+  .salary-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salary-receipt-head, .salary-receipt dl { padding-inline: 14px; }
+  .salary-line { gap: 12px; }
+  .salary-line dt { font-size: 14px; }
+  .salary-line.is-total dd { font-size: 23px; }
+  .salary-goal { padding: 14px; }
+  .salary-goal .salary-row { flex-wrap: wrap; }
+  .salary-goal .salary-input { flex-basis: 100%; }
+  .salary-goal p { flex-basis: 100%; }
+  .salary-actions .btn { flex: 1; }
+
+  .salary-formula { flex-direction: column; align-items: stretch; gap: 4px; padding: 14px; text-align: center; }
+}
+
+/* Узкие телефоны: время «с… до…» помещается в одну строку */
+@media (max-width: 360px) {
+  .salary-time label { gap: 4px; padding: 0 8px; }
+  .salary .salary-time input { font-size: 16px; }
+}

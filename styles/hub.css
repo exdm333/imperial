@@ -130,6 +130,11 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }
+/* От трёх инструментов рядом с заголовком тесно: заголовок — сверху, плитки — сеткой во всю ширину */
+.tools-strip:has(.tools-list > li:nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
+.tools-strip:has(.tools-list > li:nth-child(3)) .tools-list {
+  grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); overflow: visible;
+}
 .tool-tile {
   position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; height: 100%; min-height: 76px; padding: 14px 16px;
   border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg);

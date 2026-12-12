@@ -1,4 +1,4 @@
-const VERSION = 'v20';
+const VERSION = 'v22';
 // В имени кэша — папка сайта: копии на одном домене (например, user.github.io/imperial и /imperial-dev)
 // не стирают кэш друг друга
 const PREFIX = 'imperial-' + new URL(self.registration.scope).pathname + '-';
