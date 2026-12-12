@@ -31,7 +31,10 @@
       <small>Пройдено ${overall.done} из ${overall.total} ${plural(overall.total, 'урока', 'уроков', 'уроков')} и тестов</small>
       ${next
         ? `<a class="footer-next" href="${I.url(next.slug)}"><span>${overall.done ? 'Продолжить' : 'Начать'}<b>${next.title}</b></span>${I.icon('arrow-right')}</a>`
-        : `<div class="footer-next is-done">${I.icon('graduation')}<span>Обучение пройдено<b>Так держать!</b></span></div>`}`;
+        : I.certificateUrl
+          ? `<a class="footer-next is-done" href="${I.certificateUrl}">${I.icon('graduation')}<span>Обучение пройдено<b>Получить сертификат</b></span>${I.icon('arrow-right')}</a>
+             <a class="footer-menu" href="${I.url(I.lessons[0].slug)}#menu">${I.icon('list-checks')}Меню курса — повторить уроки</a>`
+          : `<div class="footer-next is-done">${I.icon('graduation')}<span>Обучение пройдено<b>Так держать!</b></span></div>`}`;
   }
 
   function modulesHtml() {

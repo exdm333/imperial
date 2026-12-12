@@ -8,6 +8,7 @@
 //       id: уведомление с тем же id заменяет прежнее, а не встаёт в очередь
 //   Imperial.confirm({ title, text, confirm, cancel, type, icon })  → Promise: true — «да», false — «отмена»
 //   Imperial.alert({ title, text, button, type, icon })              → Promise, когда нажали «Понятно»
+//   Imperial.confetti()  — залп конфетти (тест сдан, обучение пройдено)
 //   Imperial.message('lessonDone', { next: '…' })
 //       Готовое уведомление из SITE.messages (scripts/site-data.js) с подстановкой {next}.
 //       Например: Imperial.toast(Imperial.message('progressReset'))
@@ -221,7 +222,66 @@
   const confirmDialog = o => dialog(o || {}, true);
   const alertDialog = o => dialog(o || {}, false).then(() => undefined);
 
-  Object.assign(I, { toast, confirm: confirmDialog, alert: alertDialog, message });
+  // ---------- Конфетти: Imperial.confetti() — тест сдан, обучение пройдено ----------
+  // Один canvas поверх страницы на две секунды: два залпа из нижних углов
+  function confetti() {
+    if (reduceMotion.matches) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'confetti';
+    canvas.setAttribute('aria-hidden', 'true');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth, h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const colors = ['#D4A83A', '#F2CB5B', '#5FBF8A', '#ECECEC', '#E0B54A', '#EE7A5F'];
+    const power = Math.min(h / 42, 22);
+    const parts = Array.from({ length: 150 }, (_, i) => {
+      const side = i % 2 ? 1 : -1; // из левого угла летят вправо, из правого — влево
+      const spread = 0.12 + Math.random() * 0.45; // отклонение от вертикали, рад
+      const speed = power * (0.6 + Math.random() * 0.55);
+      return {
+        x: side < 0 ? 0 : w, y: h,
+        vx: -side * Math.sin(spread) * speed, vy: -Math.cos(spread) * speed,
+        r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.35,
+        sw: 6 + Math.random() * 6, sh: 3 + Math.random() * 4,
+        color: colors[i % colors.length],
+      };
+    });
+
+    const DURATION = 2200;
+    const start = performance.now();
+    let last = start;
+    function frame(now) {
+      const k = Math.min((now - last) / 16.7, 3); // одинаковая скорость при 60 и 120 Гц
+      last = now;
+      const t = (now - start) / DURATION;
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = t < 0.7 ? 1 : Math.max(0, 1 - (t - 0.7) / 0.3);
+      parts.forEach(p => {
+        p.vy += 0.38 * k;
+        p.vx *= Math.pow(0.985, k);
+        p.vy *= Math.pow(0.985, k);
+        p.x += p.vx * k;
+        p.y += p.vy * k;
+        p.r += p.vr * k;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.sw / 2, -p.sh / 2, p.sw, p.sh * Math.abs(Math.cos(p.r * 1.7)) + 1);
+        ctx.restore();
+      });
+      if (t < 1) requestAnimationFrame(frame);
+      else canvas.remove();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  Object.assign(I, { toast, confirm: confirmDialog, alert: alertDialog, message, confetti });
 
   // ---------- Объявления ----------
   function seen() {
@@ -235,7 +295,7 @@
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const isHome = !I.current;
+  const isHome = !I.currentSlug;
   const announcements = (I.site.announcements || []).filter(a =>
     a && a.id && !seen().includes(a.id) &&
     (!a.until || today <= a.until) &&

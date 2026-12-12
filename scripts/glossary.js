@@ -52,7 +52,7 @@
     section.className = 'glossary-group';
     section.style.setProperty('--g', Math.min(g, 10));
     section.setAttribute('aria-label', `Буква ${letter}`);
-    section.innerHTML = `<div class="glossary-letter">${letter}</div>`;
+    section.innerHTML = `<div class="glossary-letter${letter.length > 1 ? ' is-wide' : ''}">${letter}</div>`;
     const dl = document.createElement('dl');
     dl.className = 'glossary';
     terms.filter(t => t.letter === letter).forEach(t => {
@@ -68,6 +68,8 @@
 
   // ---------- Панель: фильтр и алфавит ----------
   const abc = ALPHABET.concat(letters.includes(LATIN) ? LATIN : [], letters.includes(OTHER) ? OTHER : []);
+  // На телефоне рядом с полем стоит счётчик терминов — длинная подсказка не помещается
+  const hint = matchMedia('(max-width: 640px)').matches ? 'Найти термин' : 'Найти термин или слово в описании';
   const tools = document.createElement('div');
   tools.className = 'find glossary-tools is-pinned';
   tools.setAttribute('role', 'search');
@@ -75,7 +77,7 @@
     <div class="find-row">
       <label class="find-field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input class="find-input" type="search" placeholder="Найти термин или слово в описании" aria-label="Найти термин" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <input class="find-input" type="search" placeholder="${hint}" aria-label="Найти термин" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <span class="find-count" aria-live="polite"></span>
         <kbd class="find-kbd">Ctrl F</kbd>
       </label>

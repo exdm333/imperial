@@ -40,6 +40,14 @@
       </li>`;
   }
 
+  // Сертификат: открыт после всех тестов, до этого — с замком
+  function certificateLink(ready) {
+    if (!I.certificateUrl) return '';
+    const current = I.currentSlug === I.site.certificate.slug;
+    return `<a class="sidebar-cert${ready ? ' is-ready' : ''}" href="${I.certificateUrl}"${current ? ' aria-current="page"' : ''}>
+      ${I.icon(ready ? 'graduation' : 'lock')}<span>${ready ? 'Получить сертификат' : 'Сертификат — после всех тестов'}</span></a>`;
+  }
+
   function render() {
     const scroll = sidebar.scrollTop;
     const overall = I.progress.overall();
@@ -49,6 +57,7 @@
       <div class="sidebar-progress">
         <div class="sidebar-progress-head"><span>Прогресс обучения</span><b>${overall.percent}%</b></div>
         <div class="progress"><div class="progress-fill" style="width:${overall.percent}%"></div></div>
+        ${certificateLink(overall.percent === 100)}
       </div>`;
 
     I.site.modules.forEach((module, i) => {
@@ -127,4 +136,10 @@
     }
   });
   matchMedia('(min-width: 1024px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
+
+  // Ссылка «…#menu» («Меню курса» на главной и в сертификате) — на телефоне меню сразу открыто
+  if (location.hash === '#menu') {
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!matchMedia('(min-width: 1024px)').matches) setOpen(true);
+  }
 })();

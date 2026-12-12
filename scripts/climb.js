@@ -1,7 +1,8 @@
 // Главная: человек поднимается в гору по мере прокрутки (сцена в «Пути обучения», index.html).
 // Положение на тропе догоняет прокрутку с плавной инерцией, а шаги считаются по пройденному пути:
 // листаете — идёт (назад — разворачивается и спускается), остановились — останавливается.
-// Точки 1–3 и флаг на вершине подсвечивают четыре шага .journey под сценой.
+// Точки 1–3 и флаг на вершине подсвечивают четыре шага .journey под сценой,
+// а линия между шагами заполняется, пока человек идёт от точки к точке.
 // Кадры рисуются, только пока сцена на экране и человек ещё в движении.
 (function () {
   const scene = document.querySelector('[data-climb]');
@@ -13,6 +14,7 @@
   const MIN_FIGURE_PX = 22;     // на узком экране человечек не становится мельче
   const STRIDE = 13;            // длина полушага в единицах сцены
   const CHECKPOINTS = [0.1, 0.37, 0.67, 1]; // доля пути до каждой точки; последняя — вершина
+  const REACH_GAP = 0.002;      // точка считается достигнутой чуть заранее: прокрутка редко попадает ровно в 1
 
   const svg = scene.querySelector('svg');
   const trail = scene.querySelector('[data-climb-trail]');
@@ -60,6 +62,7 @@
     return { el: g, pt };
   });
   const reached = markers.map(() => false);
+  const fills = steps.map(() => -1); // доля заполнения линии от шага к следующему (--f в hub.css)
 
   // Масштаб человечка и отметок: на телефоне сцена ужимается, а они остаются различимыми
   let scale = 1;
@@ -121,11 +124,20 @@
     sun.setAttribute('transform', `translate(0 ${fixed((1 - pos) * 70)})`);
 
     CHECKPOINTS.forEach((p, i) => {
-      const now = pos >= p - 0.002;
+      const now = pos >= p - REACH_GAP;
       if (now === reached[i]) return;
       reached[i] = now;
       markers[i].el.classList.toggle('is-reached', now);
       if (steps[i]) steps[i].classList.toggle('is-reached', now);
+    });
+
+    // Линия доходит до следующего шага в тот же момент, когда человек доходит до его точки
+    steps.forEach((li, i) => {
+      if (i >= CHECKPOINTS.length - 1) return;
+      const f = Math.round(clamp((pos - CHECKPOINTS[i]) / (CHECKPOINTS[i + 1] - REACH_GAP - CHECKPOINTS[i]), 0, 1) * 1000) / 1000;
+      if (f === fills[i]) return;
+      fills[i] = f;
+      li.style.setProperty('--f', f);
     });
   }
 

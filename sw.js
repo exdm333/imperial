@@ -1,4 +1,4 @@
-const VERSION = 'v18';
+const VERSION = 'v20';
 // В имени кэша — папка сайта: копии на одном домене (например, user.github.io/imperial и /imperial-dev)
 // не стирают кэш друг друга
 const PREFIX = 'imperial-' + new URL(self.registration.scope).pathname + '-';
@@ -17,6 +17,7 @@ async function listFiles() {
   self.SITE.modules.forEach(m => m.lessons.forEach(l => files.push('pages/' + l.slug + '.html')));
   self.SITE.reference.pages.forEach(p => files.push('pages/' + p.slug + '.html'));
   (self.SITE.tools ? self.SITE.tools.pages : []).forEach(p => files.push('pages/' + p.slug + '.html'));
+  if (self.SITE.certificate) files.push('pages/' + self.SITE.certificate.slug + '.html');
 
   // Списки стилей и скриптов берём из точек входа — дописывать их сюда не нужно
   try {

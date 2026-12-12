@@ -42,6 +42,7 @@
 .hero-panel-next b { font-size: 17px; }
 .hero-panel-next small { margin-top: 4px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .hero-panel .btn { width: 100%; }
+.hero-panel-menu { margin-top: -8px; }
 
 /* Кольцо прогресса: pathLength=100, поэтому dashoffset = 100 − процент */
 .ring { position: relative; width: 176px; height: 176px; animation: ring-float 6s ease-in-out 1.4s infinite; }
@@ -216,22 +217,21 @@
 
 /* ---------- Путь обучения ---------- */
 .journey { position: relative; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-/* Линия между точками прорисовывается слева направо */
-.journey::before {
-  content: ""; position: absolute; left: 28px; right: 28px; top: 27px; height: 2px;
-  background: linear-gradient(90deg, var(--gold), var(--accent-line)); transform-origin: left;
-}
-html.js .journey::before { transform: scaleX(0); transition: transform 1.4s var(--ease-out) .15s; }
-html.js .journey.is-visible::before { transform: none; }
 .journey li { position: relative; }
+/* Линия от точки до следующей: бледная дорожка и золото поверх. Золото ведёт scripts/climb.js (--f: 0…1) —
+   оно доходит до следующей точки ровно тогда, когда она загорается */
+.journey li:not(:last-child)::before, .journey li:not(:last-child)::after {
+  content: ""; position: absolute; left: 28px; top: 27px; width: calc(100% + 24px); height: 2px;
+}
+.journey li::before { background: var(--accent-line); }
+.journey li::after { background: var(--gold); transform: scaleX(var(--f, 0)); transform-origin: left; }
 .journey-dot {
-  position: relative; width: 56px; height: 56px; margin-bottom: 18px; border-radius: 50%;
+  position: relative; z-index: 1; width: 56px; height: 56px; margin-bottom: 18px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   border: 2px solid var(--gold); background: var(--bg); color: var(--accent); font-size: 24px;
   box-shadow: 0 0 0 6px var(--bg);
   transition: background-color .5s var(--ease-out), color .5s var(--ease-out), box-shadow .5s var(--ease-out);
 }
-.journey li:last-child .journey-dot { background: var(--gold); color: var(--on-gold); }
 /* Шаг, до которого дошёл человек в горной сцене */
 .journey li.is-reached .journey-dot {
   background: var(--gold); color: var(--on-gold);
@@ -508,7 +508,8 @@ html.js .rules-chain.is-ready .rule:not(.is-lit) .card { opacity: .42; transform
 
 @media (max-width: 1100px) {
   .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
-  .journey::before { display: none; }
+  /* Два ряда по два шага: линия идёт внутри ряда, между рядами её нет */
+  .journey li:nth-child(even)::before, .journey li:nth-child(even)::after { display: none; }
 }
 @media (max-width: 960px) {
   .hero-grid { grid-template-columns: 1fr; }
@@ -546,18 +547,18 @@ html.js .rules-chain.is-ready .rule:not(.is-lit) .card { opacity: .42; transform
   .paths { grid-template-columns: 1fr; }
   .path-card { padding: 22px; }
   .tools-strip { padding: 20px; }
-  .tools-list { grid-auto-columns: minmax(240px, 86%); }
+  /* На телефоне инструменты — столбиком: в ленте описанию слишком тесно */
+  .tools-list { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; }
   .hub-search kbd { display: none; }
   .install-card { flex-wrap: wrap; }
   .install-card .btn { width: 100%; margin-left: 0; }
 
   /* Путь обучения — вертикально, линия слева */
   .journey { grid-template-columns: 1fr; row-gap: 24px; }
-  .journey::before {
-    display: block; left: 27px; right: auto; top: 28px; bottom: 28px; width: 2px; height: auto;
-    background: linear-gradient(180deg, var(--gold), var(--accent-line)); transform-origin: top;
+  .journey li:not(:last-child)::before, .journey li:not(:last-child)::after {
+    display: block; left: 27px; top: 28px; width: 2px; height: calc(100% + 24px);
   }
-  html.js .journey::before { transform: scaleY(0); }
+  .journey li::after { transform: scaleY(var(--f, 0)); transform-origin: top; }
   .journey li { padding-left: 76px; min-height: 56px; }
   .journey-dot { position: absolute; left: 0; top: 0; margin: 0; }
 

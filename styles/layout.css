@@ -121,10 +121,15 @@ html.js .footer .is-visible .hero-line { animation: line-grow 1s var(--ease-out)
   border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--text); text-decoration: none;
   transition: background-color var(--dur-fast);
 }
-.footer-next span { flex: 1; min-width: 0; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.footer-next > span:not(.icon) { flex: 1; min-width: 0; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .footer-next b { display: block; color: var(--accent); font-size: 15px; letter-spacing: 0; text-transform: none; line-height: 1.3; }
 .footer-next > .icon { flex-shrink: 0; color: var(--accent); font-size: 18px; transition: transform var(--dur-fast) var(--ease-out); }
 .footer-next.is-done > .icon { font-size: 24px; }
+.footer-menu {
+  display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted);
+  font-size: 13px; font-weight: 600; text-decoration: none; transition: color var(--dur-fast);
+}
+.footer-menu .icon { flex-shrink: 0; color: var(--accent); font-size: 16px; }
 
 /* Колонки ссылок */
 .footer-col h4 { margin-bottom: 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
@@ -185,6 +190,7 @@ html.js .footer .is-visible .hero-line { animation: line-grow 1s var(--ease-out)
 @media (hover: hover) {
   .search-trigger:hover { border-color: var(--accent-line); }
   .footer-links a:hover { background: var(--surface); color: var(--text); }
+  .footer-menu:hover { color: var(--accent); }
   .footer-next:hover { background: color-mix(in srgb, var(--gold) 24%, transparent); }
   .footer-next:hover > .icon { transform: translateX(4px); }
   .footer-bottom-links a:hover, .footer-bottom-links button:hover { color: var(--accent); }

@@ -227,6 +227,8 @@
 .glossary-letter {
   padding-top: 12px; color: var(--accent); font-size: 34px; font-weight: 800; line-height: 1.2; text-align: center;
 }
+/* Группа «A–Z» — подпись из трёх знаков: мельче, чтобы не переносилась */
+.glossary-letter.is-wide { padding-top: 21px; font-size: 20px; white-space: nowrap; }
 .glossary-group .glossary { margin: 0; border-top: none; }
 .glossary-item:last-child dd:last-child { border-bottom: none; }
 .glossary-group + .glossary-group { padding-top: 8px; border-top: 1px solid var(--line); }
@@ -404,6 +406,7 @@ html.js .swap-demo.is-visible .swap-lines-bad { clip-path: inset(-4px -4px -4px 
   .glossary-abc button { flex-shrink: 0; min-width: 38px; height: 38px; }
   .glossary-group { grid-template-columns: 36px minmax(0, 1fr); gap: 0 10px; }
   .glossary-letter { font-size: 26px; }
+  .glossary-letter.is-wide { padding-top: 23px; font-size: 14px; }
 }
 
 /* Маленькие телефоны: схема «перепутали ячейки» помещается в ширину экрана */

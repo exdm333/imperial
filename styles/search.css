@@ -41,7 +41,7 @@
   color: var(--text-soft); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
   transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
 }
-.search-scope[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: var(--on-gold); animation: pop .35s var(--ease-spring); }
+.search-scope[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
 /* Точка — раздел, в котором вы сейчас */
 .search-scope.is-here { padding-left: 24px; }
 .search-scope.is-here::before {

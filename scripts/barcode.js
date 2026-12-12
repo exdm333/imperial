@@ -201,7 +201,7 @@
     if (clearBtn) clearBtn.disabled = !input.value;
 
     if (!lines.length) {
-      out.innerHTML = `<div class="barcode-empty">${window.Imperial ? window.Imperial.icon('barcode') : ''}<p>Введите код слева — штрихкод появится здесь.<br>Несколько кодов — каждый с новой строки.</p></div>`;
+      out.innerHTML = `<div class="barcode-empty">${window.Imperial ? window.Imperial.icon('barcode') : ''}<p>Введите код — штрихкод появится здесь.<br>Несколько кодов — каждый с новой строки.</p></div>`;
       return;
     }
 

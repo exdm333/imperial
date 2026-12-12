@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тренажёр выдачи — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#content">К содержимому</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Тренажёр выдачи</h1>
+<p class="lead">Выдайте заказ от приветствия до «Хорошего дня!» — как у настоящей стойки. Ошибаться можно: тренажёр объяснит, что не так.</p>
+
+<!-- Сценарии и логика — scripts/trainer.js, оформление — styles/trainer.css. Лучший результат хранится в браузере -->
+<div class="trainer" data-trainer></div>
+
+<h2>Как это работает</h2>
+<ol class="steps" data-stagger>
+  <li><b>Выберите сценарий</b>От обычной выдачи до случая, когда товара нет в ячейке. Начните с первого — остальные сложнее.</li>
+  <li><b>Действуйте по шагам</b>Перед вами разговор с клиентом и экран Турбо ПВЗ. Выбирайте ответ, ищите ячейку на стеллаже и сканируйте товары.</li>
+  <li><b>Разберите ошибки</b>В конце — итог и разбор каждой ошибки со ссылкой на урок, где это объясняется.</li>
+</ol>
+
+<h2>Порядок выдачи&nbsp;— коротко</h2>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--smartphone"></span></div>
+    <h4>1. Найдите заказ</h4>
+    <p>Отсканируйте код клиента или введите его вручную. Без кода заказ не выдаётся — ни по фамилии, ни по телефону.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--barcode"></span></div>
+    <h4>2. Отсканируйте товары</h4>
+    <p>Каждый товар из ячейки — по одному. Сканер сразу покажет, если в руках чужое отправление.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--list-checks"></span></div>
+    <h4>3. Проверка и оплата</h4>
+    <p>Примерка и проверка — до завершения выдачи. Оплату проводите, только если заказ с оплатой при получении.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--check"></span></div>
+    <h4>4. Завершите выдачу</h4>
+    <p>Клиент уходит только после завершения в Турбо ПВЗ. Отказные товары — сразу в ячейку для отправки.</p>
+  </div>
+</div>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">Фишка</div>
+  Пройдите сценарий без единой ошибки — рядом с ним появится отметка. Подробности — в уроках <a href="turbo_overview.html">«Знакомство с Турбо ПВЗ»</a> и <a href="clients.html">«Работа с клиентами»</a>.
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние страницы"></nav>
+  </main>
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+</body>
+</html>

@@ -11,6 +11,7 @@
   const ringMeta = document.querySelector('[data-hub-ring-meta]');
   const nextTitle = document.querySelector('[data-hub-next-title]');
   const continueBtn = document.querySelector('[data-hub-continue]');
+  const menuBtn = document.querySelector('[data-hub-menu]');
   const referenceEl = document.querySelector('[data-hub-reference]');
   const testsEl = document.querySelector('[data-hub-tests]');
   const testsCard = document.querySelector('[data-hub-tests-card]');
@@ -74,10 +75,16 @@
     if (nextTitle) nextTitle.textContent = next ? stripBrackets(next.title) : 'Обучение завершено';
 
     if (continueBtn) {
-      const target = next || I.lessons[0];
-      continueBtn.href = I.url(target.slug);
+      // Всё пройдено — кнопка ведёт к сертификату
+      const toCertificate = !next && I.certificateUrl;
+      continueBtn.href = toCertificate ? I.certificateUrl : I.url((next || I.lessons[0]).slug);
       continueBtn.querySelector('[data-label]').textContent =
-        overall.done === 0 ? 'Начать обучение' : next ? `Продолжить: ${stripBrackets(next.title)}` : 'Пройти заново';
+        overall.done === 0 ? 'Начать обучение' : next ? `Продолжить: ${stripBrackets(next.title)}` : toCertificate ? 'Получить сертификат' : 'Пройти заново';
+    }
+    // Всё пройдено — вторая кнопка открывает меню курса: первый урок с раскрытым списком уроков (scripts/sidebar.js)
+    if (menuBtn && I.lessons.length) {
+      menuBtn.href = I.url(I.lessons[0].slug) + '#menu';
+      menuBtn.hidden = Boolean(next);
     }
 
     modulesEl.innerHTML = I.site.modules.map((module, i) => {

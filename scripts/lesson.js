@@ -172,7 +172,7 @@
     const opened = I.progress.next();
     I.toast(opened
       ? Object.assign(I.message('lessonDone', { next: opened.title }), { href: I.url(opened.slug) })
-      : Object.assign(I.message('courseDone'), { duration: 8000 }));
+      : Object.assign(I.message('courseDone'), { href: I.certificateUrl, duration: 9000 }));
   }
   document.addEventListener('imperial:progress', celebrate);
 })();
