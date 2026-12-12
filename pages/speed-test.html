@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: скорость и качество — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Тест: скорость и качество</h1>
+<p class="lead">Десять заданий по урокам модуля: приёмка, выдача, возвраты с отправкой и порядок на складе. Для зачёта нужно выполнить правильно восемь из десяти.</p>
+
+<!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
+<div class="quiz" data-pass="80">
+
+  <div class="quiz-q" data-answer="2">
+    <p class="quiz-question">Курьер привёз поставку и торопится. Одна коробка помята. Что вы делаете?</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Курьер</div>
+      <p>«Давай быстрее, у меня ещё шесть точек. Там всё нормально, потом посчитаешь»</p>
+    </div>
+    <label class="quiz-option"><input> <span>Отпускаю курьера — пересчитаю и осмотрю, когда буду раскладывать</span></label>
+    <label class="quiz-option"><input> <span>Пересчитываю места и осматриваю тары при курьере, помятую коробку фотографирую и пишу в ТПС</span></label>
+    <label class="quiz-option"><input> <span>Отказываюсь принимать всю поставку</span></label>
+    <label class="quiz-option"><input> <span>Вскрываю помятую коробку и проверяю каждый товар, пока курьер ждёт</span></label>
+    <p class="quiz-explain">Пока курьер на пункте, вопросы решаются за минуту. Места пересчитываем сами, повреждение <b>фотографируем при курьере</b> и сразу сообщаем в ТПС.</p>
+  </div>
+
+  <div class="quiz-q" data-type="order">
+    <p class="quiz-question">Соберите цикл приёмки одного товара в правильном порядке</p>
+    <ol class="quiz-order">
+      <li data-pos="4">Положить товар в ячейку</li>
+      <li data-pos="2">Услышать номер ячейки</li>
+      <li data-pos="5">Сверить номер на ячейке глазами</li>
+      <li data-pos="1">Отсканировать товар</li>
+      <li data-pos="3">Проговорить номер</li>
+    </ol>
+    <p class="quiz-explain">Скан → услышал ячейку → проговорил → положил → сверил номер глазами. И только после этого — следующий товар.</p>
+  </div>
+
+  <div class="quiz-q" data-type="tf">
+    <p class="quiz-question">Верно или нет?</p>
+    <div class="quiz-tf" data-answer="false">Приёмка идёт быстрее, если сначала отсканировать несколько товаров, а потом разложить их по ячейкам</div>
+    <div class="quiz-tf" data-answer="true">Если клиент пришёл во время приёмки, уже отсканированный товар нужно сначала положить в ячейку</div>
+    <div class="quiz-tf" data-answer="false">Не расслышали номер ячейки — кладите товар туда, где, скорее всего, было названо</div>
+    <div class="quiz-tf" data-answer="true">Повреждённую упаковку фотографируют до того, как товар убран в ячейку</div>
+    <p class="quiz-explain">Принимаем <b>по одному товару</b>: отсканировано — значит, сразу лежит в своей ячейке. Номер не угадываем, а смотрим на экране. Повреждение фиксируем сразу, а не «после приёмки».</p>
+  </div>
+
+  <div class="quiz-q" data-type="multi" data-answer="1,2,4">
+    <p class="quiz-question">Что ускоряет выдачу без потери качества? Отметьте все подходящие варианты</p>
+    <label class="quiz-option"><input> <span>Попросить очередь заранее приготовить коды</span></label>
+    <label class="quiz-option"><input> <span>Прочитать на экране все ячейки заказа до того, как идти на склад</span></label>
+    <label class="quiz-option"><input> <span>Определять товар по виду упаковки, чтобы не тратить время на сверку номеров</span></label>
+    <label class="quiz-option"><input> <span>Завершать выдачу, пока клиент ещё у стойки</span></label>
+    <label class="quiz-option"><input> <span>Завершить выдачу заранее, пока клиент примеряет</span></label>
+    <p class="quiz-explain">Код заранее, один проход по складу и завершение у стойки убирают лишние шаги. А вот сверка номеров и ожидание решения клиента — не «лишнее»: это и есть качество.</p>
+  </div>
+
+  <div class="quiz-q" data-answer="3">
+    <p class="quiz-question">Клиент уходит в примерочную. У стойки ждут ещё двое. Как поступите?</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Клиент</div>
+      <p>«Я примерю куртку, а вы пока закройте заказ, чтобы мне потом не ждать»</p>
+    </div>
+    <label class="quiz-option"><input> <span>Завершаю выдачу — клиент сам попросил</span></label>
+    <label class="quiz-option"><input> <span>Прошу клиента не примерять: за ним очередь</span></label>
+    <label class="quiz-option"><input> <span>Выдачу не завершаю до решения клиента, а пока здороваюсь со следующим и прошу приготовить код</span></label>
+    <label class="quiz-option"><input> <span>Ухожу на склад разбирать приёмку, пока клиент не вернётся</span></label>
+    <p class="quiz-explain">Примерка — право клиента, и после неё он может отказаться от товара. Поэтому выдачу завершаем <b>только после его решения</b>. Паузу используем у стойки: готовим следующего клиента.</p>
+  </div>
+
+  <div class="quiz-q" data-type="sort">
+    <p class="quiz-question">Клиент принёс возврат. Разложите ситуации: когда возврат можно принять, а когда — нет</p>
+    <div class="quiz-sort">
+      <div class="quiz-bin" data-bin="1">Принимаю</div>
+      <div class="quiz-bin" data-bin="2">Не принимаю, зову старшего</div>
+      <span class="quiz-chip" data-bin="1">Товар, комплект и состояние совпадают с заявкой</span>
+      <span class="quiz-chip" data-bin="2">На коробке одна модель, внутри другая</span>
+      <span class="quiz-chip" data-bin="2">В комплекте не хватает зарядки</span>
+      <span class="quiz-chip" data-bin="1">«Не подошёл размер»: вещь с бирками, без следов носки</span>
+      <span class="quiz-chip" data-bin="2">«Не пользовался», но на товаре царапины</span>
+      <span class="quiz-chip" data-bin="2">Клиент не даёт открыть коробку</span>
+    </div>
+    <p class="quiz-explain">Три сверки: <b>тот ли товар, комплектность, состояние</b>. Не сходится хотя бы одна или осмотреть товар не дают — не принимаем сами и зовём старшего.</p>
+  </div>
+
+  <div class="quiz-q" data-type="fill" data-extra="скотч|памяти|ячейку">
+    <p class="quiz-question">Вставьте пропущенные слова в правила отправки</p>
+    <p class="quiz-fill">Отправку собираем по <span class="quiz-gap">списку</span>, а не по памяти. Сначала <span class="quiz-gap">скан</span> — потом в коробку. Курьер <span class="quiz-gap">сканирует</span> каждую тару при вас.</p>
+    <p class="quiz-explain">Товар без скана по системе остаётся на пункте и становится потеряшкой. А тара, которую курьер не отсканировал, продолжает числиться за пунктом.</p>
+  </div>
+
+  <div class="quiz-q" data-type="input" data-format="time" data-answer="10:00">
+    <p class="quiz-question">До какого времени нужно собрать ночные возвраты?</p>
+    <input class="quiz-input" type="text" placeholder="чч:мм" autocomplete="off" aria-label="Время сбора ночных возвратов">
+    <p class="quiz-explain">Ночные возвраты собираем <b>до 10:00</b>. Остальную отправку удобнее готовить в спокойное окно, а не под приезд курьера.</p>
+  </div>
+
+  <div class="quiz-q" data-type="match">
+    <p class="quiz-question">Ошибка — и чем она оборачивается. Соедините пары</p>
+    <ul class="quiz-match">
+      <li><span>Товар положили в тару без скана</span><span>Уехал, а по системе остался на пункте</span></li>
+      <li><span>Открыли тару и забыли про неё</span><span>Пустой тарник висит в перевозке</span></li>
+      <li><span>Приняли возврат, не открыв коробку</span><span>Внутри не тот товар — отвечает пункт</span></li>
+      <li><span>Переложили товар в другую ячейку руками</span><span>Система отправляет в старую ячейку, а там пусто</span></li>
+      <li><span>Порезали коробку, не заглянув внутрь</span><span>Маленький пакет уехал в мусор</span></li>
+    </ul>
+    <p class="quiz-explain">У каждой ошибки — своя привычка-страховка: сначала скан, тара закрыта или удалена, три сверки возврата, перемещение только через сканер, коробку проверяем перед ножом.</p>
+  </div>
+
+  <div class="quiz-q" data-answer="4">
+    <p class="quiz-question">На столе лежит пакет, и никто не помнит, откуда он. Что сделаете в первую очередь?</p>
+    <label class="quiz-option"><input> <span>Положу в ближайшую свободную ячейку, чтобы не валялся</span></label>
+    <label class="quiz-option"><input> <span>Оставлю на столе — за ним придёт клиент, тогда и разберёмся</span></label>
+    <label class="quiz-option"><input> <span>Уберу в коробку с отправкой: скорее всего, это возврат</span></label>
+    <label class="quiz-option"><input> <span>Отсканирую его в «Поиске предметов» и верну туда, где он числится</span></label>
+    <p class="quiz-explain">Товар без места — потеряшка, которую ещё не начали искать. «Поиск предметов» покажет, где он должен лежать. Класть «куда-нибудь» нельзя: так товар оказывается спрятан.</p>
+  </div>
+
+  <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор зарплаты — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#content">К содержимому</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Калькулятор зарплаты</h1>
+<p class="lead">Посчитайте оплату за смену, неделю, месяц и год&nbsp;— с учётом отработанных часов, обязанностей, графика и налога.</p>
+
+<!-- Логика — scripts/salary.js, оформление — styles/salary.css.
+     Ставка, обязанности с процентами, графики и НДФЛ — scripts/site-data.js → salary. Введённое хранится в браузере -->
+<div class="salary" data-salary></div>
+
+<h2>Как считается оплата смены</h2>
+<div class="salary-formula" data-reveal>
+  <span>Ставка пункта</span><i>÷</i><span>12 часов</span><i>×</i><span>Часы по факту</span><i>×</i><span>% выполнения</span>
+</div>
+<ol class="steps" data-stagger>
+  <li><b>Ставка делится на 12 часов</b>Получается стоимость одного часа. Ставка&nbsp;— это оплата полной смены на вашем пункте.</li>
+  <li><b>Час умножается на отработанное время</b>Считаются часы по факту: вышли на полсмены&nbsp;— получаете половину ставки.</li>
+  <li><b>Сумма умножается на процент выполнения</b>Все обязанности выполнены&nbsp;— 100%. Каждый невыполненный пункт снимает свой процент.</li>
+</ol>
+
+<h2>Что влияет на сумму</h2>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--list-checks"></span></div>
+    <h4>Обязанности</h4>
+    <p>Приход до 8:50, сбор возвратов до 10:00 и пункты закрытия смены. У каждого свой процент&nbsp;— он виден в калькуляторе.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--clock"></span></div>
+    <h4>Часы</h4>
+    <p>Оплачивается время, отработанное по факту. Укажите его числом или временем «с&nbsp;…&nbsp;до&nbsp;…».</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--shield"></span></div>
+    <h4>Оформление</h4>
+    <p>При официальном устройстве с начисленной суммы удерживается НДФЛ 13%. Калькулятор показывает сумму до налога и на руки.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--calendar"></span></div>
+    <h4>График</h4>
+    <p>От графика зависит число смен. Для 2/2 это в среднем 15 смен в месяц, для 5/2&nbsp;— почти 22.</p>
+  </div>
+</div>
+
+<div class="callout callout--important" data-reveal="left">
+  <div class="callout-title">Важно</div>
+  Расчёт предварительный. Неделя, месяц и год считаются по <b>среднему числу смен</b>&nbsp;— в конкретном месяце их может быть на одну больше или меньше. Итоговую сумму подтверждает руководитель.
+</div>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">Фишка</div>
+  Снимите одну галочку и посмотрите на плитку «Год». Опоздание раз в смену кажется мелочью, пока не видно, во что оно превращается за двенадцать месяцев.
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние страницы"></nav>
+  </main>
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+</body>
+</html>

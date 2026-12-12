@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Итоговый экзамен — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Итоговый экзамен</h1>
+<p class="lead">Пятнадцать заданий по всем модулям академии: смена, скорость, потеряшки, разговор с клиентом, конфликты, ЧП и ответственность. Для зачёта нужно выполнить правильно двенадцать из пятнадцати.</p>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">Перед началом</div>
+  Не торопитесь: времени сколько угодно, а пересдавать можно. Задания — не на память, а на решения: представьте, что вы у стойки, и поступите так, как поступили бы на смене.
+</div>
+
+<!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
+<div class="quiz" data-pass="80">
+
+  <div class="quiz-q" data-type="input" data-format="time" data-answer="8:50|08:50">
+    <p class="quiz-question">Пункт открывается в 9:00. К какому времени вы должны быть на месте?</p>
+    <input class="quiz-input" type="text" placeholder="чч:мм" autocomplete="off" aria-label="Время прихода на смену">
+    <p class="quiz-explain">На месте нужно быть <b>до 8:50</b>. Десять минут уходят на технику, вход в систему и осмотр пункта — чтобы в 9:00 вы уже были готовы к первому клиенту.</p>
+  </div>
+
+  <div class="quiz-q" data-answer="3">
+    <p class="quiz-question">Вы открываете пункт и видите: на столе неразобранная приёмка от прошлой смены, в ТПС о ней ни слова. Что сделаете?</p>
+    <label class="quiz-option"><input> <span>Быстро разложу сам и никому не скажу — зачем подставлять коллегу</span></label>
+    <label class="quiz-option"><input> <span>Не трогаю: это не моя смена и не моя ответственность</span></label>
+    <label class="quiz-option"><input> <span>Фотографирую, пишу в ТПС и после этого довожу дело до конца</span></label>
+    <label class="quiz-option"><input> <span>Убираю коробки под стол, чтобы не мешали, — разберусь вечером</span></label>
+    <p class="quiz-explain">Хвосты прошлой смены: <b>фото → ТПС → доделать</b>. Фото и сообщение показывают, каким вы приняли пункт. А оставлять товар без места нельзя — это будущие потеряшки.</p>
+  </div>
+
+  <div class="quiz-q" data-type="order">
+    <p class="quiz-question">Всё навалилось сразу. Расставьте дела по лестнице приоритетов — от самого срочного</p>
+    <ol class="quiz-order">
+      <li data-pos="3">Собрать возвраты и отправку</li>
+      <li data-pos="5">Фоновые дела: мини-инвентаризация, расходники</li>
+      <li data-pos="1">Клиент у стойки</li>
+      <li data-pos="4">Навести порядок: коробки, стол, пол</li>
+      <li data-pos="2">Курьер и приёмка</li>
+    </ol>
+    <p class="quiz-explain">Клиент → курьер и приёмка → возвраты и отправка → порядок → фоновые дела. Клиент всегда в приоритете, а товар в руках сначала доводим до безопасной точки.</p>
+  </div>
+
+  <div class="quiz-q" data-type="sort">
+    <p class="quiz-question">Что на самом деле ускоряет работу, а что только кажется быстрым? Разложите по группам</p>
+    <div class="quiz-sort">
+      <div class="quiz-bin" data-bin="1">Ускоряет</div>
+      <div class="quiz-bin" data-bin="2">Только кажется быстрым</div>
+      <span class="quiz-chip" data-bin="1">Попросить очередь заранее приготовить коды</span>
+      <span class="quiz-chip" data-bin="2">Отсканировать пять товаров подряд, потом разнести по ячейкам</span>
+      <span class="quiz-chip" data-bin="1">Прочитать все ячейки заказа до того, как идти на склад</span>
+      <span class="quiz-chip" data-bin="2">Узнавать заказ по виду упаковки, не сверяя номер</span>
+      <span class="quiz-chip" data-bin="1">Готовить отправку в спокойное окно, а не под приезд курьера</span>
+      <span class="quiz-chip" data-bin="2">Переложить товар в соседнюю ячейку без сканера</span>
+    </div>
+    <p class="quiz-explain">Скорость даёт подготовка и отсутствие лишних шагов. «Экономия» на скане и сверке возвращается потеряшкой — и отнимает намного больше времени, чем сберегла.</p>
+  </div>
+
+  <div class="quiz-q" data-answer="2">
+    <p class="quiz-question">Ячейка пуста. Быстрый круг ничего не дал, клиент ждёт у стойки. Что вы скажете?</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Клиент</div>
+      <p>«Ну что там? Мне пришло уведомление, что заказ на пункте!»</p>
+    </div>
+    <label class="quiz-option"><input> <span>«Ваш заказ потерялся. Приходите завтра»</span></label>
+    <label class="quiz-option"><input> <span>«Заказ числится на пункте, но на своём месте его нет — нужен тщательный поиск. Можно подождать ещё несколько минут, зайти позже или оставить контакт. Как вам удобнее?»</span></label>
+    <label class="quiz-option"><input> <span>«Это прошлая смена напутала, я тут ни при чём»</span></label>
+    <label class="quiz-option"><input> <span>«Возьмите пока похожий товар, потом разберёмся»</span></label>
+    <p class="quiz-explain">Говорим честно, <b>без слова «потерялся»</b> и без поиска виноватых — и сразу предлагаем варианты. Чужой или «похожий» товар не выдаём никогда. После ухода клиента — сообщение в ТПС и поиск по чек-листу.</p>
+  </div>
+
+  <div class="quiz-q" data-type="order">
+    <p class="quiz-question">Клиент ждёт, а в ячейке пусто. В каком порядке идёт быстрый круг?</p>
+    <ol class="quiz-order">
+      <li data-pos="4">Стол выдачи</li>
+      <li data-pos="1">Сама ячейка — целиком, до задней стенки</li>
+      <li data-pos="5">Зона приёмки</li>
+      <li data-pos="3">Соседние ячейки</li>
+      <li data-pos="2">Ячейки с похожими номерами</li>
+    </ol>
+    <p class="quiz-explain">Ячейка → похожие номера → соседи → стол выдачи → зона приёмки. Круг идёт от самых вероятных мест к менее вероятным — поэтому он быстрый.</p>
+  </div>
+
+  <div class="quiz-q" data-type="match">
+    <p class="quiz-question">Соедините ситуацию и фразу, которая к ней подходит</p>
+    <ul class="quiz-match">
+      <li><span>Клиент просит выдать заказ без кода</span><span>«Выдам, как только будет код. Давайте найдём его в приложении»</span></li>
+      <li><span>Клиент требует вернуть деньги на пункте</span><span>«Деньги возвращает Ozon. Показать, где написать в поддержку?»</span></li>
+      <li><span>Клиент спрашивает, что заказал сосед</span><span>«Сведения о чужих заказах не сообщаем никому»</span></li>
+      <li><span>Вы не знаете ответа на вопрос</span><span>«Сейчас уточню и скажу точно»</span></li>
+      <li><span>Клиент долго стоял в очереди</span><span>«Извините, что пришлось ждать. Покажите, пожалуйста, код»</span></li>
+    </ul>
+    <p class="quiz-explain">В каждой фразе — либо действие, либо вариант для клиента. Ни одна не заканчивается голым «нельзя» или «не знаю». Больше готовых фраз — в разговорнике.</p>
+  </div>
+
+  <div class="quiz-q" data-type="fill" data-extra="извинение|спор|скидка">
+    <p class="quiz-question">Соберите формулу отказа</p>
+    <p class="quiz-fill">Сначала — <span class="quiz-gap">понимание</span>. Потом — <span class="quiz-gap">причина</span> в интересах клиента. Затем — <span class="quiz-gap">альтернатива</span>: что можно сделать. Клиент настаивает — спокойный <span class="quiz-gap">повтор</span>.</p>
+    <p class="quiz-explain">Понимание → причина → альтернатива → спокойный повтор. Отказ без альтернативы — тупик: клиенту остаётся только спорить.</p>
+  </div>
+
+  <div class="quiz-q" data-type="swipe" data-labels="Недовольство|Агрессия">
+    <p class="quiz-question">Недовольство или уже агрессия? Смахните вправо, если это агрессия, и влево — если недовольство</p>
+    <div class="quiz-card" data-answer="false">«Сколько можно ждать? У вас всегда так!»</div>
+    <div class="quiz-card" data-answer="true">Клиент оскорбляет вас лично</div>
+    <div class="quiz-card" data-answer="false">«Я напишу на вас жалобу!»</div>
+    <div class="quiz-card" data-answer="true">«Я тебя после смены встречу»</div>
+    <div class="quiz-card" data-answer="false">Клиент повышает голос и требует «начальника»</div>
+    <div class="quiz-card" data-answer="true">Клиент замахивается и пытается пройти за стойку</div>
+    <p class="quiz-explain">Раздражение, претензия и крик — <b>недовольство</b>: его гасят разговором. Оскорбления и угрозы — <b>агрессия</b>: здесь важнее не переубедить, а остаться в безопасности.</p>
+  </div>
+
+  <div class="quiz-q" data-answer="3">
+    <p class="quiz-question">Вы сказали фразу-границу и один раз её повторили. Клиент не останавливается. Что дальше?</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Клиент</div>
+      <p>«Да мне плевать, что ты там не сможешь! Ты вообще кто такой?!»</p>
+    </div>
+    <label class="quiz-option"><input> <span>Повторяю фразу снова и снова, пока не подействует</span></label>
+    <label class="quiz-option"><input> <span>Отвечаю в том же тоне — иначе он не поймёт</span></label>
+    <label class="quiz-option"><input> <span>Зову старшего и остаюсь за стойкой. Если есть угроза людям — звоню 112</span></label>
+    <label class="quiz-option"><input> <span>Выхожу из-за стойки и выпроваживаю клиента за дверь</span></label>
+    <p class="quiz-explain">Граница говорится один раз и один раз повторяется — <b>дальше старший</b>. Стойка остаётся между вами, клиента не удерживаем и не выталкиваем. При угрозе людям — 112, разрешения ждать не нужно.</p>
+  </div>
+
+  <div class="quiz-q" data-type="multi" data-answer="1,2,4">
+    <p class="quiz-question">Турбо ПВЗ не открывается, перезагрузка не помогла. Что из этого правильно? Отметьте все подходящие варианты</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Клиент</div>
+      <p>«Вот код, вот я. Отдайте заказ — потом проведёте!»</p>
+    </div>
+    <label class="quiz-option"><input> <span>Не выдавать заказ, пока выдачу нельзя провести в системе</span></label>
+    <label class="quiz-option"><input> <span>Попробовать приложение «Пункт Ozon» на телефоне — под своей учётной записью</span></label>
+    <label class="quiz-option"><input> <span>Выдать заказ, записать номер на листке и провести позже</span></label>
+    <label class="quiz-option"><input> <span>Сразу написать в ТПС: что не работает, с какого времени, фото ошибки</span></label>
+    <label class="quiz-option"><input> <span>Войти под учётной записью коллеги, у которого всё работает</span></label>
+    <p class="quiz-explain">Пока система недоступна, операции с товарами останавливаются: <b>ничего «в долг»</b>. Запасной вариант — «Пункт Ozon» под своей учётной записью. Сообщение в ТПС — сразу: это и помощь, и запись о том, когда начался сбой.</p>
+  </div>
+
+  <div class="quiz-q" data-type="tf">
+    <p class="quiz-question">Ответственность и штрафы: верно или нет?</p>
+    <div class="quiz-tf" data-answer="true">За товар отвечает тот, на ком он числится по системе</div>
+    <div class="quiz-tf" data-answer="false">Если клиент примерил вещь и отказался от неё, пункт за это наказывают</div>
+    <div class="quiz-tf" data-answer="true">Повреждение, которое сфотографировали и отметили при приёмке, защищает пункт</div>
+    <div class="quiz-tf" data-answer="false">О своей ошибке лучше промолчать: возможно, её никто не заметит</div>
+    <div class="quiz-tf" data-answer="false">Вежливый отказ выдать заказ без кода — повод для жалобы и наказания</div>
+    <p class="quiz-explain">Отказ клиента от товара и отказ выдать без кода — работа по правилам, за неё не наказывают. А вот молчание — один из трёх корней почти всех удержаний, вместе с действием без скана и спешкой без проверки.</p>
+  </div>
+
+  <div class="quiz-q" data-type="multi" data-answer="1,2,4,5">
+    <p class="quiz-question">Возник спор: кто повредил товар. Что из этого работает как доказательство? Отметьте все подходящие варианты</p>
+    <label class="quiz-option"><input> <span>Скан в системе — он показывает, кто и когда работал с товаром</span></label>
+    <label class="quiz-option"><input> <span>Фото, сделанное при приёмке</span></label>
+    <label class="quiz-option"><input> <span>Слова коллеги: «Я точно помню, он таким и приехал»</span></label>
+    <label class="quiz-option"><input> <span>Запись с камер — поэтому товар осматривают под камерой</span></label>
+    <label class="quiz-option"><input> <span>Сообщение в ТПС, отправленное в тот же момент</span></label>
+    <label class="quiz-option"><input> <span>Уверенность, что на пункте такого случиться не могло</span></label>
+    <p class="quiz-explain">Три доказательства — <b>скан, фото, видео</b>, а сообщение в ТПС привязывает их ко времени. Воспоминания и уверенность доказательством не считаются, как бы честны они ни были.</p>
+  </div>
+
+  <div class="quiz-q" data-type="pick">
+    <p class="quiz-question">Коллега рассказывает, как прошла смена. Найдите в рассказе три ошибки</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Коллега</div>
+      <p class="quiz-pick"><span>Пришёл к 8:50, включил технику и вошёл под своей учётной записью.</span> <span data-wrong>Постоянной клиентке выдал заказ без кода: телефон у неё сел, а я её давно знаю.</span> <span>Возврат сверил с заявкой под камерой.</span> <span data-wrong>Пакет из тесной ячейки переложил в соседнюю руками — сканер был далеко.</span> <span>Перед пиком попросил очередь приготовить коды.</span> <span data-wrong>Отчёт в ТПС вечером писать не стал: смена прошла спокойно, сообщать не о чем.</span> <span>Коробки порезал, пункт убрал.</span></p>
+    </div>
+    <p class="quiz-explain">Заказ выдаётся <b>только по коду</b> — даже постоянным клиентам. Товар перемещают только через сканер, иначе система отправит за ним в старую ячейку. А отчёт в ТПС — один из пяти пунктов закрытия: его пишут и за спокойную смену.</p>
+  </div>
+
+  <div class="quiz-q" data-answer="3">
+    <p class="quiz-question">Вы работаете в паре с новичком. При клиенте он положил принятый товар на стол «на минутку» и пошёл за следующим. Как поступите?</p>
+    <label class="quiz-option"><input> <span>Делаю замечание сразу, при клиенте, — так лучше запомнит</span></label>
+    <label class="quiz-option"><input> <span>Молча убираю товар сам: объяснять дольше</span></label>
+    <label class="quiz-option"><input> <span>После клиента, наедине, говорю: что произошло, к чему это ведёт и как делать правильно</span></label>
+    <label class="quiz-option"><input> <span>Пишу в общий чат, чтобы все знали, кто так делает</span></label>
+    <p class="quiz-explain">Об ошибке говорят <b>наедине</b> и по формуле: факт → последствие → предложение. Замечание при клиенте унижает, а молчаливое исправление ничему не учит — завтра товар снова окажется на столе.</p>
+  </div>
+
+  <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

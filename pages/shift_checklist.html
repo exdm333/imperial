@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Чек-лист смены — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Чек-лист смены</h1>
+<p class="lead">Открытие, день и закрытие смены — по пунктам. Отмечайте по ходу дела: отметки сохраняются на этом устройстве. В начале новой смены нажмите «Сбросить». Подробности — в уроках <a href="shift_open.html">«Открытие смены»</a> и <a href="shift_close.html">«Закрытие смены»</a>.</p>
+
+<div class="checklist-bar">
+  <div class="progress"><div class="progress-fill"></div></div>
+  <div class="progress-text">0 / 0</div>
+  <button class="btn btn--ghost checklist-reset" type="button">Сбросить</button>
+</div>
+
+<!-- Пункты можно добавлять копированием строки <li>…</li> — прогресс пересчитается сам -->
+<h2>Открытие: до первого клиента</h2>
+<div class="check-group">
+  <ul class="checklist">
+    <li><label><input type="checkbox"><span>Я на пункте до 8:50</span></label></li>
+    <li><label><input type="checkbox"><span>Осмотрел пункт: дверь, свет, зона выдачи, склад — всё в порядке</span></label></li>
+    <li><label><input type="checkbox"><span>Включил технику: компьютер, сканер, принтер этикеток</span></label></li>
+    <li><label><input type="checkbox"><span>Вошёл в Турбо ПВЗ под своей учётной записью</span></label></li>
+    <li><label><input type="checkbox"><span>Прочитал новости в Турбо ПВЗ</span></label></li>
+    <li><label><input type="checkbox"><span>Прочитал в ТПС, что оставила прошлая смена</span></label></li>
+    <li><label><input type="checkbox"><span>Проверил расходники: пакеты, скотч, этикетки, нож, маркер</span></label></li>
+    <li><label><input type="checkbox"><span>Зона выдачи и примерочная чистые и свободные</span></label></li>
+  </ul>
+</div>
+
+<h2>Утро: до 10:00</h2>
+<div class="check-group">
+  <ul class="checklist">
+    <li><label><input type="checkbox"><span>Открыл «Отправку» и собрал ночные возвраты — до 10:00</span></label></li>
+    <li><label><input type="checkbox"><span>Заглянул в «Претензии» и «Отзывы»: нет ли новых</span></label></li>
+    <li><label><input type="checkbox"><span>Хвосты прошлой смены сфотографировал, написал о них в ТПС и доделал</span></label></li>
+  </ul>
+</div>
+
+<h2>В течение дня</h2>
+<div class="check-group">
+  <ul class="checklist">
+    <li><label><input type="checkbox"><span>Приёмка разобрана: всё принятое лежит в ячейках</span></label></li>
+    <li><label><input type="checkbox"><span>Отказные товары и возвраты убраны со стола в отправку</span></label></li>
+    <li><label><input type="checkbox"><span>О каждой потеряшке и расхождении сразу написал в ТПС</span></label></li>
+    <li><label><input type="checkbox"><span>Коробки резал и мусор убирал по ходу дня, а не копил на вечер</span></label></li>
+  </ul>
+</div>
+
+<h2>Закрытие: пять пунктов</h2>
+<div class="check-group">
+  <ul class="checklist">
+    <li><label><input type="checkbox"><span>Возвраты собраны: в «Отправке» не осталось несобранных</span></label></li>
+    <li><label><input type="checkbox"><span>Коробки порезаны, сложены и вынесены</span></label></li>
+    <li><label><input type="checkbox"><span>Пункт чистый: зона выдачи, стол, склад, примерочная; мусор вынесен</span></label></li>
+    <li><label><input type="checkbox"><span>Пустые тарники в перевозке не висят: каждая тара заполнена и закрыта либо удалена</span></label></li>
+    <li><label><input type="checkbox"><span>Отчёт в ТПС отправлен: потеряшки, расхождения, необычные ситуации</span></label></li>
+  </ul>
+</div>
+
+<h2>Перед уходом</h2>
+<div class="check-group">
+  <ul class="checklist">
+    <li><label><input type="checkbox"><span>На столе и в зоне приёмки не осталось товаров без места</span></label></li>
+    <li><label><input type="checkbox"><span>Вышел из Турбо ПВЗ</span></label></li>
+    <li><label><input type="checkbox"><span>Выключил технику и свет, как принято на пункте</span></label></li>
+    <li><label><input type="checkbox"><span>Закрыл дверь и проверил, что она заперта</span></label></li>
+  </ul>
+</div>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">От этих пунктов зависит оплата смены</div>
+  Приход до 8:50, сбор возвратов до 10:00 и пять пунктов закрытия — обязанности смены. Как каждая из них влияет на оплату, покажет <a href="salary_calculator.html">калькулятор зарплаты</a>.
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

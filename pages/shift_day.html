@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ритм дня — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Ритм дня</h1>
+<p class="lead">Между открытием и закрытием — много часов, и они разные: то в зале пусто, то очередь до двери. Разберём, как расставлять приоритеты, использовать спокойные окна и дойти до вечера с силами.</p>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">В этом уроке</div>
+  <ul class="list">
+    <li>лестница приоритетов: что отложить, а что довести до конца</li>
+    <li>пиковые часы и как к ним готовиться</li>
+    <li>три привычки, которые экономят время всю смену</li>
+    <li>перерыв и силы до вечера</li>
+  </ul>
+</div>
+
+<h2>Лестница приоритетов</h2>
+<p>Когда дел несколько, не нужно каждый раз решать заново, за что хвататься. Порядок один и тот же — сверху вниз.</p>
+
+<div class="hacks" data-stagger>
+  <div class="hack"><div class="hack-num">01</div><div><h4>Клиент у стойки</h4><p>Человек пришёл и ждёт. Всё остальное откладывается.</p></div></div>
+  <div class="hack"><div class="hack-num">02</div><div><h4>Курьер и приёмка</h4><p>Курьер тоже ждёт, а за принятыми товарами скоро придут клиенты. Принятое — сразу в ячейку.</p></div></div>
+  <div class="hack"><div class="hack-num">03</div><div><h4>Возвраты и отправка</h4><p>Ночные возвраты — до 10:00. К приезду курьера тары собраны и закрыты.</p></div></div>
+  <div class="hack"><div class="hack-num">04</div><div><h4>Порядок</h4><p>Стол, коробки, мусор, проходы между стеллажами.</p></div></div>
+  <div class="hack"><div class="hack-num">05</div><div><h4>Фоновые дела</h4><p>Мини-инвентаризация стеллажа, поиск вчерашней потеряшки, отзывы, новости.</p></div></div>
+</div>
+
+<p>Появилось дело выше по лестнице — переключайтесь. Но сначала доведите текущее до <b>безопасной точки</b>: места, где его можно оставить и ничего не потерять.</p>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Чем заняты</th><th>Безопасная точка</th></tr></thead>
+    <tbody>
+      <tr><td><b>Приёмка: товар отсканирован</b></td><td data-label="Безопасная точка">Положить его в названную ячейку</td></tr>
+      <tr><td><b>Сборка отправки: товар отсканирован</b></td><td data-label="Безопасная точка">Положить его в тару</td></tr>
+      <tr><td><b>Перекладываете товар</b></td><td data-label="Безопасная точка">Закончить перемещение через сканер и положить товар в новую ячейку</td></tr>
+      <tr><td><b>Режете коробки</b></td><td data-label="Безопасная точка">Убрать нож, освободить проход</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout callout--danger" data-reveal="left">
+  <div class="callout-title">Частая ошибка</div>
+  Бросить отсканированный товар на столе: «сейчас вернусь». Через три клиента вы уже не вспомните, чей он и куда шёл. <b>Десять секунд до безопасной точки — и только потом к клиенту.</b>
+</div>
+
+<div class="quick-check" data-answer="2">
+  <p>Идёт приёмка. Вы отсканировали товар, Турбо ПВЗ назвал ячейку — и тут входит клиент. Что делаете?</p>
+  <button>Кладу товар на стол и сразу иду к стойке</button>
+  <button>Говорю «Здравствуйте, минутку!», кладу товар в ячейку и иду к клиенту</button>
+  <button>Заканчиваю всю поставку — клиент подождёт</button>
+  <p class="quick-check-explain">Клиент в приоритете, но отсканированный товар сначала доводим до <b>безопасной точки</b> — до ячейки. Поздороваться можно сразу, с первого шага.</p>
+</div>
+
+<div class="chat">
+  <p data-who="Курьер">Привёз поставку. Принимай скорее, я опаздываю!</p>
+  <p data-who="Вы" data-me>Здравствуйте! Выдам заказ клиенту — это пара минут — и сразу к вам.</p>
+  <p data-who="Курьер">Ладно, пока занесу остальное.</p>
+  <p data-who="Вы" data-me>Спасибо. Ставьте вот сюда, к стеллажам, — так быстрее приму.</p>
+</div>
+
+<h2>Пиковые часы</h2>
+<p>Клиенты приходят волнами. Обычно пики — <b>в обед и вечером</b>, когда люди идут с работы. У каждого пункта свой рисунок: свои пики вы увидите уже за пару смен.</p>
+<p>В первые смены просто замечайте:</p>
+
+<ul class="list">
+  <li><b>когда собирается очередь</b> — в какие часы у стойки больше одного человека;</li>
+  <li><b>когда приезжает курьер</b> — к этому времени место для приёмки свободно, а тары на отправку закрыты;</li>
+  <li><b>когда наступает затишье</b> — это ваши спокойные окна для длинных дел и перерыва.</li>
+</ul>
+
+<p>Спросите у старшего: он знает рисунок дня на вашем пункте и подскажет, чего ждать в будни и в выходные.</p>
+<p>К пику готовятся заранее — как к приходу гостей. Перед волной проверьте:</p>
+
+<ul class="list">
+  <li><b>стол выдачи пустой</b> — ни чужих товаров, ни упаковки;</li>
+  <li><b>всё принятое разложено</b> по ячейкам;</li>
+  <li><b>возвраты собраны</b>, тары не стоят в проходе;</li>
+  <li><b>пакеты, скотч и этикетки</b> — под рукой;</li>
+  <li><b>вы сами готовы</b>: попили воды, перерыв уже был.</li>
+</ul>
+
+<div class="callout callout--important" data-reveal="left">
+  <div class="callout-title">Важно</div>
+  <b>Не начинайте длинное дело перед пиком.</b> Инвентаризация стеллажа или разбор горы коробок, брошенные на середине, мешают сильнее, чем если бы вы их не начинали вовсе.
+</div>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Время</th><th>Чем заниматься</th><th>Что отложить</th></tr></thead>
+    <tbody>
+      <tr><td><b>Спокойное окно</b></td><td data-label="Чем заниматься">Сборка отправки, коробки, уборка, мини-инвентаризация, поиск потеряшек, новости</td><td data-label="Что отложить" class="muted">Ничего — это время для всего, что требует внимания</td></tr>
+      <tr><td><b>Перед пиком</b></td><td data-label="Чем заниматься">Освободить стол, разложить принятое, проверить расходники</td><td data-label="Что отложить" class="muted">Любые длинные дела</td></tr>
+      <tr><td><b>Пик</b></td><td data-label="Чем заниматься">Выдача, приём возвратов от клиентов, короткие дела между клиентами</td><td data-label="Что отложить" class="muted">Уборку, инвентаризацию, поиски без клиента</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="quick-check" data-answer="2">
+  <p>Скоро вечерний пик, клиентов пока нет. На что потратить эти минуты?</p>
+  <button>Начать инвентаризацию стеллажа — как раз свободно</button>
+  <button>Освободить стол, разложить принятое и проверить, что пакеты под рукой</button>
+  <button>Сесть читать отзывы за месяц</button>
+  <p class="quick-check-explain">Перед пиком — только <b>короткие дела, которые готовят пункт к волне</b>. Инвентаризацию оставьте на спокойное окно.</p>
+</div>
+
+<h2>Три привычки на всю смену</h2>
+<p>Лучшие сотрудники не бегают быстрее остальных. Они просто не делают лишних движений. Каждая из этих привычек экономит секунды — но за смену секунды складываются в свободное окно, которого так не хватает вечером.</p>
+
+<div class="grid-3" data-stagger>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--clock"></span></div>
+    <h4>Правило двух минут</h4>
+    <p>Дело занимает меньше двух минут — сделайте его сейчас. Пакет на полу, пустая коробка, упаковка на столе не должны копиться до вечера.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--package"></span></div>
+    <h4>Пустые руки не ходят</h4>
+    <p>Идёте на склад — захватите коробку или мусор. Возвращаетесь — несёте то, что пригодится у стойки. Один проход — два дела.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--list-checks"></span></div>
+    <h4>Короткая сверка</h4>
+    <p>В каждое спокойное окно — три взгляда: стол пуст? в «Отправке» нет нового? в ТПС нет сообщений?</p>
+  </div>
+</div>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">Фишка</div>
+  «Пустые руки не ходят» — про коробки, мусор и расходники. Товар по дороге «заодно» не перекладываем: <b>любое перемещение товара — только через сканер</b>.
+</div>
+
+<h2>Перерыв и силы до вечера</h2>
+<p>Смена длинная, а самый плотный поток — ближе к вечеру. Уставший сотрудник ошибается чаще, поэтому отдых — часть работы, а не слабость.</p>
+
+<ul class="list">
+  <li><b>Перерыв — в спокойное окно.</b> Не перед пиком и не в пик.</li>
+  <li><b>Так, как принято на пункте.</b> Работаете в одиночку — уточните у старшего, как правильно: зал нельзя оставлять без присмотра.</li>
+  <li><b>Не при клиенте.</b> Еда и телефон у стойки выглядят как «мной не занимаются».</li>
+  <li><b>Вода под рукой.</b> Пить по чуть-чуть весь день проще, чем терпеть до вечера.</li>
+  <li><b>Берегите ноги и спину.</b> Удобная обувь, тяжёлое поднимаем с прямой спиной, тяжёлые товары храним внизу.</li>
+</ul>
+
+<div class="chat">
+  <p data-who="Коллега">Я сегодня без обеда — некогда, столько дел!</p>
+  <p data-who="Вы" data-me>Сейчас как раз затишье. Поешь, пока спокойно, — вечером будет волна.</p>
+  <p data-who="Коллега">А коробки?</p>
+  <p data-who="Вы" data-me>Коробки подождут. А вот ошибку на голодную голову вечером придётся искать по всему складу.</p>
+</div>
+
+<h2>Итог</h2>
+<ul class="list" data-stagger>
+  <li>Лестница приоритетов: клиент → курьер и приёмка → возвраты и отправка → порядок → фоновые дела.</li>
+  <li>Переключаясь, доводим дело до <b>безопасной точки</b>: отсканированный товар — в ячейку или в тару.</li>
+  <li>Пики — обычно в обед и вечером. Перед ними готовим пункт и <b>не начинаем длинных дел</b>.</li>
+  <li>Правило двух минут, «пустые руки не ходят» и короткая сверка экономят время всю смену.</li>
+  <li>Перерыв — в спокойное окно и не при клиенте: отдохнувший сотрудник ошибается реже.</li>
+</ul>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

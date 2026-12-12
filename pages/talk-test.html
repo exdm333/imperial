@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: диалог с клиентом — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Тест: диалог с клиентом</h1>
+<p class="lead">Восемь заданий по урокам модуля: техника разговора, разные клиенты и вежливый отказ. Есть мини-игры — соединить пары, разложить по группам, вставить слова, смахнуть карточки. Для зачёта нужно выполнить правильно семь из восьми.</p>
+
+<!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
+<div class="quiz" data-pass="80">
+
+  <div class="quiz-q" data-answer="2">
+    <p class="quiz-question">К стойке подходит пожилая клиентка с телефоном в руке. Как поступите?</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Клиент</div>
+      <p>«Мне внук поставил приложение и сказал показать код. А где этот код — я не знаю. Может, найдёте по фамилии?»</p>
+    </div>
+    <label class="quiz-option"><input> <span>Сказать: «Без кода не выдаю. Разберитесь с приложением и приходите»</span></label>
+    <label class="quiz-option"><input> <span>Попросить разрешения и показать на её экране, где «Заказы» и код, — простыми словами</span></label>
+    <label class="quiz-option"><input> <span>Найти заказ по фамилии: человеку трудно, можно пойти навстречу</span></label>
+    <p class="quiz-explain">Пожилому клиенту нужны <b>терпение и простые слова</b>: с разрешения покажите на его экране, куда нажать. Выдача «по фамилии» из жалости — нарушение, а «разберитесь и приходите» — отказ-тупик.</p>
+  </div>
+
+  <div class="quiz-q" data-type="order">
+    <p class="quiz-question">Клиент говорит, что заказывал два товара, а уведомление пришло на один. Расставьте шаги разговора по порядку</p>
+    <ol class="quiz-order">
+      <li data-pos="3">Сказать: «Сейчас проверю в системе, это минута» — и проверить</li>
+      <li data-pos="1">Выслушать клиента, не перебивая</li>
+      <li data-pos="4">Подвести итог: «Наушники выдаю, чехол ещё в пути — вам придёт уведомление»</li>
+      <li data-pos="2">Уточнить: «Правильно понимаю, что заказывали два товара, а уведомление пришло на один?»</li>
+    </ol>
+    <p class="quiz-explain">Структура любого разговора: <b>услышать → подтвердить → действие → итог</b>. Сначала дослушать, потом пересказать суть, затем сделать и в конце сказать, что сделано и что будет дальше.</p>
+  </div>
+
+  <div class="quiz-q" data-type="match">
+    <p class="quiz-question">Соедините слово-раздражитель с фразой, которой его стоит заменить</p>
+    <ul class="quiz-match">
+      <li><span>«Вы должны показать код»</span><span>«Покажите, пожалуйста, код — и я сразу найду заказ»</span></li>
+      <li><span>«Успокойтесь»</span><span>«Понимаю вас. Давайте разберёмся»</span></li>
+      <li><span>«Как я уже сказал…»</span><span>«Повторю ещё раз, это важно»</span></li>
+      <li><span>«Вы не так поняли»</span><span>«Наверное, я неточно объяснил. Скажу иначе»</span></li>
+      <li><span>«Ну я же не виноват»</span><span>«Давайте посмотрим, что можно сделать сейчас»</span></li>
+    </ul>
+    <p class="quiz-explain">Раздражители звучат как приказ, упрёк или «отстаньте». Замена строится одинаково: вместо «вы» с упрёком — <b>«я» и «мы» с действием</b>.</p>
+  </div>
+
+  <div class="quiz-q" data-type="sort">
+    <p class="quiz-question">Кому что помогает? Разложите приёмы по типам клиентов</p>
+    <div class="quiz-sort">
+      <div class="quiz-bin" data-bin="1">Спешащий</div>
+      <div class="quiz-bin" data-bin="2">Сомневающийся</div>
+      <div class="quiz-bin" data-bin="3">Разговорчивый</div>
+      <span class="quiz-chip" data-bin="1">Минимум слов и сразу действие</span>
+      <span class="quiz-chip" data-bin="2">Рассказать по шагам, что сейчас будет</span>
+      <span class="quiz-chip" data-bin="3">Слушать, не останавливая работу</span>
+      <span class="quiz-chip" data-bin="1">Назвать срок: «Минута — и готово»</span>
+      <span class="quiz-chip" data-bin="3">Завершить разговор итогом и прощанием</span>
+      <span class="quiz-chip" data-bin="2">Самому предложить проверить или примерить товар</span>
+    </div>
+    <p class="quiz-explain">Спешащему — <b>действие</b> и названный срок. Сомневающемуся — <b>шаги</b> и предложение проверить товар. Разговорчивому — доброжелательная <b>рамка</b>: руки работают, разговор заканчивается итогом и прощанием.</p>
+  </div>
+
+  <div class="quiz-q" data-type="fill" data-extra="извинение|исключение|новый довод">
+    <p class="quiz-question">Соберите формулу отказа: перетащите слова или нажмите по очереди</p>
+    <p class="quiz-fill">Сначала — <span class="quiz-gap">понимание</span>: «Понимаю, что спешите». Затем — <span class="quiz-gap">причина</span> в интересах клиента: «Код защищает ваш заказ от чужих рук». Потом — <span class="quiz-gap">альтернатива</span>: «Попросите переслать вам код». Клиент настаивает — спокойный <span class="quiz-gap">повтор</span> тех же слов тем же тоном.</p>
+    <p class="quiz-explain">Формула отказа: <b>понимание → причина в интересах клиента → альтернатива → спокойный повтор</b>. Новые доводы превращают отказ в спор, а обещание исключения учит клиента давить.</p>
+  </div>
+
+  <div class="quiz-q" data-type="swipe" data-labels="Не говорите|Скажите так">
+    <p class="quiz-question">Приходится отказать. Смахните фразу вправо, если так говорить стоит, и влево — если нет</p>
+    <div class="quiz-card" data-answer="false">«Это Ozon придумал, я тут ни при чём»</div>
+    <div class="quiz-card" data-answer="true">«Выдам, как только будет код»</div>
+    <div class="quiz-card" data-answer="false">«Ладно, в виде исключения — но в последний раз»</div>
+    <div class="quiz-card" data-answer="true">«Сведения о чужих заказах мы не сообщаем никому — точно так же защищены и ваши»</div>
+    <div class="quiz-card" data-answer="false">«Надо было заранее зарядить телефон»</div>
+    <div class="quiz-card" data-answer="true">«Деньги возвращает Ozon, а не пункт. Показать, где написать в поддержку?»</div>
+    <p class="quiz-explain">Хороший отказ называет <b>причину и выход</b>. Свалить на Ozon, пообещать исключение или прочитать нотацию — три способа испортить даже правильный отказ.</p>
+  </div>
+
+  <div class="quiz-q" data-type="multi" data-answer="1,2,4,6">
+    <p class="quiz-question">Что из этого — приёмы активного слушания?</p>
+    <label class="quiz-option"><input> <span>Дослушать клиента до конца, не перебивая</span></label>
+    <label class="quiz-option"><input> <span>Пересказать суть: «Правильно понимаю, что…»</span></label>
+    <label class="quiz-option"><input> <span>Закончить фразу за клиента, чтобы сэкономить время</span></label>
+    <label class="quiz-option"><input> <span>Задать уточняющий вопрос: «Какой товар не подошёл?»</span></label>
+    <label class="quiz-option"><input> <span>Слушать, глядя в монитор: главное — слышать слова</span></label>
+    <label class="quiz-option"><input> <span>Кивнуть, сказать «да», «понял»</span></label>
+    <p class="quiz-explain">Четыре приёма: <b>дослушать, откликнуться, пересказать, уточнить</b>. Перебивать и договаривать за клиента нельзя — он начнёт сначала. А взгляд в монитор клиент читает как «мне не до вас». Для зачёта нужно отметить все четыре и ничего лишнего.</p>
+  </div>
+
+  <div class="quiz-q" data-type="tf">
+    <p class="quiz-question">Разберитесь, где правда, а где миф</p>
+    <div class="quiz-tf" data-answer="false">Постоянному клиенту, которого вы знаете в лицо, можно выдать заказ без кода</div>
+    <div class="quiz-tf" data-answer="true">Извиниться за неудобство — не значит признать вину</div>
+    <div class="quiz-tf" data-answer="false">Если клиент плохо понимает по-русски, нужно говорить громче</div>
+    <div class="quiz-tf" data-answer="false">Курьер спешит — значит, места можно принять без пересчёта</div>
+    <div class="quiz-tf" data-answer="true">Клиент в третий раз просит об исключении — нужно спокойно повторить то же самое</div>
+    <p class="quiz-explain">Подстройка меняет подачу, но не правила: <b>код нужен всем</b>, а места пересчитывают при любом курьере. Громче — не значит понятнее: упрощайте фразу. Извинение за неудобство не делает вас виноватым, а спокойный повтор показывает, что решение не зависит от давления.</p>
+  </div>
+
+  <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

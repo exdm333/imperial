@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: ответственность и штрафы — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Тест: ответственность и штрафы</h1>
+<p class="lead">Восемь заданий по урокам модуля: на ком товар «по системе», за что отвечает пункт, за что нет и какие привычки защищают в споре. Есть мини-игры — разложить по группам, соединить пары, смахнуть карточки. Для зачёта нужно выполнить правильно семь из восьми.</p>
+
+<!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
+<div class="quiz" data-pass="80">
+
+  <div class="quiz-q" data-answer="2">
+    <p class="quiz-question">Коллега рассказывает о выдаче. На ком сейчас числится товар?</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Коллега</div>
+      <p>«Клиент очень спешил, я отдал ему пакет и отпустил. Выдачу завершу потом, когда разберу поставку».</p>
+    </div>
+    <label class="quiz-option"><input> <span>На клиенте: товар у него в руках, значит, он за него и отвечает</span></label>
+    <label class="quiz-option"><input> <span>На пункте: пока выдача не завершена в системе, товар по ней лежит в ячейке</span></label>
+    <label class="quiz-option"><input> <span>Ни на ком: в момент передачи ответственность «зависает»</span></label>
+    <p class="quiz-explain">Ответственность передаёт <b>завершение выдачи в системе</b>, а не пакет в руках. Пока операция не закрыта, товар числится на пункте — и отвечает за него пункт.</p>
+  </div>
+
+  <div class="quiz-q" data-type="sort">
+    <p class="quiz-question">Кто отвечает за товар в этот момент? Разложите ситуации</p>
+    <div class="quiz-sort">
+      <div class="quiz-bin" data-bin="1">Курьер</div>
+      <div class="quiz-bin" data-bin="2">Пункт</div>
+      <div class="quiz-bin" data-bin="3">Клиент</div>
+      <span class="quiz-chip" data-bin="1">Товар едет на пункт и ещё не принят</span>
+      <span class="quiz-chip" data-bin="1">Курьер отсканировал закрытую тару с возвратами</span>
+      <span class="quiz-chip" data-bin="2">Товар отсканирован при приёмке и лежит в ячейке</span>
+      <span class="quiz-chip" data-bin="2">Клиент примеряет обувь, выдача не завершена</span>
+      <span class="quiz-chip" data-bin="2">Отказной товар лежит на стойке</span>
+      <span class="quiz-chip" data-bin="3">Выдача завершена в системе</span>
+    </div>
+    <p class="quiz-explain">До приёмки и после скана тары — курьер. От скана при приёмке до завершения выдачи — <b>пункт</b>, включая примерку и отказные товары на стойке. После завершения выдачи — клиент.</p>
+  </div>
+
+  <div class="quiz-q" data-type="match">
+    <p class="quiz-question">Соедините риск с привычкой, которая его закрывает</p>
+    <ul class="quiz-match">
+      <li><span>Выдача не тому человеку</span><span>Заказ — только по коду</span></li>
+      <li><span>Клиент унёс чужой пакет</span><span>Сканировать каждый товар из карточки выдачи</span></li>
+      <li><span>Возврат с подменой</span><span>Сверить товар с заявкой под камерой</span></li>
+      <li><span>Товар уехал, а по системе на пункте</span><span>Сначала скан — потом в коробку</span></li>
+      <li><span>«Коробка помялась у вас»</span><span>Фото и отметка в системе при приёмке</span></li>
+    </ul>
+    <p class="quiz-explain">У каждого риска — своя привычка: <b>код</b> защищает от чужих рук, <b>скан каждого товара</b> — от пересорта, <b>сверка под камерой</b> — от подмены, <b>скан перед упаковкой</b> — от «уехавших» товаров, <b>фото при приёмке</b> — от чужих повреждений.</p>
+  </div>
+
+  <div class="quiz-q" data-type="swipe" data-labels="Пункт не отвечает|Отвечает пункт">
+    <p class="quiz-question">Отвечает ли пункт? Смахните вправо, если, как правило, отвечает, и влево — если нет</p>
+    <div class="quiz-card" data-answer="true">Принятый товар пропал со склада и не нашёлся</div>
+    <div class="quiz-card" data-answer="false">Клиент примерил куртку и отказался от неё</div>
+    <div class="quiz-card" data-answer="true">Заказ выдали «по паспорту», без кода</div>
+    <div class="quiz-card" data-answer="false">Упаковка приехала порванной — это сфотографировали и отметили при приёмке</div>
+    <div class="quiz-card" data-answer="true">Сотрудник не дал клиенту проверить товар до завершения выдачи</div>
+    <div class="quiz-card" data-answer="false">Клиенту вежливо отказали принять возврат: в коробке другой товар</div>
+    <p class="quiz-explain">Пункт отвечает за утерю, выдачу без кода и отказ в проверке. Отказ клиента от товара, <b>зафиксированное</b> при приёмке повреждение и отказ принять возврат не по заявке — не нарушения.</p>
+  </div>
+
+  <div class="quiz-q" data-type="multi" data-answer="1,3,4,6">
+    <p class="quiz-question">Какие привычки защищают вас и пункт в спорной ситуации? Отметьте все</p>
+    <label class="quiz-option"><input> <span>Фотографировать повреждённую упаковку при приёмке</span></label>
+    <label class="quiz-option"><input> <span>Уносить спорный возврат на склад, чтобы спокойно осмотреть без клиента</span></label>
+    <label class="quiz-option"><input> <span>Работать только под своей учётной записью</span></label>
+    <label class="quiz-option"><input> <span>Писать в ТПС сразу — с номером товара и временем</span></label>
+    <label class="quiz-option"><input> <span>Не сообщать о мелких расхождениях, чтобы не привлекать внимание</span></label>
+    <label class="quiz-option"><input> <span>Доводить операцию до конца: завершить выдачу, закрыть тару</span></label>
+    <p class="quiz-explain">Защищают <b>фото, своя учётка, сообщение в ТПС с временем и завершённые операции</b>. Спорное осматривают под камерой у стойки, а не на складе. Молчание о расхождениях выглядит как сокрытие.</p>
+  </div>
+
+  <div class="quiz-q" data-type="pick">
+    <p class="quiz-question">Коллега рассказывает, как прошла смена. Найдите в рассказе три ошибки</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Коллега</div>
+      <p class="quiz-pick"><span>Утром курьер привёз поставку, одна коробка была мятая.</span> <span data-wrong>Фотографировать не стал — и так видно, что приехала такой.</span> <span>Днём клиент принёс возврат, я сверил товар с заявкой у стойки.</span> <span data-wrong>Потом вошёл под логином напарника, чтобы не тратить время на свой.</span> <span>Вечером в отправке не сошёлся один товар.</span> <span data-wrong>Отсканировал вместо него похожий, чтобы список закрылся,</span> <span>и ушёл домой.</span></p>
+    </div>
+    <p class="quiz-explain">Повреждение без фото и отметки при приёмке считается повреждением на пункте. Под <b>чужой учёткой</b> работать нельзя: все действия запишутся на напарника. А скан «похожего» товара — <b>фиктивная операция</b>: не сходится — ищем и пишем в ТПС.</p>
+  </div>
+
+  <div class="quiz-q" data-type="fill" data-extra="руки|клиенту|паспорт|память">
+    <p class="quiz-question">Вставьте пропущенные слова: перетащите их или нажмите по очереди</p>
+    <p class="quiz-fill">За товар отвечает тот, на ком он числится в системе, а ответственность передаёт <span class="quiz-gap">скан</span>. В споре помогают три доказательства: скан, <span class="quiz-gap">фото</span> и видео с камер. О проблеме сразу пишут в ТПС и указывают <span class="quiz-gap">время</span> — по нему найдут запись. Решения Ozon оспаривает <span class="quiz-gap">руководитель</span>.</p>
+    <p class="quiz-explain">Ответственность передаёт <b>скан</b>, а не руки. Доказательства — скан, <b>фото</b> и видео. В сообщении в ТПС важно <b>время</b>: по нему ищут фрагмент записи. Оспаривает удержания <b>руководитель</b> — ваша задача дать ему факты.</p>
+  </div>
+
+  <div class="quiz-q" data-type="tf">
+    <p class="quiz-question">Штрафы: где правда, а где миф</p>
+    <div class="quiz-tf" data-answer="false">Если вежливо отказать клиенту в выдаче без кода, пункт накажут за отказ</div>
+    <div class="quiz-tf" data-answer="true">Сбой системы защищает пункт, только если он зафиксирован: скриншот, время, сообщение в ТПС</div>
+    <div class="quiz-tf" data-answer="false">Если удержание кажется несправедливым, сотрудник сам спорит с Ozon</div>
+    <div class="quiz-tf" data-answer="true">Точные размеры удержаний определяют договор и актуальные правила Ozon, а не рассказы коллег</div>
+    <p class="quiz-explain">Отказ без кода — работа по правилам. Сбой нужно <b>зафиксировать</b>, иначе это «пункт не работал». Оспаривает решения руководитель — сотрудник собирает факты. А за точными правилами идут в «Новости» и «Обучение» Турбо ПВЗ и к руководителю.</p>
+  </div>
+
+  <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

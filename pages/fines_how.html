@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Как устроена ответственность — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Как устроена ответственность</h1>
+<p class="lead">Штрафы пугают, пока непонятно, откуда они берутся. На самом деле логика простая: за товар отвечает тот, на ком он числится в системе. Разберём, как это работает и что защищает вас в спорной ситуации.</p>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">В этом уроке</div>
+  <ul class="list">
+    <li>путь товара: в какой момент за него начинает отвечать пункт</li>
+    <li>кто перед кем отвечает: Ozon, владелец пункта, сотрудник</li>
+    <li>чем штраф отличается от возмещения и при чём тут рейтинг</li>
+    <li>три доказательства, которые закрывают почти любой спор</li>
+  </ul>
+</div>
+
+<div class="callout callout--important" data-reveal="left">
+  <div class="callout-title">Важно</div>
+  Точный перечень нарушений и размеры удержаний определяют <b>договор и актуальные правила Ozon</b>. Они меняются — следите за разделами «Новости» и «Обучение» в Турбо ПВЗ, а с вопросами идите к руководителю. Этот модуль объясняет логику ответственности и <b>не заменяет документы</b>.
+</div>
+
+<h2>Путь товара: на ком он «по системе»</h2>
+<p>Товар проходит через несколько рук. Ответственность переходит не тогда, когда его взяли в руки, а тогда, когда это <b>отметили в системе</b>.</p>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Где товар</th><th>Кто отвечает</th><th>Что передаёт ответственность</th></tr></thead>
+    <tbody>
+      <tr><td><b>В пути на пункт</b></td><td data-label="Кто отвечает">Курьер</td><td data-label="Что передаёт ответственность" class="muted">Пока вы не приняли товар в «Приёмке», пункт за него не отвечает</td></tr>
+      <tr><td><b>Принят на пункте</b></td><td data-label="Кто отвечает">Пункт</td><td data-label="Что передаёт ответственность" class="muted">Скан при приёмке: с этого момента товар числится на пункте</td></tr>
+      <tr><td><b>Выдан клиенту</b></td><td data-label="Кто отвечает">Клиент</td><td data-label="Что передаёт ответственность" class="muted">Завершение выдачи в системе — не момент, когда клиент взял пакет</td></tr>
+      <tr><td><b>Уехал обратно в Ozon</b></td><td data-label="Кто отвечает">Курьер</td><td data-label="Что передаёт ответственность" class="muted">Курьер отсканировал закрытую тару, в которую товар привязан сканом</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Отсюда вырастают почти все золотые правила. Отдали товар, но не завершили выдачу — по системе он всё ещё на пункте. Положили в коробку без скана — он «не уехал». Переложили руками — он «лежит» в старой ячейке. Во всех трёх случаях, если товар не найдут, отвечать, как правило, будет пункт.</p>
+
+<blockquote class="key-idea">За товар отвечает тот, на ком он числится в системе. А числится он там, где был <b>последний скан</b>.</blockquote>
+
+<div class="quick-check" data-answer="2">
+  <p>Клиент забрал пакет и ушёл, а выдачу в системе вы не завершили. На ком сейчас товар?</p>
+  <button>На клиенте — товар же у него в руках</button>
+  <button>На пункте — по системе он всё ещё лежит в ячейке</button>
+  <button>На курьере, который его привёз</button>
+  <p class="quick-check-explain">Ответственность передаёт <b>завершение выдачи</b>, а не пакет в руках клиента. Пока операция не закрыта, товар числится на пункте.</p>
+</div>
+
+<h2>Кто перед кем отвечает</h2>
+<p>В цепочке три звена, и у каждого своя роль.</p>
+
+<div class="grid-3" data-stagger>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--package"></span></div>
+    <h4>Ozon</h4>
+    <p>Устанавливает правила работы пунктов и следит за их соблюдением: по данным системы, обращениям клиентов и претензиям.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--shield"></span></div>
+    <h4>Владелец пункта</h4>
+    <p>Работает с Ozon по договору. Претензии и удержания Ozon адресует пункту — то есть владельцу, а не конкретному сотруднику.</p>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--users"></span></div>
+    <h4>Сотрудник</h4>
+    <p>Отвечает перед руководителем по правилам пункта. По истории товара в системе видно, кто и когда с ним работал.</p>
+  </div>
+</div>
+
+<div class="callout callout--danger" data-reveal="left">
+  <div class="callout-title">Частая ошибка</div>
+  Работать под чужой учётной записью, «потому что коллега уже вошёл». Все действия запишутся на него, а ваши ошибки станут его ошибками — и наоборот. <b>Каждый работает только под своей учёткой.</b> Как войти и выйти — в уроке <a href="turbo_sessions.html">«Сессии входа в систему»</a>.
+</div>
+
+<h2>Три вида последствий</h2>
+<p>«Штраф» в разговорах называют всё подряд. На деле последствия бывают разные.</p>
+
+<div class="grid-3" data-stagger>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--alert"></span></div>
+    <h4>Штраф</h4>
+    <p>Удержание за нарушение правил: например, за грубость с клиентом или пункт, закрытый в рабочее время. Товар при этом может быть цел.</p>
+    <span class="tag">За поведение</span>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--wallet"></span></div>
+    <h4>Возмещение стоимости</h4>
+    <p>Товар утерян или испорчен, пока числился на пункте. Как правило, пункт возмещает его стоимость.</p>
+    <span class="tag">За товар</span>
+  </div>
+  <div class="card">
+    <div class="card-icon" aria-hidden="true"><span class="icon icon--target"></span></div>
+    <h4>Рейтинг</h4>
+    <p>Оценки клиентов и показатели качества. Денег сразу не снимают, но низкий рейтинг — проблема для всего пункта.</p>
+    <span class="tag">За качество</span>
+  </div>
+</div>
+
+<h2>Откуда Ozon узнаёт о нарушениях</h2>
+<ul class="list">
+  <li><b>Данные системы.</b> Каждый скан, статус и время операции сохраняются. По ним видно, где товар был в последний раз и кто с ним работал.</li>
+  <li><b>Обращения клиентов.</b> Жалоба в поддержку, низкая оценка, отзыв о пункте.</li>
+  <li><b>Претензии.</b> Спорные ситуации и уведомления от курьеров попадают в раздел «Претензии» Турбо ПВЗ — на них нужно отвечать.</li>
+  <li><b>Видеозаписи.</b> При разборе спора у пункта могут запросить запись с камер.</li>
+  <li><b>Проверки.</b> Соблюдение стандартов пункта могут проверить — без предупреждения.</li>
+</ul>
+
+<div class="callout callout--tip" data-reveal="left">
+  <div class="callout-title">Фишка</div>
+  Работайте так, будто каждую операцию потом будут разбирать по записи. Не потому, что за вами следят, — а потому, что запись чаще <b>защищает</b> сотрудника, чем обвиняет.
+</div>
+
+<h2>Три доказательства: скан, фото, видео</h2>
+<p>В споре выигрывает не тот, кто прав, а тот, кто может это показать. У вас есть три инструмента — и четвёртый, который связывает их вместе.</p>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Доказательство</th><th>Что подтверждает</th><th>Когда делать</th></tr></thead>
+    <tbody>
+      <tr><td><b>Скан</b></td><td data-label="Что подтверждает">Что операция была: товар принят, перемещён, выдан, отправлен</td><td data-label="Когда делать" class="muted">Всегда и до действия руками</td></tr>
+      <tr><td><b>Фото</b></td><td data-label="Что подтверждает">В каком состоянии товар и упаковка были в этот момент</td><td data-label="Когда делать" class="muted">Повреждение при приёмке, спорный возврат, любая странность</td></tr>
+      <tr><td><b>Видео с камер</b></td><td data-label="Что подтверждает">Что именно происходило у стойки и на складе</td><td data-label="Когда делать" class="muted">Всё спорное делайте в зоне камеры: осмотр возврата, вскрытие, пересчёт</td></tr>
+      <tr><td><b>Сообщение в ТПС</b></td><td data-label="Что подтверждает">Что вы заметили проблему сразу, а не «вспомнили» через неделю</td><td data-label="Когда делать" class="muted">Сразу, с номером товара и временем — по нему найдут нужный фрагмент записи</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="chat">
+  <p data-who="Коллега">Курьер привёз коробку с мятым углом. Я принял — что такого, внутри вроде всё целое.</p>
+  <p data-who="Вы" data-me>Ты её сфотографировал и отметил повреждение при приёмке?</p>
+  <p data-who="Коллега">Нет… А надо было?</p>
+  <p data-who="Вы" data-me>Без отметки и фото получается, что она помялась уже у нас. Давай сейчас сфотографируем и напишем в ТПС со временем приёмки — лучше поздно, чем никогда.</p>
+</div>
+
+<h2>Правила нашего пункта: оплата смены</h2>
+<p>Кроме правил Ozon, есть внутренние правила пункта. Оплата смены зависит от того, выполнены ли обязанности: приход вовремя, сбор возвратов, коробки, чистота, пустые тарники и отчёт в ТПС.</p>
+<p>Сколько весит каждая обязанность, смотрите в <a href="salary_calculator.html">калькуляторе зарплаты</a>: снимите галочку — и увидите, как изменится сумма. Это не наказание, а честная арифметика: смена, закрытая с хвостами, стоит дешевле, потому что хвосты достаются коллеге.</p>
+
+<div class="quick-check" data-answer="3">
+  <p>При приёмке вы заметили, что упаковка товара порвана. Что защитит пункт, если клиент потом пожалуется на повреждение?</p>
+  <button>Ничего — раз приняли, отвечает пункт</button>
+  <button>Слова сотрудника: «оно так и приехало»</button>
+  <button>Фото, отметка в системе при приёмке и сообщение в ТПС</button>
+  <p class="quick-check-explain">Слова к делу не приложишь. Работают <b>фото, отметка в системе и сообщение в ТПС</b>, сделанные в момент приёмки, а не задним числом.</p>
+</div>
+
+<h2>Итог</h2>
+<ul class="list" data-stagger>
+  <li>За товар отвечает тот, на ком он числится в системе; ответственность передаёт <b>скан</b>, а не руки.</li>
+  <li>Ozon предъявляет претензии пункту, сотрудник отвечает перед руководителем — и только под <b>своей учёткой</b>.</li>
+  <li>Последствия бывают разные: штраф за нарушение правил, возмещение стоимости товара, падение рейтинга.</li>
+  <li>Спор закрывают <b>скан, фото, видео</b> и сообщение в ТПС с точным временем.</li>
+  <li>Точные правила и размеры удержаний — в документах Ozon и у руководителя, а не «со слов коллег».</li>
+</ul>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

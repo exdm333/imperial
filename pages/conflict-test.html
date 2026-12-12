@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: конфликты и агрессия — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Тест: конфликты и агрессия</h1>
+<p class="lead">Восемь заданий по урокам модуля: деэскалация, агрессия и действия после конфликта. Есть мини-игры — разложить по группам, смахнуть карточки, найти ошибки в рассказе. Для зачёта нужно выполнить правильно семь из восьми.</p>
+
+<!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
+<div class="quiz" data-pass="80">
+
+  <div class="quiz-q" data-answer="2">
+    <p class="quiz-question">Клиент приехал за заказом, которого ещё нет на пункте. С чего начнёте ответ?</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Клиент</div>
+      <p>«В приложении написано — доставят сегодня! Я через весь город ехал! Вы тут вообще работать умеете?!»</p>
+    </div>
+    <label class="quiz-option"><input> <span>«Успокойтесь, пожалуйста. Я тут ни при чём — это вопросы к доставке»</span></label>
+    <label class="quiz-option"><input> <span>«Обидно ехать впустую, понимаю. Давайте посмотрю, где заказ сейчас»</span></label>
+    <label class="quiz-option"><input> <span>«Завтра точно привезут, приходите»</span></label>
+    <p class="quiz-explain">Сначала — <b>присоединиться</b> и перейти к делу. «Успокойтесь» и «я ни при чём» подливают масло в огонь, а «завтра точно» — обещание, которое вы не можете гарантировать.</p>
+  </div>
+
+  <div class="quiz-q" data-type="order">
+    <p class="quiz-question">Расставьте приёмы деэскалации в правильном порядке</p>
+    <ol class="quiz-order">
+      <li data-pos="4">Задать уточняющий вопрос по фактам</li>
+      <li data-pos="2">Дать клиенту выговориться, не перебивая</li>
+      <li data-pos="6">Проговорить итог вслух</li>
+      <li data-pos="1">Пауза и спокойный вдох перед ответом</li>
+      <li data-pos="5">Предложить выбор из двух вариантов</li>
+      <li data-pos="3">Присоединиться: назвать чувство клиента и его причину</li>
+    </ol>
+    <p class="quiz-explain">Пауза → дать выговориться → присоединиться → вопрос по фактам → выбор из двух → итог вслух. Каждый приём работает, только если сделан предыдущий: пока человек не выговорился, решение он не услышит.</p>
+  </div>
+
+  <div class="quiz-q" data-type="sort">
+    <p class="quiz-question">Недовольство или агрессия? Разложите поведение клиента по группам</p>
+    <div class="quiz-sort">
+      <div class="quiz-bin" data-bin="1">Недовольство — снижаю накал сам</div>
+      <div class="quiz-bin" data-bin="2">Агрессия — граница и безопасность</div>
+      <span class="quiz-chip" data-bin="1">Вздыхает и смотрит на часы</span>
+      <span class="quiz-chip" data-bin="1">«Почему у вас вечно очередь?!»</span>
+      <span class="quiz-chip" data-bin="1">Громко возмущается, что заказ не приехал</span>
+      <span class="quiz-chip" data-bin="2">Обзывает вас</span>
+      <span class="quiz-chip" data-bin="2">Бьёт кулаком по стойке и угрожает</span>
+      <span class="quiz-chip" data-bin="2">Идёт за стойку к стеллажам</span>
+    </div>
+    <p class="quiz-explain">Раздражение, претензия и даже крик по делу — это недовольство: с ним справляются приёмы деэскалации. Оскорбления, угрозы и вторжение за стойку — агрессия: здесь нужны <b>фраза-граница, старший и безопасность</b>.</p>
+  </div>
+
+  <div class="quiz-q" data-type="swipe" data-labels="Подливает масло|Гасит конфликт">
+    <p class="quiz-question">Что будет с конфликтом после этой фразы? Смахните вправо, если фраза гасит конфликт, и влево — если разжигает</p>
+    <div class="quiz-card" data-answer="false">«Успокойтесь!»</div>
+    <div class="quiz-card" data-answer="true">«Понимаю, вы рассчитывали забрать заказ сегодня — это неприятно»</div>
+    <div class="quiz-card" data-answer="false">«Такого не может быть»</div>
+    <div class="quiz-card" data-answer="true">«Это ваше право. А пока вы здесь — давайте я всё-таки помогу с заказом»</div>
+    <div class="quiz-card" data-answer="false">«Это не я, я только пришёл на смену»</div>
+    <div class="quiz-card" data-answer="true">«Могу проверить склад ещё раз или показать, где отслеживать заказ. Как удобнее?»</div>
+    <p class="quiz-explain">Гасят конфликт присоединение, спокойное «это ваше право» и <b>выбор из двух вариантов</b>. «Успокойтесь» звучит как приказ, «не может быть» — как обвинение во лжи, а оправдания клиенту не нужны: ему нужен результат.</p>
+  </div>
+
+  <div class="quiz-q" data-answer="3">
+    <p class="quiz-question">Клиент перешёл на оскорбления. Какая фраза — правильная граница?</p>
+    <label class="quiz-option"><input> <span>«Выйдите отсюда, пока я не вызвал полицию!»</span></label>
+    <label class="quiz-option"><input> <span>«На себя посмотрите»</span></label>
+    <label class="quiz-option"><input> <span>«Я хочу вам помочь, но в таком тоне разговор продолжать не смогу. Давайте спокойно — и я сделаю всё, что в моих силах»</span></label>
+    <label class="quiz-option"><input> <span>Ничего не говорить и терпеть: клиент всегда прав</span></label>
+    <p class="quiz-explain">Формула границы: <b>хочу помочь → так продолжать не могу → что предлагаю</b>. Без угроз и ответных оскорблений. Сказали, один раз повторили — не помогло, зовите старшего.</p>
+  </div>
+
+  <div class="quiz-q" data-type="multi" data-answer="1,3,4">
+    <p class="quiz-question">Человек схватил с полки коробку и выбежал из пункта. Что нужно сделать? Отметьте все верные действия</p>
+    <label class="quiz-option"><input> <span>Запомнить время, приметы и что именно он взял</span></label>
+    <label class="quiz-option"><input> <span>Побежать следом и попытаться задержать</span></label>
+    <label class="quiz-option"><input> <span>Сразу сообщить старшему или руководителю</span></label>
+    <label class="quiz-option"><input> <span>Написать о случившемся в ТПС</span></label>
+    <label class="quiz-option"><input> <span>Промолчать до конца смены: вдруг пропажу не заметят</span></label>
+    <p class="quiz-explain"><b>Не гонимся и не удерживаем</b> — люди важнее товара. Время и приметы помогут найти запись с камер. Старший, руководитель и ТПС — сразу: скрывать случившееся нельзя.</p>
+  </div>
+
+  <div class="quiz-q" data-type="tf">
+    <p class="quiz-question">Безопасность на пункте: правда или миф?</p>
+    <div class="quiz-tf" data-answer="false">Если клиент снимает вас на телефон, нужно закрыть камеру рукой и потребовать удалить запись</div>
+    <div class="quiz-tf" data-answer="true">Во время конфликта лучше оставаться за стойкой и не вставать между клиентом и выходом</div>
+    <div class="quiz-tf" data-answer="false">Чтобы агрессивный клиент быстрее ушёл, один раз можно выдать заказ без кода</div>
+    <div class="quiz-tf" data-answer="true">При прямой угрозе людям звонят 112 и не пытаются удержать человека</div>
+    <p class="quiz-explain">При съёмке работайте как обычно — телефон и камеру не трогаем. Стойка и свободный выход — ваша защита. Правила под давлением не нарушаем: <b>тон мягкий, правило твёрдое</b>. А при угрозе людям — 112, без геройства.</p>
+  </div>
+
+  <div class="quiz-q" data-type="pick">
+    <p class="quiz-question">Коллега рассказывает, что делал после конфликта. Найдите в рассказе три ошибки</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Коллега</div>
+      <p class="quiz-pick"><span>Клиент кричал, оскорблял и пообещал написать жалобу.</span> <span data-wrong>Время я записывать не стал — и так запомню.</span> <span>Пару минут подышал и выпил воды.</span> <span data-wrong>Следующей клиентке рассказал, какой хам был перед ней.</span> <span>В ТПС написал, что произошло, какой был заказ и что я сделал.</span> <span data-wrong>Руководителя предупреждать не стал: придёт жалоба — тогда и расскажу.</span></p>
+    </div>
+    <p class="quiz-explain"><b>Время</b> записывают сразу — по нему ищут запись с камер. Клиентов с клиентами не обсуждают: следующий клиент не виноват. А о возможной жалобе руководитель должен узнать <b>от вас и заранее</b>, а не из самой жалобы.</p>
+  </div>
+
+  <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>

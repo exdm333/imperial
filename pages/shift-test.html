@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: смена от и до — IMPERIAL PVZ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2023">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../styles/main.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<script src="../scripts/main.js" defer></script>
+</head>
+<body class="doc-page">
+
+<a class="skip-link" href="#content">К содержимому</a>
+
+<!-- Шапка, меню, оглавление и «назад / далее» заполняются автоматически из scripts/site-data.js -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn burger" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="logo">IMPERIAL <span>PVZ</span></a>
+    <div class="topbar-actions">
+      <button class="search-trigger" data-search-open aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="label">Поиск</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress"></div>
+</header>
+
+<div class="doc-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Разделы"></aside>
+
+  <main class="doc-main" id="content">
+    <article class="doc-content">
+<!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
+
+<h1>Тест: смена от и до</h1>
+<p class="lead">Восемь заданий по урокам модуля: открытие смены, ритм дня и закрытие. Есть мини-игры — вставить слова, соединить пары, смахнуть карточки, найти ошибки. Для зачёта нужно выполнить правильно семь из восьми.</p>
+
+<!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
+<div class="quiz" data-pass="80">
+
+  <div class="quiz-q" data-answer="2">
+    <p class="quiz-question">Утро, коллега только что пришёл на пункт. Что ему посоветуете?</p>
+    <div class="quiz-chat">
+      <div class="quiz-chat-who">Коллега</div>
+      <p>«Вчерашняя смена оставила на столе три товара без ячейки, и коробки не порезаны. Ладно, разложу по свободным ячейкам и никому не скажу — зачем подставлять человека».</p>
+    </div>
+    <label class="quiz-option"><input> <span>Так и сделать: главное, чтобы стол был пустой к открытию</span></label>
+    <label class="quiz-option"><input> <span>Сфотографировать, написать в ТПС, потом проверить товары через «Поиск предметов» и доделать остальное</span></label>
+    <label class="quiz-option"><input> <span>Ничего не трогать, пока не придёт вчерашняя смена</span></label>
+    <p class="quiz-explain">Хвосты прошлой смены: <b>фото → ТПС → доделать</b>. Сообщение — не жалоба, а запись о том, что и когда нашли. А товар, положенный «в свободную ячейку» руками, — новая потеряшка: сначала «Поиск предметов», потом — через сканер.</p>
+  </div>
+
+  <div class="quiz-q" data-type="fill" data-extra="чужой|общей|Приёмка|коробки">
+    <p class="quiz-question">Вставьте пропущенные слова: перетащите их или нажмите по очереди</p>
+    <p class="quiz-fill">Открытие начинается с осмотра пункта. Затем включаем <span class="quiz-gap">технику</span> и входим в Турбо ПВЗ под <span class="quiz-gap">своей</span> учётной записью. После этого читаем новости и <span class="quiz-gap">ТПС</span>, а ночные возвраты собираем из раздела «<span class="quiz-gap">Отправка</span>».</p>
+    <p class="quiz-explain">Порядок утра: осмотр → <b>техника</b> → вход под <b>своей</b> учётной записью → новости и <b>ТПС</b> → ночные возвраты из «<b>Отправки</b>».</p>
+  </div>
+
+  <div class="quiz-q" data-type="input" data-format="time" data-answer="10:00">
+    <p class="quiz-question">До какого времени должны быть собраны ночные возвраты?</p>
+    <input class="quiz-input" type="text" placeholder="чч:мм" autocomplete="off" aria-label="Время сбора возвратов">
+    <p class="quiz-explain">Правильный ответ — <b>10:00</b>. Три точки утра: 8:50 — вы на месте, 9:00 — пункт открыт, 10:00 — ночные возвраты собраны.</p>
+  </div>
+
+  <div class="quiz-q" data-type="match">
+    <p class="quiz-question">Вас прервали: вошёл клиент. До какой безопасной точки довести дело, прежде чем идти к стойке? Соедините пары</p>
+    <ul class="quiz-match">
+      <li><span>При приёмке товар уже отсканирован</span><span>Положить его в названную ячейку</span></li>
+      <li><span>При сборке отправки товар уже отсканирован</span><span>Положить его в тару</span></li>
+      <li><span>Перекладываете товар в другую ячейку</span><span>Закончить перемещение через сканер</span></li>
+      <li><span>Режете коробки</span><span>Убрать нож и освободить проход</span></li>
+    </ul>
+    <p class="quiz-explain">Клиент в приоритете, но дело сначала доводят до <b>безопасной точки</b> — места, где его можно оставить и ничего не потерять. Отсканированный товар на столе — будущая потеряшка.</p>
+  </div>
+
+  <div class="quiz-q" data-type="order">
+    <p class="quiz-question">Все эти дела ждут одновременно. Расставьте их по лестнице приоритетов — от самого срочного</p>
+    <ol class="quiz-order">
+      <li data-pos="3">Собрать возвраты на отправку</li>
+      <li data-pos="5">Провести мини-инвентаризацию стеллажа</li>
+      <li data-pos="1">Выдать заказ клиенту у стойки</li>
+      <li data-pos="4">Убрать упаковку со стола и порезать коробки</li>
+      <li data-pos="2">Принять поставку у курьера</li>
+    </ol>
+    <p class="quiz-explain">Лестница приоритетов: <b>клиент → курьер и приёмка → возвраты и отправка → порядок → фоновые дела</b>.</p>
+  </div>
+
+  <div class="quiz-q" data-type="swipe" data-labels="Не сейчас|Сейчас">
+    <p class="quiz-question">До вечернего пика — несколько минут. Смахните вправо то, чем стоит заняться сейчас, и влево — то, что лучше отложить</p>
+    <div class="quiz-card" data-answer="true">Освободить стол выдачи</div>
+    <div class="quiz-card" data-answer="false">Начать инвентаризацию стеллажа</div>
+    <div class="quiz-card" data-answer="true">Проверить, что пакеты и скотч под рукой</div>
+    <div class="quiz-card" data-answer="false">Взяться за гору нерезаных коробок</div>
+    <div class="quiz-card" data-answer="true">Разложить по ячейкам принятые товары</div>
+    <div class="quiz-card" data-answer="false">Уйти на перерыв</div>
+    <p class="quiz-explain">Перед пиком — только короткие дела, которые готовят пункт к волне: стол, принятое, расходники. <b>Длинные дела и перерыв — в спокойное окно</b>, а не перед наплывом клиентов.</p>
+  </div>
+
+  <div class="quiz-q" data-type="multi" data-answer="1,2,4,5">
+    <p class="quiz-question">Конец смены. Что из этого должно попасть в отчёт в ТПС?</p>
+    <label class="quiz-option"><input> <span>Потеряшка: номер товара, ячейка и что уже проверено</span></label>
+    <label class="quiz-option"><input> <span>Расхождение при утренней приёмке</span></label>
+    <label class="quiz-option"><input> <span>Список всех заказов, выданных за день</span></label>
+    <label class="quiz-option"><input> <span>Утром не работал сканер — когда и чем закончилось</span></label>
+    <label class="quiz-option"><input> <span>Заканчиваются этикетки</span></label>
+    <label class="quiz-option"><input> <span>Сколько клиентов пришло в обеденный пик</span></label>
+    <p class="quiz-explain">В отчёте — то, что нужно знать следующей смене: <b>потеряшки, расхождения, недоделанное, необычные ситуации и расходники</b>. Список выданных заказов и число клиентов завтрашней смене ничем не помогут.</p>
+  </div>
+
+  <div class="quiz-q" data-type="pick">
+    <p class="quiz-question">Коллега рассказывает, как закрывал смену. Найдите в рассказе три ошибки</p>
+    <p class="quiz-pick"><span>Закрытие я начал заранее: в спокойное окно порезал и вынес коробки.</span> <span data-wrong>«Отправку» вечером открывать не стал — возвраты я собрал ещё утром.</span> <span>Пустые тары в перевозке удалил.</span> <span data-wrong>Минут за десять до закрытия запер дверь, чтобы спокойно домыть пол.</span> <span>Потом проверил примерочную и вынес мусор.</span> <span data-wrong>В ТПС писать не стал: потеряшка всего одна, завтра сама найдётся.</span> <span>Вышел из Турбо ПВЗ и выключил свет.</span></p>
+    <p class="quiz-explain">«Возвраты собраны» проверяют <b>по экрану вечером</b>: за день в «Отправке» могли появиться новые товары. Пункт <b>не закрывают раньше времени</b>. А о потеряшке пишут в ТПС всегда — даже об одной и даже если «завтра найдётся».</p>
+  </div>
+
+  <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
+</div>
+
+<!-- ======================= КОНЕЦ СОДЕРЖИМОГО ======================= -->
+    </article>
+    <nav class="pager" aria-label="Соседние уроки"></nav>
+  </main>
+
+  <aside class="toc" aria-label="На этой странице"></aside>
+</div>
+
+<button class="to-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+</body>
+</html>
