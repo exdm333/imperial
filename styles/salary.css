@@ -62,15 +62,34 @@
 .salary-input input::placeholder { color: var(--muted); font-size: 15px; font-weight: 600; opacity: .8; }
 .salary-input i, .salary-stepper i { color: var(--muted); font-style: normal; font-weight: 700; }
 
-.salary-stepper { overflow: hidden; }
+.salary-stepper { 
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 48px;
+  overflow: visible;
+ }
 .salary-stepper button {
-  flex: 0 0 44px; height: 100%; border: none; background: none; color: var(--accent);
-  font-size: 22px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color var(--dur-fast);
+  flex: 0 0 44px; min-width: 44px; min-height: 46px; height: 100%; border: none; background: none; color: var(--accent);
+  font-size: 22px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color var(--dur-fast); touch-action: manipulation;
 }
 .salary-stepper button:active { background: var(--accent-soft); }
 .salary-stepper button:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; border-radius: var(--radius-sm); }
-.salary-stepper input { width: 44px; text-align: center; }
-.salary-stepper.has-unit input { width: 52px; text-align: right; }
+.salary-stepper input { 
+  flex: 1 1 auto;
+  width: 64px;
+  min-width: 48px;
+  text-align: center;
+  color: var(--text);
+  font-size: 17px;
+  -webkit-text-fill-color: var(--text);
+  opacity: 1;
+ }
+.salary-stepper.has-unit input { 
+  width: 64px;
+  min-width: 48px;
+  text-align: center;
+ }
 .salary-stepper i { margin: 0 8px 0 6px; }
 
 .salary-time { display: flex; align-items: center; gap: 8px; }
@@ -223,6 +242,16 @@
 }
 
 @media (max-width: 640px) {
+  .salary-stepper {
+    min-width: 150px;
+  }
+  .salary-stepper input {
+    min-width: 48px;
+    font-size: 18px;
+  }
+  .salary-stepper button {
+    flex-basis: 44px;
+  }
   .salary-head { gap: 12px; padding: 9px 16px 10px; }
   .salary-head-icon { display: none; }
   .salary-head-item + .salary-head-item { padding-left: 12px; }

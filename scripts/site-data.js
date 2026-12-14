@@ -138,8 +138,6 @@
     reference: {
       title: 'Справочник',
       pages: [
-        { slug: 'shift_checklist', title: 'Чек-лист смены', icon: 'clock', description: 'Открытие и закрытие смены: отмечайте пункты по ходу дела' },
-        { slug: 'checklist', title: 'Чек-лист поиска', icon: 'list-checks', description: 'Отмечайте пункты по ходу поиска потеряшки' },
         { slug: 'emergency', title: 'Что делать, если…', icon: 'siren', description: 'Шпаргалка на случай сбоя, ошибки и ЧП: первые действия' },
         { slug: 'phrasebook', title: 'Разговорник', icon: 'users', description: 'Готовые фразы для частых и трудных ситуаций с клиентами' },
         { slug: 'glossary', title: 'Словарь терминов', icon: 'dictionary', description: 'Термины и сокращения, которые встречаются в работе' },

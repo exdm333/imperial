@@ -12,12 +12,26 @@
 }
 .search-modal.is-open { opacity: 1; visibility: visible; transition: opacity .2s var(--ease-out); }
 .search-box {
-  display: flex; flex-direction: column; width: 100%; max-width: 640px; max-height: min(640px, 76vh);
-  overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--bg); box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
-  transform: translateY(-10px) scale(.98); transition: transform .25s var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: min(640px, 76vh);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  transform: translateY(-10px) scale(.98);
+  transition: transform .25s var(--ease-out);
 }
 .search-modal.is-open .search-box { transform: none; }
+
+.search-field,
+.search-scopes {
+  flex-shrink: 0;
+}
 
 .search-field { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 18px; border-bottom: 1px solid var(--line); }
 .search-field svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--accent); }
@@ -51,7 +65,14 @@
 .search-scope.is-here[aria-pressed="true"]::before { background: var(--on-gold); }
 .search-scope:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-.search-results { list-style: none; padding: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.search-results { 
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  padding: 8px;
+ }
 .search-result a {
   display: block; padding: 12px 14px; border-radius: var(--radius-sm);
   color: var(--text); text-decoration: none;
@@ -150,9 +171,10 @@
 @media (max-width: 640px) {
   .search-modal { padding: 0; align-items: stretch; }
   .search-box {
-    max-width: none; max-height: none; height: 100%; border: none; border-radius: 0;
+    max-width: none; max-height: none; min-height: 0; height:  100%; border: none; border-radius: 0;
     padding-top: env(safe-area-inset-top); transform: translateY(16px);
   }
+  .search-result { flex: 1 1 0; min-height: 0;}
   .search-footer .keys { display: none; }
   .search-footer { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
