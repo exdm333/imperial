@@ -742,7 +742,7 @@
     swipe: {
       hint: 'Смахните каждую карточку влево или вправо',
       setup(q) {
-        const cards = [...q.querySelectorAll('.quiz-card')];
+        const cards = shuffled([...q.querySelectorAll('.quiz-card')]);
         const labels = (q.dataset.labels || 'Миф|Правда').split('|');
         const wrap = document.createElement('div');
         wrap.className = 'quiz-swipe';
