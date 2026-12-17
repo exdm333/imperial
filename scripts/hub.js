@@ -20,6 +20,22 @@
   const resetBtn = document.querySelector('[data-progress-reset]');
   const quizzes = I.lessons.filter(l => l.type === 'quiz');
 
+  // В свёрнутом списке остаются ближайший тест и два соседних.
+  const testsToggle = document.querySelector('.tests-toggle');
+  function showTests() {
+    if (!testsToggle) return;
+    testsToggle.hidden = quizzes.length <= 3;
+    const all = testsToggle.getAttribute('aria-expanded') === 'true';
+    const next = quizzes.findIndex(q => !I.progress.isDone(q.slug));
+    const first = Math.max(0, Math.min(next < 0 ? 0 : next, quizzes.length - 3));
+    [...testsEl.children].forEach((li, i) => { li.hidden = !all && (i < first || i >= first + 3); });
+    testsToggle.textContent = all ? 'Свернуть список' : `Все тесты (${quizzes.length})`;
+  }
+  if (testsToggle) testsToggle.addEventListener('click', () => {
+    testsToggle.setAttribute('aria-expanded', testsToggle.getAttribute('aria-expanded') !== 'true');
+    showTests();
+  });
+
   // 1 урок, 2 урока, 5 уроков
   function plural(n, forms) {
     const a = n % 10, b = n % 100;
@@ -111,8 +127,7 @@
 
       return `
         <a class="module-card${stats.done === stats.total ? ' is-complete' : ''}${current ? ' is-current' : ''}${locked ? ' is-locked' : ''}" href="${I.url(nextInModule.slug)}" data-spot>
-          <div class="module-top"><div class="module-num">${String(i + 1).padStart(2, '0')}</div><span class="module-go">${I.icon(locked ? 'lock' : 'arrow-right')}</span></div>
-          <h3>${module.title}</h3>
+          <div class="module-top"><div class="module-num">${String(i + 1).padStart(2, '0')}</div><h3>${module.title}</h3><span class="module-go">${I.icon(locked ? 'lock' : 'arrow-right')}</span></div>
           <p>${module.description || ''}</p>
           <div class="module-meta">${meta}</div>
           <div class="module-steps" aria-hidden="true">${steps}</div>
@@ -147,6 +162,7 @@
             : '<span class="badge">не пройден</span>';
         return `<li><a href="${I.url(test.slug)}">${I.icon('list-checks')}<span>${stripBrackets(test.module.title)}</span>${badge}</a></li>`;
       }).join('');
+      showTests();
     }
   }
 
@@ -180,9 +196,7 @@
   document.addEventListener('imperial:progress', render);
 
   // ---------- Время на обучение ----------
-  // Считается так же, как «≈ N мин» над заголовком урока (Imperial.estimateMinutes):
-  // страницы уроков скачиваются (у установленного приложения — из памяти телефона).
-  // При открытии с диска скачать их нельзя — берём minutes из site-data.js или среднее значение.
+  // Оценки в каталоге позволяют не скачивать весь курс при каждом входе.
   const timeEl = document.querySelector('[data-hub-time]');
   const timeLeftEl = document.querySelector('[data-hub-time-left]');
   const DEFAULT_MINUTES = 5;
@@ -235,22 +249,7 @@
     requestAnimationFrame(frame);
   }
 
-  function loadMinutes() {
-    const pending = I.lessons.filter(l => !l.minutes);
-    if (!/^https?:$/.test(location.protocol) || !pending.length) return Promise.resolve();
-    const parser = new DOMParser();
-    return Promise.all(pending.map(lesson =>
-      fetch(I.url(lesson.slug))
-        .then(r => (r.ok ? r.text() : Promise.reject()))
-        .then(html => {
-          const article = parser.parseFromString(html, 'text/html').querySelector('.doc-content');
-          if (article) minutes.set(lesson.slug, I.estimateMinutes(article));
-        })
-        .catch(() => { /* нет страницы или сети — остаётся оценка по умолчанию */ })
-    ));
-  }
-
-  loadMinutes().then(renderTime);
+  renderTime();
   document.addEventListener('imperial:progress', renderTimeLeft);
 
   // ---------- Совет дня ----------

@@ -1,5 +1,5 @@
 // Тесты. Примеры всех типов — в pages/basics-test.html, auth-test.html и lost-test.html.
-//   <div class="quiz" data-pass="80">                 — процент для зачёта (по умолчанию 80)
+//   <div class="quiz">                                — порог SITE.passPercent, data-pass задаёт исключение
 //     <div class="quiz-q" data-type="…" data-answer="…"> … <p class="quiz-explain">Пояснение</p></div>
 //     <div class="quiz-actions"><button class="btn btn--gold quiz-submit">Проверить</button></div>
 //   </div>
@@ -13,6 +13,7 @@
 //               data-format="number" — только цифры, data-format="text" — только буквы
 //               data-max="5"         — максимум символов в поле
 // Мини-игры:
+//   game      — data-game="shelf|audit|service|access|incident" (см. scripts/games.js)
 //   match     — соединить пары: <ul class="quiz-match"><li><span>Слева</span><span>Справа</span></li> …</ul>
 //               пары пишутся правильными, правая колонка перемешивается сама
 //   sort      — разложить по группам: <div class="quiz-sort">
@@ -47,18 +48,25 @@
     return forms[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2];
   }
 
-  // Перемешивает так, чтобы порядок отличался от исходного — иначе задание решено заранее
+  // Только для головоломок: не показывать готовое решение.
   function shuffled(list) {
-    if (list.length < 2) return list.slice();
-    let a;
-    do {
-      a = list.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-    } while (a.every((x, i) => x === list[i]));
+    const a = I.shuffle(list);
+    if (a.length > 1 && a.every((x, i) => x === list[i])) a.push(a.shift());
     return a;
+  }
+
+  // У одиночного и множественного выбора номер ответа относится к исходному HTML.
+  // Перемещаем сами элементы вместе с их обработчиками, ключ не меняем.
+  const optionIndex = new WeakMap();
+  function mixOptions(q) {
+    const options = [...q.querySelectorAll('.quiz-option')];
+    if (!options.length) return;
+    const tail = options[options.length - 1].nextSibling;
+    options.forEach((opt, i) => {
+      if (!optionIndex.has(opt)) optionIndex.set(opt, i);
+    });
+    const parent = options[0].parentNode;
+    I.shuffle(options).forEach(opt => parent.insertBefore(opt, tail));
   }
 
   // FLIP: запоминаем, где элементы были, меняем DOM и плавно доводим их из старого места в новое.
@@ -152,9 +160,9 @@
   // Варианты ответа: зелёным — все правильные (и пропущенные), красным — ошибочно выбранные
   function gradeOptions(q, answers) {
     let ok = true;
-    q.querySelectorAll('.quiz-option').forEach((opt, i) => {
+    q.querySelectorAll('.quiz-option').forEach(opt => {
       const input = opt.querySelector('input');
-      const right = answers.includes(i);
+      const right = answers.includes(optionIndex.get(opt));
       opt.classList.toggle('is-correct', right);
       opt.classList.toggle('is-wrong', input.checked && !right);
       if (input.checked !== right) ok = false;
@@ -183,6 +191,9 @@
         const short = value.match(/^(\d):(\d{0,2})/); // «8:50» — час одной цифрой
         if (short) return `${short[1]}:${short[2]}`;
         const digits = value.replace(/\D/g, '').slice(0, 4);
+        if (digits.length >= 2 && Number(digits.slice(0, 2)) > 23) {
+          return digits[0] + ':' + digits.slice(1, 3);
+        }
         // При стирании не возвращаем двоеточие — иначе «08:» не удалить
         return digits.length > 2 || (digits.length === 2 && !deleting) ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
       },
@@ -199,7 +210,10 @@
       key: value => value.trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' '),
     },
   };
-  const initialOrder = new WeakMap();
+  function mixOrder(list) {
+    const ordered = [...list.children].sort((a, b) => a.dataset.pos - b.dataset.pos);
+    list.append(...shuffled(ordered));
+  }
 
   function renumber(list) {
     const items = [...list.children];
@@ -464,6 +478,7 @@
   }
 
   const TYPES = {
+    game: I.game,
     single: {
       hint: 'Выберите один ответ',
       setup(q, name) { q.querySelectorAll('.quiz-option input').forEach(input => { input.type = 'radio'; input.name = name; }); },
@@ -482,7 +497,7 @@
       hint: 'Расставьте по порядку',
       setup(q) {
         const list = q.querySelector('.quiz-order');
-        initialOrder.set(list, [...list.children]);
+        mixOrder(list);
         [...list.children].forEach(li => {
           li.innerHTML = `<span class="quiz-order-num" aria-hidden="true"></span><span class="quiz-order-text">${li.innerHTML}</span>
             <span class="quiz-order-btns">
@@ -510,7 +525,7 @@
       reset(q) {
         const list = q.querySelector('.quiz-order');
         unmark(list);
-        list.append(...initialOrder.get(list));
+        mixOrder(list);
         renumber(list);
       },
     },
@@ -742,7 +757,7 @@
     swipe: {
       hint: 'Смахните каждую карточку влево или вправо',
       setup(q) {
-        const cards = shuffled([...q.querySelectorAll('.quiz-card')]);
+        const cards = I.shuffle(q.querySelectorAll('.quiz-card'));
         const labels = (q.dataset.labels || 'Миф|Правда').split('|');
         const wrap = document.createElement('div');
         wrap.className = 'quiz-swipe';
@@ -821,6 +836,7 @@
           card.choice = null;
           card.classList.remove('is-gone');
         });
+        st.cards.splice(0, st.cards.length, ...I.shuffle(st.cards));
         st.history = [];
         st.log.replaceChildren();
         layoutDeck(st);
@@ -968,7 +984,10 @@
   quizzes.forEach((quiz, qi) => {
     const questions = [...quiz.querySelectorAll('.quiz-q')];
     const submit = quiz.querySelector('.quiz-submit');
-    const pass = parseInt(quiz.dataset.pass || '80', 10);
+    const pass = parseInt(quiz.dataset.pass || I.site.passPercent, 10);
+
+    const goal = quiz.closest('.doc-content')?.querySelector('[data-quiz-goal]');
+    if (goal) goal.textContent = `Порог зачёта — ${pass}%. Нужно решить минимум ${Math.ceil(questions.length * pass / 100)} из ${questions.length}.`;
 
     // Нумерация, подсказка к типу и уникальные name — чтобы не прописывать вручную
     questions.forEach((q, i) => {
@@ -979,6 +998,7 @@
         num.innerHTML = `Вопрос ${i + 1} из ${questions.length} <span class="quiz-hint">· ${type.hint}</span>`;
         q.prepend(num);
       }
+      mixOptions(q);
       type.setup(q, `quiz-${qi}-q${i}`);
       const clear = () => q.classList.remove('is-missing');
       q.addEventListener('change', clear);
@@ -1009,11 +1029,9 @@
     function check() {
       const missing = questions.filter(q => !typeOf(q).answered(q));
       if (missing.length) {
-        missing.forEach(q => {
-          q.classList.remove('is-missing');
-          void q.offsetWidth; // перезапуск анимации
-          q.classList.add('is-missing');
-        });
+        missing.forEach(q => q.classList.remove('is-missing'));
+        void quiz.offsetWidth; // один пересчёт вместо отдельного для каждого задания
+        missing.forEach(q => q.classList.add('is-missing'));
         missing[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
@@ -1026,7 +1044,7 @@
       });
 
       const percent = Math.round(score / questions.length * 100);
-      const passed = percent >= pass;
+      const passed = score * 100 >= pass * questions.length;
       quiz.classList.add('is-checked');
       submit.hidden = true;
 
@@ -1063,6 +1081,7 @@
       questions.forEach(q => {
         q.classList.remove('is-right');
         typeOf(q).reset(q);
+        mixOptions(q);
       });
       result.hidden = true;
       submit.hidden = false;

@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
+<link rel="stylesheet" href="../styles/quiz.css">
 <script>
   (function () {
     var t = null;
@@ -52,9 +53,9 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Тест: стрессовые ситуации</h1>
-<p class="lead">Восемь заданий по урокам модуля: спокойствие под давлением, сбои техники и ЧП на пункте. Для зачёта нужно выполнить правильно семь из восьми.</p>
+<p class="lead">Практика по урокам модуля: спокойствие под давлением, сбои техники и ЧП на пункте. <span data-quiz-goal></span></p>
 
-<div class="quiz" data-pass="80">
+<div class="quiz">
 
   <div class="quiz-q" data-answer="3">
     <p class="quiz-question">На пункте пропал интернет, Турбо ПВЗ не открывается. Как ответите клиенту?</p>
@@ -62,9 +63,9 @@
       <div class="quiz-chat-who">Клиент</div>
       <p>«Интернета нет? Да отдайте так! Вот код, вот я. Потом проведёте, когда заработает».</p>
     </div>
-    <label class="quiz-option"><input> <span>Выдать заказ, записать код на листок и провести позже</span></label>
-    <label class="quiz-option"><input> <span>Сказать: «У нас ничего не работает, приходите завтра»</span></label>
-    <label class="quiz-option"><input> <span>Объяснить, что без системы выдачу не подтвердить, и попробовать запасной вариант — приложение «Пункт Ozon» на телефоне</span></label>
+    <label class="quiz-option"><input> <span>«Сверим код на вашем экране и оформим передачу по журналу, как только вернётся связь».</span></label>
+    <label class="quiz-option"><input> <span>«Это общий сбой, выдачи возобновятся через полчаса. Зайдите, пожалуйста, к этому времени».</span></label>
+    <label class="quiz-option"><input> <span>«Для подтверждения выдачи нужна связь. Проверю, доступно ли резервное подключение».</span></label>
     <p class="quiz-explain">Главное правило сбоя — <b>ничего мимо системы</b>: заказ, выданный «в долг», по системе останется на пункте. Но и отправлять клиента домой рано: сначала пробуем план Б и честно говорим, что происходит.</p>
   </div>
 
@@ -87,13 +88,13 @@
       <div class="quiz-bin" data-bin="2">Нельзя</div>
       <span class="quiz-chip" data-bin="1">Перезагрузить роутер</span>
       <span class="quiz-chip" data-bin="2">Выдать заказ и «провести потом»</span>
-      <span class="quiz-chip" data-bin="1">Ввести код вручную, если не считывает сканер</span>
+      <span class="quiz-chip" data-bin="1">Ввести код в предусмотренное системой поле</span>
       <span class="quiz-chip" data-bin="2">Записывать выдачи на листке</span>
-      <span class="quiz-chip" data-bin="1">Открыть приложение «Пункт Ozon» на телефоне</span>
+      <span class="quiz-chip" data-bin="1">Проверить разрешённое резервное подключение</span>
       <span class="quiz-chip" data-bin="2">Войти под учётной записью коллеги</span>
       <span class="quiz-chip" data-bin="2">Молча ждать, пока заработает само</span>
     </div>
-    <p class="quiz-explain">Перезагрузка, ручной ввод кода и приложение «Пункт Ozon» — первая помощь и план Б. Выдачи мимо системы и чужая учётная запись — нарушения. А молчать нельзя: о сбое <b>сразу пишут в ТПС</b>.</p>
+    <p class="quiz-explain">Используйте разрешённые способы подключения и ввода кода. Выдачи мимо системы и чужая учётная запись — нарушения. А молчать нельзя: о сбое <b>сразу пишут в ТПС</b>.</p>
   </div>
 
   <div class="quiz-q" data-type="match">
@@ -112,10 +113,10 @@
     <p class="quiz-question">Турбо ПВЗ не открывается, перезагрузка не помогла. Что написать в ТПС?</p>
     <label class="quiz-option"><input> <span>Что именно не работает</span></label>
     <label class="quiz-option"><input> <span>С какого времени</span></label>
-    <label class="quiz-option"><input> <span>Свой пароль — чтобы старший проверил вход</span></label>
+    <label class="quiz-option"><input> <span>Фото окна входа с кодом подтверждения</span></label>
     <label class="quiz-option"><input> <span>Что вы уже попробовали</span></label>
-    <label class="quiz-option"><input> <span>Скриншот или фото ошибки</span></label>
-    <label class="quiz-option"><input> <span>Кто из коллег, по-вашему, виноват</span></label>
+    <label class="quiz-option"><input> <span>Снимок ошибки без личных данных</span></label>
+    <label class="quiz-option"><input> <span>Список всех открытых заказов с данными получателей</span></label>
     <p class="quiz-explain">Хорошее сообщение о сбое: <b>что не работает, с какого времени, что пробовали и фото ошибки</b>. Пароль не сообщают никому, а поиск виноватых починке не помогает.</p>
   </div>
 
@@ -143,6 +144,11 @@
     <label class="quiz-option"><input> <span>Говорю «Здравствуйте, одну минуту!», кладу товар в названную ячейку и иду к стойке</span></label>
     <label class="quiz-option"><input> <span>Заканчиваю приёмку всей поставки, потом иду к клиентам</span></label>
     <p class="quiz-explain">Прерывать дело можно только в <b>безопасной точке</b>. Для приёмки это момент, когда отсканированный товар лежит в своей ячейке. Несколько секунд — и вы у стойки, а потеряшки не будет.</p>
+  </div>
+
+  <div class="quiz-q" data-type="game" data-game="incident">
+    <p class="quiz-question">Дежурный по пункту. Выберите первый шаг в каждой ситуации.</p>
+    <p class="quiz-explain">При угрозе людям сначала обеспечьте безопасность и вызовите помощь. При сбое проверьте состояние операции, прежде чем повторять её.</p>
   </div>
 
   <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>

@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
+<link rel="stylesheet" href="../styles/quiz.css">
 <script>
   (function () {
     var t = null;
@@ -52,10 +53,10 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Тест: конфликты и агрессия</h1>
-<p class="lead">Восемь заданий по урокам модуля: деэскалация, агрессия и действия после конфликта. Есть мини-игры — разложить по группам, смахнуть карточки, найти ошибки в рассказе. Для зачёта нужно выполнить правильно семь из восьми.</p>
+<p class="lead">Практика по урокам модуля: деэскалация, агрессия и действия после конфликта. <span data-quiz-goal></span></p>
 
 <!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
-<div class="quiz" data-pass="80">
+<div class="quiz">
 
   <div class="quiz-q" data-answer="2">
     <p class="quiz-question">Клиент приехал за заказом, которого ещё нет на пункте. С чего начнёте ответ?</p>
@@ -110,20 +111,20 @@
 
   <div class="quiz-q" data-answer="3">
     <p class="quiz-question">Клиент перешёл на оскорбления. Какая фраза — правильная граница?</p>
-    <label class="quiz-option"><input> <span>«Выйдите отсюда, пока я не вызвал полицию!»</span></label>
-    <label class="quiz-option"><input> <span>«На себя посмотрите»</span></label>
-    <label class="quiz-option"><input> <span>«Я хочу вам помочь, но в таком тоне разговор продолжать не смогу. Давайте спокойно — и я сделаю всё, что в моих силах»</span></label>
-    <label class="quiz-option"><input> <span>Ничего не говорить и терпеть: клиент всегда прав</span></label>
+    <label class="quiz-option"><input> <span>«Сейчас проверю заказ, но сначала вы должны извиниться перед всеми в очереди».</span></label>
+    <label class="quiz-option"><input> <span>«Я понимаю, что вы расстроены. Говорите, я всё выслушаю и передам руководителю».</span></label>
+    <label class="quiz-option"><input> <span>«Хочу помочь. С оскорблениями продолжать не смогу. Давайте спокойно сверим заказ».</span></label>
+    <label class="quiz-option"><input> <span>«Я всё объясню, когда вы успокоитесь. Пока отойдите, я обслужу остальных».</span></label>
     <p class="quiz-explain">Формула границы: <b>хочу помочь → так продолжать не могу → что предлагаю</b>. Без угроз и ответных оскорблений. Сказали, один раз повторили — не помогло, зовите старшего.</p>
   </div>
 
   <div class="quiz-q" data-type="multi" data-answer="1,3,4">
     <p class="quiz-question">Человек схватил с полки коробку и выбежал из пункта. Что нужно сделать? Отметьте все верные действия</p>
     <label class="quiz-option"><input> <span>Запомнить время, приметы и что именно он взял</span></label>
-    <label class="quiz-option"><input> <span>Побежать следом и попытаться задержать</span></label>
+    <label class="quiz-option"><input> <span>Выйти следом, чтобы сфотографировать лицо</span></label>
     <label class="quiz-option"><input> <span>Сразу сообщить старшему или руководителю</span></label>
     <label class="quiz-option"><input> <span>Написать о случившемся в ТПС</span></label>
-    <label class="quiz-option"><input> <span>Промолчать до конца смены: вдруг пропажу не заметят</span></label>
+    <label class="quiz-option"><input> <span>Сначала досмотреть записи, затем сообщить старшему</span></label>
     <p class="quiz-explain"><b>Не гонимся и не удерживаем</b> — люди важнее товара. Время и приметы помогут найти запись с камер. Старший, руководитель и ТПС — сразу: скрывать случившееся нельзя.</p>
   </div>
 
@@ -143,6 +144,11 @@
       <p class="quiz-pick"><span>Клиент кричал, оскорблял и пообещал написать жалобу.</span> <span data-wrong>Время я записывать не стал — и так запомню.</span> <span>Пару минут подышал и выпил воды.</span> <span data-wrong>Следующей клиентке рассказал, какой хам был перед ней.</span> <span>В ТПС написал, что произошло, какой был заказ и что я сделал.</span> <span data-wrong>Руководителя предупреждать не стал: придёт жалоба — тогда и расскажу.</span></p>
     </div>
     <p class="quiz-explain"><b>Время</b> записывают сразу — по нему ищут запись с камер. Клиентов с клиентами не обсуждают: следующий клиент не виноват. А о возможной жалобе руководитель должен узнать <b>от вас и заранее</b>, а не из самой жалобы.</p>
+  </div>
+
+  <div class="quiz-q" data-type="game" data-game="service">
+    <p class="quiz-question">Две реплики у стойки. Как ответите каждому клиенту?</p>
+    <p class="quiz-explain">Предложите проверяемый следующий шаг, не обещайте неподтверждённое и не раскрывайте чужие данные.</p>
   </div>
 
   <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>

@@ -11,6 +11,20 @@
   const SITE = globalThis.SITE;
   if (!SITE) return;
 
+  // Одинаковая подстановка на странице, в заданиях и в поисковом индексе.
+  function applySettings(root) {
+    root.querySelectorAll('[data-salary-value]').forEach(el => {
+      el.textContent = SITE.salary[el.dataset.salaryValue];
+    });
+    root.querySelectorAll('[data-shift]').forEach(el => {
+      el.textContent = SITE.shift[el.dataset.shift];
+    });
+    root.querySelectorAll('[data-answer-shift]').forEach(q => {
+      q.dataset.answer = SITE.shift[q.dataset.answerShift];
+    });
+  }
+  applySettings(document);
+
   const root = window.IMPERIAL_ROOT || '';
   const KEY = 'imperial-progress';
   // Время на уроках и дни занятий — отдельно: пишется часто и не должно перерисовывать меню в других вкладках
@@ -53,8 +67,10 @@
   }
 
   let state = load();
+  let firstIncomplete = frontier();
 
   function save() {
+    firstIncomplete = frontier();
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* приватный режим */ }
     document.dispatchEvent(new CustomEvent('imperial:progress'));
   }
@@ -94,21 +110,22 @@
     const i = lessons.findIndex(l => !state.done[l.slug]);
     return i === -1 ? lessons.length : i;
   }
-  const lessonIndex = slug => lessons.findIndex(l => l.slug === slug);
+  const positions = new Map(lessons.map((lesson, i) => [lesson.slug, i]));
+  const lessonIndex = slug => positions.get(slug) ?? -1;
 
   const progress = {
     // Урок пройден, только если пройдены и все уроки до него: отметки, сделанные не по порядку
     // (например, сохранённые до появления правила), не засчитываются, пока до урока не дойдёшь
     isDone(slug) {
       const i = lessonIndex(slug);
-      return i === -1 ? Boolean(state.done[slug]) : i < frontier();
+      return i === -1 ? Boolean(state.done[slug]) : i < firstIncomplete;
     },
 
     // Уроки открываются строго по порядку: открыты пройденные и первый непройденный, дальше — замок.
     // Так модуль открывается только после сданного теста предыдущего. Справочник и инструменты открыты всегда.
     isLocked(slug) {
       const i = lessonIndex(slug);
-      return i !== -1 && i > frontier();
+      return i !== -1 && i > firstIncomplete;
     },
 
     // Модуль закрыт, пока закрыт его первый урок
@@ -182,7 +199,7 @@
       state = { done: {}, quiz: {} };
       // Вместе с прогрессом — всё личное: время на уроках, ФИО для сертификата, результаты тренажёра, расчёт зарплаты.
       // Иначе следующий сотрудник за этим же компьютером увидит чужие данные
-      [ACTIVITY_KEY, 'imperial-certificate', 'imperial-trainer', 'imperial-salary'].forEach(key => {
+      [ACTIVITY_KEY, 'imperial-certificate', 'imperial-trainer', 'imperial-salary', 'imperial-barcode'].forEach(key => {
         try { localStorage.removeItem(key); } catch (e) { /* ничего */ }
       });
       save();
@@ -223,6 +240,7 @@
   window.addEventListener('storage', e => {
     if (e.key !== KEY) return;
     state = load();
+    firstIncomplete = frontier();
     document.dispatchEvent(new CustomEvent('imperial:progress'));
   });
 
@@ -263,8 +281,18 @@
 
   const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  function shuffle(items) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
   window.Imperial = {
+    shuffle,
     site: SITE, root, home, url, certificateUrl, lessons, reference, tools, all,
-    currentSlug, current, progress, assignHeadingIds, estimateMinutes, escapeHtml, icon,
+    currentSlug, current, progress, assignHeadingIds, applySettings, estimateMinutes, escapeHtml, icon,
   };
 })();

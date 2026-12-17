@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
+<link rel="stylesheet" href="../styles/quiz.css">
 <script>
   (function () {
     var t = null;
@@ -52,10 +53,10 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Тест: основы</h1>
-<p class="lead">Восемь заданий по урокам модуля: Турбо ПВЗ, рабочая смена и работа с клиентами. Есть мини-игры — соединить пары, разложить по группам, смахнуть карточки. Для зачёта нужно выполнить правильно семь из восьми.</p>
+<p class="lead">Практика по урокам модуля: Турбо ПВЗ, рабочая смена и работа с клиентами. <span data-quiz-goal></span></p>
 
 <!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
-<div class="quiz" data-pass="80">
+<div class="quiz">
 
   <div class="quiz-q" data-answer="3">
     <p class="quiz-question">Клиент подходит к стойке. Как поступите?</p>
@@ -63,9 +64,9 @@
       <div class="quiz-chat-who">Клиент</div>
       <p>«Здравствуйте! Телефон сел, кода нет. Вот паспорт — заказ на Иванову Анну. Отдайте, пожалуйста, я очень спешу!»</p>
     </div>
-    <label class="quiz-option"><input> <span>Найти заказ по фамилии и выдать — паспорт ведь совпадает</span></label>
-    <label class="quiz-option"><input> <span>Сказать «Без кода не выдам» и перейти к следующему клиенту</span></label>
-    <label class="quiz-option"><input> <span>Вежливо объяснить, что заказ выдаётся только по коду, и предложить зарядить телефон или вернуться с кодом</span></label>
+    <label class="quiz-option"><input> <span>Сверить фамилию на этикетке с паспортом и выдать после сверки</span></label>
+    <label class="quiz-option"><input> <span>Сверить номер заказа из уведомления и выдать по совпадению</span></label>
+    <label class="quiz-option"><input> <span>Предложить зарядить телефон и открыть код получения</span></label>
     <p class="quiz-explain">Заказ выдаётся <b>только по коду</b> — ни паспорт, ни фамилия его не заменяют. Но отказ должен звучать как следующий шаг, а не как тупик. Клиент спешит и давит — именно в таких ситуациях нужно быть особенно внимательным.</p>
   </div>
 
@@ -106,13 +107,13 @@
       <span class="quiz-chip" data-bin="3">Порезать и вынести коробки</span>
       <span class="quiz-chip" data-bin="3">Убрать пустые тарники из перевозки</span>
     </div>
-    <p class="quiz-explain">Утро до 8:50 — технику включить, пункт осмотреть и <b>собрать ночные возвраты</b>, пока нет клиентов. Днём клиент в приоритете, а принятое — сразу в ячейку. Коробки и тарники — в чек-листе закрытия смены.</p>
+    <p class="quiz-explain">До открытия включите технику и осмотрите пункт. Ночные возвраты соберите до <span data-shift="returns"></span>. Днём клиент в приоритете, а принятое — сразу в ячейку. Коробки и тарники — в чек-листе закрытия смены.</p>
   </div>
 
-  <div class="quiz-q" data-type="input" data-format="time" data-answer="8:50">
+  <div class="quiz-q" data-type="input" data-format="time" data-answer-shift="arrival">
     <p class="quiz-question">До скольких нужно быть на пункте в начале смены?</p>
     <input class="quiz-input" type="text" placeholder="чч:мм" autocomplete="off" aria-label="Время прихода">
-    <p class="quiz-explain">Правильный ответ — <b>8:50</b>. И это время, когда вы уже на месте, а не когда подходите к двери. Первое дело утром — собрать возвраты, которые упали ночью.</p>
+    <p class="quiz-explain">Правильный ответ — <b><span data-shift="arrival"></span></b>. И это время, когда вы уже на месте, а не когда подходите к двери. Сначала подготовьте рабочее место, затем приступайте к ночным возвратам.</p>
   </div>
 
   <div class="quiz-q" data-type="swipe" data-labels="Не говорите|Скажите так">
@@ -129,10 +130,10 @@
   <div class="quiz-q" data-type="multi" data-answer="1,3,4,6,7">
     <p class="quiz-question">Конец смены. Что из этого должно быть сделано, прежде чем уйти домой?</p>
     <label class="quiz-option"><input> <span>Возвраты собраны</span></label>
-    <label class="quiz-option"><input> <span>Все заказы на складе выданы клиентам</span></label>
+    <label class="quiz-option"><input> <span>Пересчитаны все занятые ячейки</span></label>
     <label class="quiz-option"><input> <span>Коробки порезаны</span></label>
     <label class="quiz-option"><input> <span>Пункт чистый</span></label>
-    <label class="quiz-option"><input> <span>Проведена полная инвентаризация склада</span></label>
+    <label class="quiz-option"><input> <span>Напечатан список утренних возвратов</span></label>
     <label class="quiz-option"><input> <span>Пустые тарники в перевозке не висят</span></label>
     <label class="quiz-option"><input> <span>Обо всех потеряшках и прочих моментах сообщили в ТПС</span></label>
     <p class="quiz-explain">В чек-листе закрытия пять пунктов: возвраты, коробки, чистота, тарники и сообщение в ТПС. Выдать все заказы невозможно — они ждут своих клиентов, а полная инвентаризация — не ежедневная задача. Для зачёта нужно отметить все пять и ничего лишнего.</p>
@@ -145,6 +146,11 @@
     <div class="quiz-tf" data-answer="false">Товар можно положить в коробку на отправку, а отсканировать потом</div>
     <div class="quiz-tf" data-answer="true">Если не знаете ответа на вопрос клиента, лучше сказать «Сейчас уточню», чем придумать ответ</div>
     <p class="quiz-explain">Для системы существует только то, что прошло через сканер: <b>сначала скан — потом действие</b>. Проверить товар до завершения выдачи — право клиента. А честное «уточню» всегда лучше неверной информации.</p>
+  </div>
+
+  <div class="quiz-q" data-type="game" data-game="shelf">
+    <p class="quiz-question">Поиск на стеллаже</p>
+    <p class="quiz-explain"></p>
   </div>
 
   <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>
