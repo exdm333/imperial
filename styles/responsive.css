@@ -81,8 +81,7 @@
 }
 
 @media (max-width: 1023px) {
-  .topbar-actions .to-top { position: static; width: 44px; height: 44px; box-shadow: none; }
-  .topbar-actions .to-top:not(.is-shown) { display: none; }
+  .doc-page:has(.bottombar) .to-top { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .topbar::before { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .topbar-actions .search-trigger { max-width: 30vw; }
 }

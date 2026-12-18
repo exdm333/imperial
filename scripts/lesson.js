@@ -164,7 +164,7 @@
   });
 
   // ---------- «Урок пройден» ----------
-  if (!I || !page || page.reference || I.progress.isDone(page.slug)) return;
+  if (document.body.hasAttribute('data-mission') || !I || !page || page.reference || I.progress.isDone(page.slug)) return;
   function celebrate() {
     if (!I.progress.isDone(page.slug)) return;
     document.removeEventListener('imperial:progress', celebrate);

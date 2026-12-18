@@ -199,7 +199,7 @@
       state = { done: {}, quiz: {} };
       // Вместе с прогрессом — всё личное: время на уроках, ФИО для сертификата, результаты тренажёра, расчёт зарплаты.
       // Иначе следующий сотрудник за этим же компьютером увидит чужие данные
-      [ACTIVITY_KEY, 'imperial-certificate', 'imperial-trainer', 'imperial-salary', 'imperial-barcode'].forEach(key => {
+      [...lessons.map(l => 'imperial-mission:' + l.slug), ACTIVITY_KEY, 'imperial-certificate', 'imperial-trainer', 'imperial-salary', 'imperial-barcode'].forEach(key => {
         try { localStorage.removeItem(key); } catch (e) { /* ничего */ }
       });
       save();

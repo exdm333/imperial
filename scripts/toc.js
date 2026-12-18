@@ -37,7 +37,7 @@
     anchor.className = 'heading-anchor';
     anchor.href = '#' + h.id;
     anchor.setAttribute('aria-label', 'Ссылка на этот раздел');
-    anchor.textContent = '#';
+    anchor.innerHTML = I.icon('link');
     h.appendChild(anchor);
   });
 

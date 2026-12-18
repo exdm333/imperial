@@ -9,7 +9,9 @@
     ['hub.js', '[data-hub-modules]'], ['road.js', '.road'], ['climb.js', '[data-hub-modules]'],
     ['rules.js', '[data-hub-modules]'], ['scroll.js'], ['footer.js', '.footer'],
     ['certificate.js', '[data-certificate]'], ['lesson.js', '.doc-content', interactive],
-    ['reveal.js'], ['counter.js', '[data-count], [data-hub-modules], [data-certificate]'],
+    ...['intro', 'shift', 'lost', 'dialog', 'mastery'].map(pack =>
+      ['missions/' + pack + '.js', '[data-mission="' + pack + '"]']),
+    ['mission.js', '[data-mission]'], ['reveal.js'], ['counter.js', '[data-count], [data-hub-modules], [data-certificate]'],
     ['lightbox.js', '.shot-img'], ['checklist.js', '.checklist'], ['cells.js', '[data-cell-helper]'],
     ['vendor/qrcode.js', '[data-barcode]'], ['barcode.js', '[data-barcode]'],
     ['trainer.js', '[data-trainer]'], ['salary.js', '[data-salary]'], ['pwa.js'],

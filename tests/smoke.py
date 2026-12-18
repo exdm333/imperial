@@ -61,17 +61,21 @@ def check_site(browser, base):
     pages = page.evaluate('[...Imperial.all.map(p => p.slug), SITE.certificate.slug]')
     assert len(set(pages)) == len(pages)
     context.set_offline(True)
-    games = questions = 0
+    games = questions = missions = 0
     for slug in ['', *pages]:
         url = base + (f'pages/{slug}.html' if slug else '')
         response = page.goto(url)
         assert response.from_service_worker and page.url == url, slug
         assert page.evaluate('!!window.Imperial && !Imperial.locked'), slug
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), slug
+        assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), slug
         assert page.evaluate("""() => [...document.querySelectorAll('[data-shift]')].every(
           el => el.textContent && el.textContent === SITE.shift[el.dataset.shift]) &&
           [...document.querySelectorAll('[data-answer-shift]')].every(
           el => el.dataset.answer && el.dataset.answer === SITE.shift[el.dataset.answerShift])"""), slug
+        if page.evaluate('Imperial.current?.module && Imperial.current.type !== "quiz"'):
+            page.locator('#mission [data-stage]').wait_for(timeout=5000)
+            page.locator('.mission-art img').evaluate('el => el.decode()')
+            missions += 1
         if page.evaluate('Imperial.current?.type === "quiz"'):
             num = page.locator('.quiz-q').count()
             assert num and page.locator('[data-quiz-goal]').inner_text(), slug
@@ -90,7 +94,8 @@ def check_site(browser, base):
     page.evaluate("Imperial.openSearch('', SITE.shift.arrival)")
     page.wait_for_selector('.search-results a')
     assert not errors, errors
-    print(f'Офлайн открыто страниц — {len(pages) + 1}, вопросов — {questions}, новых игр — {games}.')
+    print(f'Офлайн открыто страниц — {len(pages) + 1}, игровых уроков — {missions}, '
+          f'вопросов — {questions}, мини-игр в тестах — {games}.')
     context.close()
 
 

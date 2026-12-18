@@ -2,14 +2,6 @@
 (function () {
   const bar = document.querySelector('.scroll-progress');
   const toTop = document.querySelector('.to-top');
-  const actions = document.querySelector('.topbar-actions');
-  if (toTop && actions) {
-    // На телефоне плавающая кнопка перекрывала ответы теста и поля инструментов.
-    const mobile = matchMedia('(max-width: 1023px)');
-    const place = () => mobile.matches ? actions.prepend(toTop) : document.body.append(toTop);
-    place();
-    mobile.addEventListener('change', place);
-  }
   let ticking = false;
 
   function update() {

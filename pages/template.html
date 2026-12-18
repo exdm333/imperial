@@ -22,10 +22,13 @@
 <script src="../scripts/main.js" defer></script>
 <!--
   ШАБЛОН НОВОЙ СТРАНИЦЫ
-  1. Скопируйте файл в pages/ под новым именем, например pages/returns.html
-  2. Добавьте строку в scripts/site-data.js:  { slug: 'returns', title: 'Возвраты', description: '…' }
-     — страница появится в меню, на главной, в поиске и в «назад / далее»
-  3. Поменяйте <title> и содержимое между метками СОДЕРЖИМОЕ / КОНЕЦ СОДЕРЖИМОГО
+  1. Скопируйте файл под новым именем, например pages/packing.html.
+  2. Добавьте запись в нужный раздел scripts/site-data.js с тем же slug, например 'packing'.
+  3. Поменяйте <title> и содержимое между метками СОДЕРЖИМОЕ / КОНЕЦ СОДЕРЖИМОГО.
+  4. Для игрового урока добавьте после main.css строку <link rel="stylesheet" href="../styles/mission.css">.
+     Замените открывающий тег body на <body class="doc-page" data-mission="shift" data-scene="packing">.
+     Добавьте сценарий packing в scripts/missions/shift.js по примеру из README.md.
+     Текст в article станет конспектом. Для страниц справочника этот шаг пропустите.
   Меню, оглавление, строку «Модуль · урок N из M» и кнопки внизу писать не нужно — они строятся сами.
 -->
 </head>

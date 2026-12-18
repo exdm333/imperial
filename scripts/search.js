@@ -166,6 +166,7 @@
     I.assignHeadingIds(article);
 
     let current = basicEntry(page);
+    if (doc.body.hasAttribute('data-mission')) current.url += '#notes';
     const sections = [current];
 
     [...article.children].forEach(el => {

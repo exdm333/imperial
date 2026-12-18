@@ -203,6 +203,7 @@
     if (!(e.ctrlKey || e.metaKey) || e.code !== 'KeyF' || e.shiftKey || e.altKey || document.activeElement === input) return;
     if (document.querySelector('.search-modal.is-open')) return;
     e.preventDefault();
+    if (I.showNotes) I.showNotes();
     input.focus({ preventScroll: true });
     input.select();
   });

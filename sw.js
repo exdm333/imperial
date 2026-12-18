@@ -1,5 +1,5 @@
 // Меняйте версию при публикации. До полной установки новой версии работает прежняя.
-const VERSION = 'v23';
+const VERSION = 'v24';
 const PREFIX = 'imperial-' + new URL(self.registration.scope).pathname + '-';
 const CACHE = PREFIX + VERSION;
 importScripts('scripts/site-data.js', 'scripts/main.js');
@@ -15,8 +15,9 @@ async function install() {
   const files = new Set([
     'index.html', 'manifest.webmanifest', 'scripts/main.js', ...self.scriptFiles,
     ...imports.map(m => 'styles/' + m[1]),
-    ...['hub', 'quiz', 'certificate', 'trainer', 'salary'].map(s => 'styles/' + s + '.css'),
+    ...['hub', 'mission', 'quiz', 'certificate', 'trainer', 'salary'].map(s => 'styles/' + s + '.css'),
     ...pages.map(p => 'pages/' + p.slug + '.html'),
+    ...['store', 'counter', 'desk', 'packing', 'rack', 'support', 'prize'].map(name => 'assets/missions/' + name + '.webp'),
     'assets/favicon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
     'assets/icons/maskable-512.png', 'assets/icons/apple-touch-icon.png',
     ...['main_page.webp', 'receiving_page.webp', 'order_pickup_page.webp',

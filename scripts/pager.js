@@ -1,10 +1,11 @@
 // «Назад / Далее» под текстом урока и нижняя панель на телефоне.
-// Урок отмечается пройденным, когда дочитан до конца (виден блок «Назад / Далее»).
+// В игровых уроках прогресс засчитывает mission.js после последнего задания.
 (function () {
   const I = window.Imperial;
   if (!I || !I.current) return;
 
   const page = I.current;
+  const game = document.body.hasAttribute('data-mission');
   const list = page.reference
     ? I.reference
     : page.tool
@@ -26,7 +27,7 @@
       const locked = I.progress.isLocked(next.slug);
       const opened = nextWasLocked && !locked;
       nextWasLocked = locked;
-      const why = page.type === 'quiz' ? 'Откроется, когда сдадите тест' : 'Откроется, когда дочитаете урок';
+      const why = page.type === 'quiz' ? 'Откроется, когда сдадите тест' : game ? 'Завершите игру' : 'Откроется, когда дочитаете урок';
       html += `<a class="pager-link pager-link--next${opened ? ' is-unlocked' : ''}" href="${I.url(next.slug)}">
         <small>${locked ? `${I.icon('lock')} ${why}` : `${opened ? I.icon('lock-open') : ''} Далее ${I.icon('arrow-right')}`}</small><b>${next.title}</b></a>`;
     } else {
@@ -46,7 +47,7 @@
     if (!status) return;
     const done = I.progress.isDone(page.slug);
     status.classList.toggle('is-done', done);
-    status.innerHTML = done ? `${I.icon('check')} Урок пройден` : 'Дочитайте до конца, чтобы урок засчитался';
+    status.innerHTML = done ? `${I.icon('check')} Урок пройден` : game ? 'Завершите все этапы игры, чтобы пройти урок' : 'Дочитайте до конца, чтобы урок засчитался';
   }
   updateStatus();
   document.addEventListener('imperial:progress', () => {
@@ -59,7 +60,7 @@
   });
 
   // Урок дочитан, когда блок «Назад / Далее» показался на экране
-  if (countsAsLesson && pager && !I.locked && !I.progress.isDone(page.slug)) {
+  if (!game && countsAsLesson && pager && !I.locked && !I.progress.isDone(page.slug)) {
     const checkRead = () => {
       if (pager.getBoundingClientRect().top > window.innerHeight * 0.85) return;
       I.progress.markDone(page.slug);
