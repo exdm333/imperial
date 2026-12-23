@@ -13,21 +13,22 @@
   content: ""; position: absolute; left: 0; top: -1px; width: 96px; height: 3px; border-radius: 2px;
   background: var(--gold); transform-origin: left;
 }
-html.js .doc-content > h2[data-reveal]::after { transform: scaleX(0); transition: transform 1s var(--ease-out) .2s; }
+html.js .doc-content > h2[data-reveal]::after { transform: scaleX(0); transition: transform var(--motion-slow) var(--motion-ease) 50ms; }
 html.js .doc-content > h2[data-reveal].is-visible::after { transform: none; }
 /* «Часть N из M» выезжает чуть раньше заголовка */
 html.js .doc-content > h2[data-reveal][data-chapter]::before {
-  opacity: 0; transform: translateX(-14px);
-  transition: opacity .6s var(--ease-out) .1s, transform .6s var(--ease-out) .1s;
+  opacity: 0; transform: translateX(-5px);
+  transition: opacity var(--motion), transform var(--motion) var(--motion-ease);
 }
 html.js .doc-content > h2[data-reveal].is-visible::before { opacity: 1; transform: none; }
 
-/* ---------- Номера шагов и значки карточек «выпрыгивают» вслед за блоком ---------- */
+/* ---------- Номера шагов и значки карточек появляются вслед за блоком ---------- */
 html.js .doc-content .steps[data-stagger] > li::before,
 html.js .doc-content [data-stagger] > .card .card-icon,
 html.js .doc-content .hacks[data-stagger] .hack-num {
-  opacity: 0; transform: scale(.4) rotate(-14deg);
-  transition: opacity .3s var(--ease-out) calc(var(--i, 0) * 90ms + 180ms), transform .6s var(--ease-spring) calc(var(--i, 0) * 90ms + 180ms);
+  opacity: 0; transform: scale(.92);
+  transition: opacity var(--motion), transform var(--motion-slow) var(--motion-ease);
+  transition-delay: calc(min(var(--i, 0), 6) * 24ms + 60ms);
 }
 html.js .doc-content .steps[data-stagger].is-visible > li::before,
 html.js .doc-content [data-stagger].is-visible > .card .card-icon,
@@ -35,9 +36,9 @@ html.js .doc-content .hacks[data-stagger].is-visible .hack-num { opacity: 1; tra
 
 /* ---------- Таблица: строки появляются по очереди (--r ставит scripts/lesson.js) ---------- */
 html.js .table-wrap[data-reveal] tbody tr {
-  opacity: 0; transform: translateY(10px);
-  transition: opacity .5s var(--ease-out), transform .5s var(--ease-out);
-  transition-delay: calc(var(--r, 0) * 80ms + 150ms);
+  opacity: 0; transform: translateY(4px);
+  transition: opacity var(--motion), transform var(--motion) var(--motion-ease);
+  transition-delay: calc(min(var(--r, 0), 6) * 24ms + 40ms);
 }
 html.js .table-wrap[data-reveal].is-visible tbody tr { opacity: 1; transform: none; }
 .table td { transition: background-color var(--dur-fast); }
@@ -56,7 +57,7 @@ html.js .table-wrap[data-reveal].is-visible tbody tr { opacity: 1; transform: no
 html.js .list--summary[data-stagger] > li::before,
 html.js .list--summary[data-stagger] > li::after {
   transform: scale(0);
-  transition: transform .5s var(--ease-spring) calc(var(--i, 0) * 90ms + 250ms);
+  transition: transform var(--motion) var(--motion-ease) calc(min(var(--i, 0), 6) * 24ms + 60ms);
 }
 html.js .list--summary[data-stagger].is-visible > li::before,
 html.js .list--summary[data-stagger].is-visible > li::after { transform: none; }
@@ -72,14 +73,13 @@ html.js .list--summary[data-stagger].is-visible > li::after { transform: none; }
   content: "\201C"; position: absolute; left: 20px; top: 10px;
   color: var(--gold); font-family: Georgia, "Times New Roman", serif; font-size: 80px; line-height: 1;
 }
-/* Кавычка «падает» на место с пружинкой */
-html.js .key-idea[data-reveal]::before { opacity: 0; transform: translateY(-18px) scale(.5); transition: opacity .4s var(--ease-out) .35s, transform .7s var(--ease-spring) .35s; }
+html.js .key-idea[data-reveal]::before { opacity: 0; transform: translateY(-6px); transition: opacity var(--motion), transform var(--motion-slow) var(--motion-ease); }
 html.js .key-idea[data-reveal].is-visible::before { opacity: 1; transform: none; }
 .key-idea::after {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 3px;
   background: var(--gold); transform-origin: top;
 }
-html.js .key-idea[data-reveal]::after { transform: scaleY(0); transition: transform .9s var(--ease-out) .25s; }
+html.js .key-idea[data-reveal]::after { transform: scaleY(0); transition: transform var(--motion-slow) var(--motion-ease); }
 html.js .key-idea[data-reveal].is-visible::after { transform: none; }
 .key-idea cite { display: block; margin-top: 10px; color: var(--muted); font-size: 14px; font-style: normal; font-weight: 600; }
 
@@ -100,13 +100,13 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
 
 /* Пока диалог ждёт своей очереди, место под реплики уже занято — текст ниже не прыгает */
 .chat.is-waiting .chat-line {
-  opacity: 0; transform: translateY(10px) scale(.94); transform-origin: left bottom;
-  transition: opacity .3s var(--ease-out), transform .5s var(--ease-spring);
+  opacity: 0; transform: translateY(5px) scale(.985); transform-origin: left bottom;
+  transition: opacity var(--motion-fast), transform var(--motion) var(--motion-ease);
 }
 .chat.is-waiting .chat-line--me { transform-origin: right bottom; }
 .chat.is-waiting .chat-line.is-typing,
 .chat.is-waiting .chat-line.is-shown { opacity: 1; transform: none; }
-.chat.is-waiting .chat-text, .chat.is-waiting .chat-who { transition: opacity .35s var(--ease-out); }
+.chat.is-waiting .chat-text, .chat.is-waiting .chat-who { transition: opacity var(--motion-fast) var(--motion-ease); }
 .chat.is-waiting .chat-line:not(.is-shown) .chat-text,
 .chat.is-waiting .chat-line:not(.is-shown) .chat-who { opacity: 0; }
 .chat.is-waiting .chat-line.is-typing:not(.is-shown) .chat-typing {
@@ -150,7 +150,7 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
 .quick-check.is-answered .quick-check-option:not(.is-correct):not(.is-wrong) { opacity: .55; }
 .quick-check .quick-check-option.is-correct {
   border-color: var(--success); background: color-mix(in srgb, var(--success) 14%, var(--bg));
-  animation: qc-pop .45s var(--ease-spring);
+  animation: qc-pop var(--motion) var(--motion-ease);
 }
 .quick-check-option.is-correct::before { border-color: var(--success); background: var(--success); box-shadow: inset 0 0 0 3px var(--bg); }
 .quick-check .quick-check-option.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--bg)); animation: shake .4s var(--ease-out); }
@@ -161,7 +161,7 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
 .qc-burst { position: absolute; left: 24px; top: 50%; width: 0; height: 0; pointer-events: none; }
 .qc-burst i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 .qc-burst i:nth-child(odd) { width: 5px; height: 5px; background: var(--success); }
-.quick-check.is-right .quick-check-head .icon { animation: pop .5s var(--ease-spring); }
+.quick-check.is-right .quick-check-head .icon { animation: ui-fade var(--motion); }
 .quick-check-explain {
   display: none; margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-sm);
   background: var(--surface-2); color: var(--text-soft); font-size: 15px;
@@ -173,7 +173,7 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
 .flashcard { perspective: 1000px; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .flashcard-inner {
   position: relative; display: grid; height: 100%; min-height: 148px;
-  transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.25, .5, 1);
+  transform-style: preserve-3d; transition: transform 420ms var(--motion-ease);
 }
 .flashcard.is-flipped .flashcard-inner { transform: rotateY(180deg); }
 .flashcard-face {
@@ -190,10 +190,6 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
   color: var(--text-soft); font-size: 15px;
 }
 .flashcard:focus-visible .flashcard-face { outline: 2px solid var(--gold); outline-offset: 2px; }
-/* Первая карточка чуть приоткрывается — подсказка, что её можно перевернуть */
-.flashcards.is-visible > .flashcard:first-child:not(.is-flipped) .flashcard-inner { animation: flash-peek 1.2s var(--ease-out) 1s; }
-@keyframes flash-peek { 0%, 100% { transform: none; } 35% { transform: rotateY(-28deg); } 65% { transform: rotateY(6deg); } }
-
 @media (hover: hover) {
   .quick-check-option:not(:disabled):hover { border-color: var(--accent-line); background: var(--surface); }
   .flashcard:hover .flashcard-inner { transform: rotateY(-7deg); }

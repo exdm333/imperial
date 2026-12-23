@@ -8,6 +8,13 @@
   const modules = $('[data-hub-modules]');
   const tests = $('[data-hub-tests]');
   const expand = $('[data-expand]');
+  const motion = ImperialUI.motion;
+  // Only the two panes change height. Keep the tab bar and its keyboard focus in place.
+  const panes = document.createElement('div');
+  if (modules && tests && modules.parentNode === tests.parentNode) {
+    modules.before(panes);
+    panes.append(modules, tests);
+  }
   const quizzes = I.lessons.filter(item => item.type === 'quiz');
   const words = (n, one, few, many) => {
     const digit = n % 10;
@@ -21,7 +28,7 @@
     const {done, total, percent} = I.progress.overall();
     const meter = $('.step-meter');
     meter.setAttribute('aria-valuenow', percent);
-    meter.innerHTML = I.lessons.map((_, i) => '<span' + (i < done ? ' class="done"' : '') + '></span>').join('');
+    meter.innerHTML = I.lessons.map((_, i) => '<span' + (i < done ? ' class="done" style="--step:' + i + '"' : '') + '></span>').join('');
     $('[data-hub-progress-text]').textContent = percent + '%';
     $('[data-hub-count]').textContent = 'Пройдено ' + done + ' из ' + total;
     $('[data-hub-time-left]').textContent = next ?
@@ -113,12 +120,17 @@
   }
   document.querySelectorAll('.course-switch button').forEach(button => {
     button.addEventListener('click', () => {
-      button.parentElement.querySelectorAll('button').forEach(tab => {
-        tab.setAttribute('aria-pressed', tab === button);
-        const pane = document.getElementById(tab.getAttribute('aria-controls'));
-        if (pane) pane.hidden = tab !== button;
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      const active = document.getElementById(button.getAttribute('aria-controls'));
+      motion.resize(panes, () => {
+        for (const tab of button.parentElement.querySelectorAll('button')) {
+          tab.setAttribute('aria-pressed', tab === button);
+          const pane = document.getElementById(tab.getAttribute('aria-controls'));
+          if (pane) pane.hidden = tab !== button;
+        }
+        if (expand) expand.hidden = modules.hidden;
       });
-      if (expand) expand.hidden = modules.hidden;
+      motion.enter(active);
     });
   });
   if (expand && modules) {
@@ -144,7 +156,7 @@
       nextTip.hidden = false;
       nextTip.onclick = () => {
         i = (i + 1) % tips.length;
-        tip.textContent = tips[i].textContent;
+        motion.swap(tip, () => { tip.textContent = tips[i].textContent; });
       };
     }
   }
@@ -155,7 +167,7 @@
     if (!row?.matches('details.course-module')) return;
     document.querySelector('[aria-controls="hub-modules"]')?.click();
     row.open = true;
-    row.scrollIntoView({block:'start', behavior:'instant'});
+    row.scrollIntoView({block:'start'});
   }
   openModule();
   window.addEventListener('hashchange', openModule);

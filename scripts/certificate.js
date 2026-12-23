@@ -348,6 +348,9 @@
     const titleEl = root.querySelector('[data-praise-title]');
     const textEl = root.querySelector('[data-praise-text]');
 
+    const printedName = sheetEl.querySelector('.cert-name');
+    const printedNumber = sheetEl.querySelector('.cert-no b');
+
     // final — поле покинули или нажали «Распечатать»: тогда приводим ФИО в порядок, показываем ошибку и сохраняем
     function apply(value, final) {
       const err = nameError(value);
@@ -355,7 +358,11 @@
       if (final && !err) input.value = name;
       error.textContent = final && value.trim() ? err : '';
       input.setAttribute('aria-invalid', String(Boolean(final && err && value.trim())));
-      sheetEl.innerHTML = sheet(name, s);
+      // При наборе обновляем только переменные строки — печать и рамка остаются на месте.
+      printedName.textContent = name || 'Фамилия Имя Отчество';
+      printedName.classList.toggle('is-empty', !name);
+      printedName.classList.toggle('is-long', name.length > 34);
+      printedNumber.textContent = certNumber(name, s);
       const pr = praise(s, name);
       titleEl.textContent = pr.title;
       textEl.textContent = pr.text;
@@ -380,7 +387,7 @@
     });
 
     // Поздравляем один раз на каждое прохождение
-    if (saved.celebrated !== s.finished && I.confetti) {
+    if (saved.celebrated !== s.finished && I.confetti && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTimeout(I.confetti, 700);
       store({ celebrated: s.finished });
     }

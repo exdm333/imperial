@@ -70,3 +70,16 @@
   :is(.checklist,.salary-duty,.quiz-option) input[data-slot] { appearance: auto; }
   [data-slot="toggle-group"] input:checked + [data-slot="toggle"] { outline: 2px solid Highlight; }
 }
+
+/* Новые результаты появляются один раз, сохранившиеся элементы не мигают при вводе. */
+.glossary-groups .glossary-group, .barcode-result .barcode-card { animation: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .glossary-item, .glossary-empty { animation: ui-fade var(--motion-fast) var(--motion-ease); }
+  .barcode-result .barcode-card { animation: ui-enter var(--motion) var(--motion-ease); }
+  .barcode-empty, .barcode-count:not(:empty) { animation: ui-fade var(--motion-fast); }
+  .checklist-bar .progress-fill { transition: width var(--motion) var(--motion-ease); }
+  .checklist input + span { transition: color var(--motion-fast), text-decoration-color var(--motion-fast); }
+  :is(.checklist,.salary-duty,.quiz-option) input[data-slot]:checked::after {
+    animation: ui-fade var(--motion-fast) var(--motion-ease);
+  }
+}

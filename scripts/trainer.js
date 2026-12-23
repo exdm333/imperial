@@ -518,12 +518,23 @@
   const step = () => run.scenario.steps[run.index];
   const smooth = () => (reduceMotion.matches ? 'auto' : 'smooth');
 
+  let celebration;
+  function showView(html, init) {
+    clearTimeout(celebration);
+    const render = () => {
+      root.innerHTML = html;
+      init?.();
+    };
+    if (root.firstElementChild) ImperialUI.motion.swap(root, render);
+    else render();
+  }
+
   // ---------- Список сценариев ----------
   function showMenu() {
     run = null;
     const best = loadBest();
     const passed = SCENARIOS.filter(s => best[s.id]).length;
-    root.innerHTML = `
+    showView(`
       <div class="trainer-menu">
         <div class="trainer-menu-head">
           <b>Выберите сценарий</b>
@@ -544,7 +555,7 @@
             <span class="trainer-card-go" aria-hidden="true">${I.icon('arrow-right')}</span>
           </button></li>`;
         }).join('')}</ul>
-      </div>`;
+      </div>`);
   }
 
   // ---------- Прохождение ----------
@@ -557,7 +568,7 @@
         items: scenario.order.items.map(item => Object.assign({ state: 'wait' }, item)),
       }),
     };
-    root.innerHTML = `
+    showView(`
       <div class="trainer-play">
         <div class="trainer-head">
           <span class="trainer-head-icon" aria-hidden="true">${I.icon(scenario.icon)}</span>
@@ -574,9 +585,10 @@
           </div>
         </div>
         <div class="trainer-task" data-t-task></div>
-      </div>`;
-    renderScreen();
-    enterStep();
+      </div>`, () => {
+      renderScreen();
+      enterStep();
+    });
     reveal();
   }
 
@@ -618,11 +630,8 @@
     }
     if (html === run.screen) return;
     run.screen = html;
-    el.innerHTML = html;
-    if (!flash) return;
-    el.classList.remove('is-updated');
-    void el.offsetWidth; // перезапуск анимации
-    el.classList.add('is-updated');
+    if (flash) ImperialUI.motion.swap(el, () => { el.innerHTML = html; });
+    else el.innerHTML = html;
   }
 
   // Реплики: клиент, вы и «что происходит» (who: 'client' | 'me' | 'note')
@@ -687,12 +696,11 @@
 
   function feedback(kind, text) {
     const el = part('feedback');
-    el.className = 'trainer-feedback is-' + kind;
-    el.innerHTML = `${I.icon(FEEDBACK_ICON[kind])}<span>${esc(text)}</span>`;
-    el.hidden = false;
-    el.style.animation = 'none';
-    void el.offsetWidth; // перезапуск анимации
-    el.style.animation = '';
+    ImperialUI.motion.swap(el, () => {
+      el.className = 'trainer-feedback is-' + kind;
+      el.innerHTML = `${I.icon(FEEDBACK_ICON[kind])}<span>${esc(text)}</span>`;
+      el.hidden = false;
+    });
   }
 
   // Что показать в разборе ошибок: вопрос, верное действие и почему
@@ -735,6 +743,7 @@
     const next = part('next');
     next.innerHTML = `<button class="btn btn--gold" data-slot="button" data-variant="default" data-size="default" type="button" data-act="next">${last ? 'К итогам' : 'Дальше'} <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></button>`;
     next.hidden = false;
+    ImperialUI.motion.enter(next);
     next.firstElementChild.focus({ preventScroll: true });
     reveal();
   }
@@ -793,9 +802,13 @@
       showResult();
       return;
     }
-    enterStep();
-    part('task').querySelector('.trainer-ask').focus({ preventScroll: true });
-    reveal();
+    const task = part('task');
+    ImperialUI.motion.swap(task, () => {
+      enterStep();
+      task.querySelector('.trainer-ask').focus({ preventScroll: true });
+      // Прокрутку рассчитываем по конечной высоте до запуска перехода.
+      reveal();
+    });
   }
 
   // Реплика клиента и задание должны быть на экране: под верхней панелью и над нижней (телефон)
@@ -844,7 +857,7 @@
         </li>`;
     }).join('');
 
-    root.innerHTML = `
+    showView(`
       <div class="trainer-result${mistakes ? '' : ' is-clean'}">
         <div class="trainer-result-icon" aria-hidden="true">${I.icon(mistakes ? 'target' : 'check')}</div>
         <p class="trainer-result-eyebrow">${esc(scenario.title)}</p>
@@ -863,11 +876,11 @@
           <button data-slot="button" data-size="default" data-variant="${following ? 'outline' : 'default'}" class="btn ${following ? 'btn--ghost' : 'btn--gold'}" type="button" data-scenario="${scenario.id}">${I.icon('undo')} Пройти ещё раз</button>
           <button class="btn btn--ghost" data-slot="button" data-variant="ghost" data-size="default" type="button" data-act="menu">Все сценарии</button>
         </div>
-      </div>`;
+      </div>`);
     if (I.decorateLocks) I.decorateLocks(root);
     root.querySelector('.trainer-result-title').focus({ preventScroll: true });
     reveal();
-    if (!mistakes && I.confetti) setTimeout(I.confetti, 300);
+    if (!mistakes && I.confetti && !reduceMotion.matches) celebration = setTimeout(I.confetti, 300);
   }
 
   // Выход посреди сценария — с подтверждением (текст — SITE.messages.trainerExit)

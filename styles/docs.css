@@ -66,7 +66,7 @@
 
 /* ---------- Текст урока ---------- */
 .doc-main { min-width: 0; padding: clamp(28px, 5vw, 56px) clamp(16px, 5vw, 64px) 96px; }
-.doc-content { max-width: var(--doc-w); margin-inline: auto; animation: fade-up .6s var(--ease-out) both; }
+.doc-content { max-width: var(--doc-w); margin-inline: auto; }
 
 .doc-eyebrow {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 14px;
@@ -170,17 +170,17 @@
     padding-bottom: calc(32px + env(safe-area-inset-bottom));
     background: var(--bg); box-shadow: var(--shadow);
     transform: translateX(-100%); visibility: hidden;
-    transition: transform .4s var(--ease-out), visibility 0s linear .4s;
+    transition: transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
     view-transition-name: none;
   }
-  html.sidebar-open .sidebar { transform: none; visibility: visible; transition: transform .4s var(--ease-out); }
+  html.sidebar-open .sidebar { transform: none; visibility: visible; transition: transform var(--dur-slow) var(--ease-out); }
   html.sidebar-open { overflow: hidden; }
 
   .sidebar-backdrop {
     display: block; position: fixed; z-index: 44; inset: 0;
     top: calc(var(--topbar-h) + env(safe-area-inset-top));
     background: var(--overlay); opacity: 0; pointer-events: none;
-    transition: opacity .4s var(--ease-out);
+    transition: opacity var(--dur-slow) var(--ease-out);
   }
   html.sidebar-open .sidebar-backdrop { opacity: 1; pointer-events: auto; }
 

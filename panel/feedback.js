@@ -6,6 +6,22 @@
   };
 
   const {slot} = window.ImperialUI;
+  // Only delay DOM cleanup. Native close(), focus and the user's answer take
+  // effect immediately, even when animations are disabled or interrupted.
+  function afterExit(element, cleanup) {
+    const exit = element.getAnimations().find(animation => animation.transitionProperty === 'display');
+    if (exit) exit.finished.then(cleanup, cleanup);
+    else cleanup();
+  }
+
+  const accountDialog = document.getElementById('account-dialog');
+  accountDialog?.addEventListener('close', () => {
+    if (accountDialog.open) return;
+    const content = accountDialog.firstChild;
+    afterExit(accountDialog, () => {
+      if (!accountDialog.open && accountDialog.firstChild === content) accountDialog.replaceChildren();
+    });
+  });
 
   function symbol({type, icon}) {
     // Older course messages use the names of the Lucide masks in styles/icons.css.
@@ -47,6 +63,7 @@
   // Only one modal can require an answer at a time. Native dialogs keep the
   // background inert and handle keyboard focus, including when nested in a form.
   let queue = Promise.resolve();
+  let serial = 0;
   function dialog(options, withCancel) {
     const result = queue.then(() => new Promise(resolve => {
       const {title, text, type, confirm, cancel, button: label, size} = options;
@@ -60,12 +77,12 @@
       const media = slot('div', 'alert-dialog-media');
       media.append(symbol(options));
       const heading = slot('h2', 'alert-dialog-title', title || 'Подтверждение');
-      heading.id = 'imperial-alert-title';
+      heading.id = 'imperial-alert-title-' + ++serial;
       box.setAttribute('aria-labelledby', heading.id);
       header.append(media, heading);
       if (text) {
         const description = slot('p', 'alert-dialog-description', text);
-        description.id = 'imperial-alert-description';
+        description.id = 'imperial-alert-description-' + serial;
         box.setAttribute('aria-describedby', description.id);
         header.append(description);
       }
@@ -86,7 +103,9 @@
       // Do not trigger keyboard shortcuts on the page behind the dialog.
       box.onkeydown = event => event.stopPropagation();
       box.onclose = () => {
-        box.remove();
+        box.inert = true;
+        box.setAttribute('aria-hidden', 'true');
+        afterExit(box, () => box.remove());
         if (opener?.isConnected) opener.focus({preventScroll: true});
         resolve(box.returnValue === 'confirm');
       };
@@ -126,6 +145,7 @@
     element.onpointerdown = event => {
       if (!event.isPrimary || event.pointerType === 'mouse' || event.target.closest('a,button')) return;
       drag = {id:event.pointerId, x:event.clientX};
+      element.dataset.dragging = '';
       element.setPointerCapture(drag.id);
     };
     element.onpointermove = event => {
@@ -137,8 +157,11 @@
     element.onpointerup = element.onpointercancel = event => {
       if (drag?.id !== event.pointerId) return;
       const dismiss = event.type === 'pointerup' && Math.abs(event.clientX - drag.x) > 90;
+      const direction = Math.sign(event.clientX - drag.x);
       drag = null;
-      element.style.translate = element.style.opacity = '';
+      delete element.dataset.dragging;
+      element.style.translate = dismiss && !reduced.matches ? direction * 110 + '%' : '';
+      element.style.opacity = '';
       if (dismiss) close();
       else resume();
     };
@@ -153,17 +176,21 @@
     const {id, action, href, onAction, onClose, duration = 5000, type} = options;
     if (!stack.isConnected) document.body.append(stack);
     if (id) {
-      for (const entry of visible) if (entry.id === id) entry.remove();
+      for (const entry of visible) if (entry.id === id) entry.remove(true);
     }
     // Replacement and eviction must not mark unread course announcements as seen.
     if (visible.size === 3) visible.values().next().value.remove();
     const element = alert(document.createElement('div'), options);
     if (id) element.dataset.toastId = id;
     if (type !== 'danger' && type !== 'warning') element.setAttribute('role', 'status');
-    const entry = {id, remove() {
+    const entry = {id, remove(immediate = false) {
       timer?.cancel();
       visible.delete(entry);
-      element.remove();
+      if (immediate) return element.remove();
+      element.inert = true;
+      element.hidden = true;
+      delete element.dataset.toastId;
+      afterExit(element, () => element.remove());
     }};
     function close() {
       if (!visible.has(entry)) return;

@@ -206,14 +206,16 @@
 
     const schedule = `
       <div class="salary-section" role="group" aria-label="График">${title('График', 'per-month')}${pills('schedule', CFG.schedules.concat(OWN_SCHEDULES), 'График работы')}
-        <div class="salary-sub" data-sub="cycle">${stepper('work', 'Рабочих дней подряд')}<span>рабочих через</span>${stepper('rest', 'Выходных дней подряд')}<span>выходных</span>
+        <div class="salary-schedule">
+          <div class="salary-sub" data-sub="cycle">${stepper('work', 'Рабочих дней подряд')}<span>рабочих через</span>${stepper('rest', 'Выходных дней подряд')}<span>выходных</span>
+          </div>
+          <div class="salary-sub salary-days" data-slot="toggle-group" data-sub="days" role="group" aria-label="Рабочие дни недели">
+            ${DAYS.map((d, i) => `<label><input type="checkbox" data-day="${i}"><span data-slot="toggle" data-variant="outline" data-size="default">${d}</span></label>`).join('')}
+          </div>
+          <div class="salary-sub" data-sub="month">${stepper('monthShifts', 'Смен в месяц')}<span>смен в месяц</span>
+          </div>
+          <small class="salary-hint" data-out="schedule-hint"></small>
         </div>
-        <div class="salary-sub salary-days" data-slot="toggle-group" data-sub="days" role="group" aria-label="Рабочие дни недели">
-          ${DAYS.map((d, i) => `<label><input type="checkbox" data-day="${i}"><span data-slot="toggle" data-variant="outline" data-size="default">${d}</span></label>`).join('')}
-        </div>
-        <div class="salary-sub" data-sub="month">${stepper('monthShifts', 'Смен в месяц')}<span>смен в месяц</span>
-        </div>
-        <small class="salary-hint" data-out="schedule-hint"></small>
       </div>`;
 
     const result = `
@@ -320,6 +322,7 @@
       : `${head} По графику — ${shiftsText(month.shifts)}, до цели не хватает ${money(state.goal - month.net)}.`;
   }
 
+  let shownPeriod, shownSchedule;
   function update() {
     const r = calc();
     const P = r.periods;
@@ -345,16 +348,25 @@
       find('[data-all]').hidden = !state.missed.length;
     }
 
-    each('[data-sub]', el => { el.hidden = el.dataset.sub !== state.schedule; });
     out('per-month', `${shiftsText(P.month.shifts)} в месяц`);
-    out('schedule-hint', `В среднем ${shiftsText(P.week.shifts)} в неделю и ${shiftsText(P.year.shifts)} в год.`);
+    const schedule = () => {
+      each('[data-sub]', el => { el.hidden = el.dataset.sub !== state.schedule; });
+      out('schedule-hint', `В среднем ${shiftsText(P.week.shifts)} в неделю и ${shiftsText(P.year.shifts)} в год.`);
+    };
+    if (shownSchedule && shownSchedule !== state.schedule) ImperialUI.motion.swap(find('.salary-schedule'), schedule);
+    else schedule();
+    shownSchedule = state.schedule;
 
     PERIODS.forEach(({ id }) => {
       out('net-' + id, money(P[id].net));
       out('sub-' + id, id === 'shift' ? `${hoursText(state.hours)} · ${num(r.percent)}%` : shiftsText(P[id].shifts));
       find(`[data-period="${id}"]`).setAttribute('aria-pressed', String(id === state.period));
     });
-    out('receipt', receiptHtml(r));
+    // При вводе ставки обновляем числа сразу. Плавно меняем сам расчёт лишь при смене периода.
+    const receipt = () => out('receipt', receiptHtml(r));
+    if (shownPeriod && shownPeriod !== state.period) ImperialUI.motion.swap(find('[data-out="receipt"]'), receipt);
+    else receipt();
+    shownPeriod = state.period;
     out('insight', insightHtml(r));
     out('goal', goalHtml(r));
     save();

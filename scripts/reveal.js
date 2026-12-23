@@ -1,7 +1,7 @@
 // Появление блоков при прокрутке: [data-reveal] и [data-stagger] (см. styles/animations.css)
 (function () {
-  const STEP_MS = 90;      // задержка между элементами в [data-stagger]
-  const DURATION_MS = 600; // длительность появления одного элемента
+  const STEP_MS = 45;      // задержка между элементами в [data-stagger]
+  const DURATION_MS = 320; // длительность появления одного элемента
 
   const items = document.querySelectorAll('[data-reveal], [data-stagger]');
 
@@ -31,7 +31,7 @@
       observer.unobserve(entry.target);
     });
   // threshold 0: высокие блоки (карточки столбиком на телефоне) не добирали до доли видимости
-  }, { threshold: 0, rootMargin: '0px 0px 160px 0px' });
+  }, { threshold: 0, rootMargin: '0px 0px 32px 0px' });
 
   items.forEach(el => observer.observe(el));
 

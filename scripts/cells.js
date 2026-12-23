@@ -36,19 +36,26 @@
     input.dataset.slot = 'input';
     const out = box.querySelector('[data-cell-result]');
 
+    let previous;
+    function show(html) {
+      if (previous === html) return;
+      previous = html;
+      ImperialUI.motion.swap(out, () => { out.innerHTML = html; });
+    }
+
     function render() {
       const raw = input.value.trim();
       if (!/^\d{1,5}$/.test(raw) || !parseInt(raw, 10)) {
-        out.innerHTML = '<p class="muted">Введите номер ячейки цифрами, например 233.</p>';
+        show('<p class="muted">Введите номер ячейки цифрами, например 233.</p>');
         return;
       }
       const value = String(parseInt(raw, 10)); // «033» — это ячейка 33
       // Значения — только цифры, поэтому вставка через innerHTML безопасна
-      out.innerHTML = variants(value).map(([title, list]) => `
+      show(variants(value).map(([title, list]) => `
         <div class="cell-group">
           <div class="cell-group-title">${title}</div>
           <div class="cell-chips">${list.map(v => `<span class="cell-chip" data-slot="badge" data-variant="secondary">${v}</span>`).join('')}</div>
-        </div>`).join('');
+        </div>`).join(''));
     }
 
     input.addEventListener('input', render);

@@ -266,12 +266,27 @@ function activityChart(data) {
   }).join(' ');
   const labels = Array.from({length:7}, (_, i) => Math.round(i * (daysCount - 1) / 6));
   const diff = data[metric] - data['previous_' + metric];
-  box.innerHTML = `<div class="bar"><h2>Активность</h2>
+  if (!box.firstElementChild) {
+    box.innerHTML = `<div class="bar"><h2>Активность</h2>
       <div data-slot="button-group" aria-label="Метрика" role="group">
-        <button type="button" ${buttonAttrs('outline','sm')} data-metric="logins" aria-pressed="${metric === 'logins'}">Входы</button>
-        <button type="button" ${buttonAttrs('outline','sm')} data-metric="users" aria-pressed="${metric === 'users'}">Пользователи</button>
+        <button type="button" ${buttonAttrs('outline','sm')} data-metric="logins">Входы</button>
+        <button type="button" ${buttonAttrs('outline','sm')} data-metric="users">Пользователи</button>
       </div>
-    </div>
+    </div><div class="series"></div>`;
+    box.querySelectorAll('[data-metric]').forEach(button => button.onclick = () => {
+      if (metric === button.dataset.metric) return;
+      metric = button.dataset.metric;
+      activityChart(data);
+    });
+  }
+  for (const button of box.querySelectorAll('[data-metric]')) {
+    button.setAttribute('aria-pressed', String(metric === button.dataset.metric));
+  }
+  // Both metrics have the same number of Bézier segments. Interpolate
+  // from the displayed curve, even if a previous transition is mid-flight.
+  const previous = Array.from(box.querySelectorAll('.plot path'), path => getComputedStyle(path).d);
+  const previousY = box.querySelector('.end-point')?.style.top;
+  box.querySelector('.series').innerHTML = `
     <div class="chart-total"><strong>${displayNumber(data[metric])}</strong>
       <small><b>${diff > 0 ? '+' : ''}${displayNumber(diff)}</b> к предыдущему периоду</small>
     </div>
@@ -288,24 +303,26 @@ function activityChart(data) {
       </svg>
       <div class="axis">${labels.map(i => `<span style="left:${x(i)}%">${dayLabel(records[i].date)}</span>`).join('')}</div>
       <span class="end-point" style="top:${y(daysCount - 1)}%"></span>
-      <div class="guide" hidden><span></span></div>
-      <div class="tooltip" hidden></div>
+      <div class="guide" aria-hidden="true"><span></span></div>
+      <div class="tooltip" aria-hidden="true"></div>
     </div>`;
-  box.querySelectorAll('[data-metric]').forEach(button => button.onclick = () => {
-    metric = button.dataset.metric;
-    activityChart(data);
-    box.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-  });
   const plot = box.querySelector('.plot');
+  if (previous.length && previous.every(Boolean)) {
+    plot.dataset.morph = '';
+    plot.querySelectorAll('path').forEach((path, i) => path.style.setProperty('--previous-path', previous[i]));
+    plot.style.setProperty('--previous-y', previousY);
+  }
   const guide = plot.querySelector('.guide');
   const tooltip = plot.querySelector('.tooltip');
-  let index = daysCount - 1;
+  let index = -1;
   function show(i, visible = true) {
-    index = Math.max(0, Math.min(i, daysCount - 1));
+    const next = Math.max(0, Math.min(i, daysCount - 1));
+    if (next === index && tooltip.ariaHidden === String(!visible)) return;
+    index = next;
     const point = records[index];
     plot.setAttribute('aria-valuenow', index + 1);
     plot.setAttribute('aria-valuetext', `${dayLabel(point.date,'long')}. Входов — ${point.logins}. Пользователей — ${point.users}`);
-    guide.hidden = tooltip.hidden = !visible;
+    guide.ariaHidden = tooltip.ariaHidden = String(!visible);
     guide.style.left = x(index) + '%';
     guide.firstElementChild.style.top = y(index) + '%';
     tooltip.style.left = x(index) + '%';
@@ -314,7 +331,7 @@ function activityChart(data) {
       <span>Входы <b>${displayNumber(point.logins)}</b></span>
       <span>Пользователи <b>${displayNumber(point.users)}</b></span>`;
   }
-  show(index, false);
+  show(daysCount - 1, false);
   plot.onfocus = () => show(index);
   plot.onblur = plot.onpointerleave = () => show(index, false);
   plot.onpointerdown = plot.onpointermove = event => {
@@ -357,8 +374,12 @@ function deviceChart({devices, logins}) {
   const label = box.querySelector('small');
   function highlight(index) {
     const item = devices[index];
-    total.textContent = item ? (item.count / logins).toLocaleString('ru-RU',{style:'percent',maximumFractionDigits:1}) : displayNumber(logins);
-    label.textContent = item?.label ?? 'Всего входов';
+    const next = item?.label ?? 'Всего входов';
+    if (label.textContent === next) return;
+    ImperialUI.motion.swap(total.parentElement, () => {
+      total.textContent = item ? (item.count / logins).toLocaleString('ru-RU',{style:'percent',maximumFractionDigits:1}) : displayNumber(logins);
+      label.textContent = next;
+    });
     for (const arc of arcsList) arc.style.opacity = !item || arc.dataset.slice === index ? '1' : '.22';
   }
   highlight();
@@ -408,7 +429,8 @@ function overview(stats) {
       const result = await request(ADMIN + 'stats?days=' + period.value);
       if (!period.isConnected) return;
       days = Number(period.value);
-      draw(result.analytics);
+      ImperialUI.motion.swap($('#charts'), () => draw(result.analytics));
+      ImperialUI.motion.enter($('#dates'));
     } catch (error) {
       period.value = days;
       if (period.isConnected) notice('Не удалось обновить графики', 'danger', error.message);
@@ -429,7 +451,7 @@ function users(list) {
       ], showUser);
   }
   show('');
-  $('.search input').oninput = e => show(e.target.value.trim().toLowerCase());
+  $('.search input').oninput = e => ImperialUI.motion.swap($('#records'), () => show(e.target.value.trim().toLowerCase()));
 }
 
 function sessions(list, data, filter, start) {
@@ -465,8 +487,9 @@ function pages(list) {
       ${icon('file-text')}<b>${esc(p.title)}</b><span data-slot="badge" data-variant="secondary">${esc(p.group)}</span>${icon('pencil')}</a>`).join('') || empty('Нет подходящих страниц');
     icons();
   }
-  $('.search input').oninput = show;
-  $('#group').onchange = show;
+  const filter = () => ImperialUI.motion.swap($('#records'), show);
+  $('.search input').oninput = filter;
+  $('#group').onchange = filter;
   show();
 }
 
@@ -601,7 +624,7 @@ function catalog({data, version}, initial) {
     <div hidden class="error"></div>
     <label>Раздел<select id="field">${Object.keys(data).map(key =>
       `<option value="${esc(key)}">${esc(sections[key] || key)}</option>`).join('')}</select></label>
-    <p id="field-hint" class="hint"></p><label id="json"></label></form>`;
+    <div class="stack" id="catalog-section"><p id="field-hint" class="hint"></p><label id="json"></label></div></form>`;
   const entries = new Map(Object.entries(data).map(([k, v]) => [k, JSON.stringify(v, null, 2)]));
   const select = $('#field');
   if (entries.has(initial)) select.value = initial;
@@ -616,7 +639,7 @@ function catalog({data, version}, initial) {
   }
   show();
   select.oninput = e => e.stopPropagation();
-  select.onchange = show;
+  select.onchange = () => ImperialUI.motion.swap($('#catalog-section'), show);
   bindEditor('catalog', version, () => {
     const result = {};
     for (const [k,v] of entries) {
@@ -670,15 +693,22 @@ async function render() {
   }
   if (mobileNav.matches) setNav(false);
   dialog.close();
-  window.scrollTo(0,0);
-  document.title = heading + ' · Панель управления';
-  $('h1').textContent = heading;
-  $('#eyebrow').hidden = key !== 'overview';
-  $('#eyebrow').textContent = new Date().toLocaleDateString('ru-RU', {
-    weekday:'long', day:'numeric', month:'long', year:'numeric'
-  });
-  actions.innerHTML = '';
-  view.innerHTML = '<div class="empty">Загрузка…</div>';
+  // Keep the current layout until the matching response arrives. Older
+  // responses cannot replace a newer route, even during a rapid tab switch.
+  const focused = document.activeElement.id;
+  view.inert = actions.inert = true;
+  view.setAttribute('aria-busy', 'true');
+  function openPage(title, login) {
+    window.scrollTo(0,0);
+    document.title = title ? title + ' · Материалы' : heading + ' · Панель управления';
+    $('h1').textContent = heading;
+    $('#eyebrow').hidden = key !== 'overview';
+    $('#eyebrow').textContent = new Date().toLocaleDateString('ru-RU', {
+      weekday:'long', day:'numeric', month:'long', year:'numeric'
+    });
+    actions.replaceChildren();
+    updateTrail(key, tabs, title, login);
+  }
   try {
     const filter = /^\d+$/.test(param) ? param : '';
     const offset = Number(new URLSearchParams(query).get('offset')) || 0;
@@ -692,8 +722,7 @@ async function render() {
     if (page !== pageNumber) return;
     const title = key === 'pages' && param ? data.title : '';
     const login = key === 'sessions' && filter ? data[0].find(user => String(user.id) === filter)?.login : '';
-    updateTrail(key, tabs, title, login);
-    if (title) document.title = title + ' · Материалы';
+    openPage(title, login);
     if (key === 'overview' || key === 'users') {
       actions.innerHTML = refresh + create;
       $('#create').onclick = () => userForm();
@@ -708,12 +737,23 @@ async function render() {
     icons();
   } catch (error) {
     if (page !== pageNumber) return;
-    updateTrail(key, tabs);
+    openPage();
     actions.innerHTML = refresh;
     $('#refresh').onclick = render;
     view.innerHTML = '<div class="error"></div>';
     showError(view.firstElementChild, 'Не удалось загрузить раздел', error);
     icons();
+  } finally {
+    if (page === pageNumber) {
+      view.removeAttribute('aria-busy');
+      view.inert = actions.inert = false;
+      ImperialUI.motion.enter($('main > header'));
+      ImperialUI.motion.enter(view);
+      if (page > 1 && document.activeElement === document.body) {
+        const target = ['refresh', 'filter'].includes(focused) && document.getElementById(focused);
+        (target || $('h1')).focus({preventScroll:true});
+      }
+    }
   }
 }
 
@@ -725,12 +765,16 @@ function setNav(open) {
   $('main').inert = $('.top').inert = open && mobileNav.matches;
 }
 function toggleNav() {
+  document.body.classList.add('nav-motion');
   const open = !document.body.classList.contains('nav-open');
   setNav(open);
   if (mobileNav.matches) (open ? $('#sidebar nav [aria-current]') : $('#toggle-nav'))?.focus();
 }
 setNav(!mobileNav.matches);
-mobileNav.onchange = () => setNav(!mobileNav.matches);
+mobileNav.onchange = () => {
+  document.body.classList.remove('nav-motion');
+  setNav(!mobileNav.matches);
+};
 $('#toggle-nav').onclick = $('#close-nav').onclick = $('.backdrop').onclick = toggleNav;
 $('#sidebar').onclick = event => {
   if (mobileNav.matches && event.target.closest('a')) setNav(false);
@@ -767,7 +811,6 @@ window.addEventListener('beforeunload', e => {
   e.returnValue = true;
 });
 window.addEventListener('hashchange', render);
-dialog.addEventListener('close', () => { if (!dialog.open) dialog.replaceChildren(); });
 function setBrand(value) {
   const words = value.trim().split(/\s+/);
   const accent = words.length > 1 ? words.pop() : '';

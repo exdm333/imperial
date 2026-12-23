@@ -53,12 +53,13 @@
   bottom: calc(var(--alert-bottom, 16px) + env(safe-area-inset-bottom));
   left: 0;
   display: grid;
-  gap: 8px;
+  gap: 0;
   width: min(420px, 100% - 24px);
   margin-inline: auto;
   pointer-events: none;
 }
 [data-slot="alert-stack"] > [data-slot="alert"] {
+  margin-top: 8px;
   pointer-events: auto;
   touch-action: pan-y;
   max-height: 26dvh;
@@ -161,11 +162,77 @@ dialog[data-slot="alert-dialog-content"]::backdrop {
   [data-slot="alert-description"], [data-slot="alert-dialog-description"] { text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-slot="alert-dialog-content"][open],
-  [data-slot="alert-stack"] > [data-slot="alert"] { animation: feedback-in .1s ease-out; }
-  [data-slot="alert-dialog-content"]::backdrop { animation: feedback-fade .1s ease-out; }
-  @keyframes feedback-in { from { opacity: 0; transform: scale(.95); } }
-  @keyframes feedback-fade { from { opacity: 0; } }
+  /* Keep the native top layer only for the visual exit, never for input. */
+  :is(#account-dialog, dialog[data-slot="alert-dialog-content"]),
+  :is(#account-dialog, dialog[data-slot="alert-dialog-content"])::backdrop {
+    opacity: 0;
+    transition: opacity var(--motion-fast) var(--motion-in);
+    transition-property: opacity, transform, overlay, display;
+    transition-behavior: allow-discrete;
+  }
+  :is(#account-dialog, dialog[data-slot="alert-dialog-content"]):not([open]),
+  :is(#account-dialog, dialog[data-slot="alert-dialog-content"]):not([open])::backdrop {
+    pointer-events: none;
+    interactivity: inert;
+  }
+  :is(#account-dialog, dialog[data-slot="alert-dialog-content"]) {
+    transform: translateY(6px) scale(.98);
+  }
+  :is(#account-dialog, dialog[data-slot="alert-dialog-content"])[open],
+  :is(#account-dialog, dialog[data-slot="alert-dialog-content"])[open]::backdrop {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--motion);
+    transition-timing-function: var(--motion-ease);
+  }
+  @starting-style {
+    :is(#account-dialog, dialog[data-slot="alert-dialog-content"])[open],
+    :is(#account-dialog, dialog[data-slot="alert-dialog-content"])[open]::backdrop { opacity: 0; }
+    :is(#account-dialog, dialog[data-slot="alert-dialog-content"])[open] {
+      transform: translateY(6px) scale(.98);
+    }
+  }
+
+  [data-slot="alert"] {
+    transition: opacity var(--motion-fast) var(--motion-ease);
+    transition-property: opacity, translate, color, background-color, border-color, display;
+    transition-behavior: allow-discrete;
+  }
+  [data-slot="alert"][hidden] {
+    opacity: 0;
+    translate: 0 5px;
+    pointer-events: none;
+    transition-timing-function: var(--motion-in);
+  }
+  [data-slot="alert-stack"] > [data-dragging] { transition: none; }
+  [data-slot="alert"] > :is([data-slot="alert-title"], [data-slot="alert-description"]) {
+    animation: ui-fade var(--motion-fast) var(--motion-ease);
+  }
+  @starting-style {
+    [data-slot="alert"]:not([hidden]) { opacity: 0; translate: 0 6px; }
+  }
+
+  /* Collapse the old row as the next notice takes its place. */
+  @supports (interpolate-size: allow-keywords) {
+    [data-slot="alert-stack"] > [data-slot="alert"],
+    form [data-slot="alert"] {
+      interpolate-size: allow-keywords;
+      transition-property: opacity, translate, height, margin-top, padding-block, border-color, display;
+    }
+    form [data-slot="alert"] { overflow: clip; }
+    :is([data-slot="alert-stack"], form) [data-slot="alert"][hidden] {
+      height: 0;
+      margin-top: 0;
+      padding-block: 0;
+    }
+    @starting-style {
+      :is([data-slot="alert-stack"], form) [data-slot="alert"]:not([hidden]) {
+        height: 0;
+        margin-top: 0;
+        padding-block: 0;
+      }
+    }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="alert-timer"] { visibility: hidden; }

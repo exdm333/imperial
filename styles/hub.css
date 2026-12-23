@@ -49,11 +49,11 @@
 .course-module+.course-module,.course-tests li+li { border-top:1px solid var(--line); }
 .course-module > summary {
   display:flex; align-items:center; gap:16px; list-style:none; padding:15px 20px;
-  transition:background .12s;
+  transition:background-color var(--dur-fast);
 }
 .course-module > summary::-webkit-details-marker { display:none; }
-.course-module > summary > svg { color:var(--muted); transition:transform .2s; }
-.course-module[open] > summary > svg { transform:rotate(180deg); }
+.course-module > summary > svg { color:var(--muted); transition:transform var(--dur) var(--ease-out); }
+.course-module[open]:not(.is-closing) > summary > svg { transform:rotate(180deg); }
 .course-module > summary:hover,.step-link:hover,.resource-list a:hover { background:var(--surface-2); }
 .module-index { color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums; font-weight:500; }
 .current .module-index { color:var(--primary-text); }

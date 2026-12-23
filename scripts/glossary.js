@@ -47,10 +47,9 @@
   const letters = [...new Set(terms.map(t => t.letter))];
   const groupsEl = document.createElement('div');
   groupsEl.className = 'glossary-groups';
-  const groups = letters.map((letter, g) => {
+  const groups = letters.map(letter => {
     const section = document.createElement('section');
     section.className = 'glossary-group';
-    section.style.setProperty('--g', Math.min(g, 10));
     section.setAttribute('aria-label', `Буква ${letter}`);
     section.innerHTML = `<div class="glossary-letter${letter.length > 1 ? ' is-wide' : ''}">${letter}</div>`;
     const dl = document.createElement('dl');
@@ -113,12 +112,13 @@
   }
 
   function apply() {
+    clearTimeout(timer);
     const q = normalize(input.value.trim());
     let shown = 0;
     terms.forEach(t => {
       const ok = (!letter || t.letter === letter) && (!q || t.search.includes(q));
       t.item.hidden = !ok;
-      if (ok) t.item.style.setProperty('--k', Math.min(shown++, 12));
+      if (ok) shown++;
       if (t.plain) t.dt.innerHTML = q && ok ? highlight(t.title, q) : t.html;
     });
     groups.forEach(g => { g.section.hidden = g.terms.every(t => t.item.hidden); });
@@ -130,13 +130,6 @@
       ? (shown ? `${shown} из ${terms.length}` : 'нет совпадений')
       : `${terms.length} ${plural(terms.length, 'термин', 'термина', 'терминов')}`;
     empty.hidden = Boolean(shown);
-
-    // Оставшиеся термины заново «всплывают» по очереди
-    if (!reduceMotion.matches) {
-      groupsEl.classList.remove('is-filtered');
-      void groupsEl.offsetWidth;
-      groupsEl.classList.add('is-filtered');
-    }
   }
 
   // Начало списка — сразу под прилипшей панелью
@@ -194,5 +187,4 @@
   });
 
   apply();
-  groupsEl.classList.remove('is-filtered'); // при загрузке — своя анимация групп, см. components.css
 })();

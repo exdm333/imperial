@@ -40,6 +40,14 @@
       button.setAttribute('aria-label', button.title);
     });
   }
+  function changeTheme() {
+    if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      apply();
+      return;
+    }
+    // A single crossfade also covers SVG charts, third-party lesson markup and open menus.
+    document.startViewTransition(apply);
+  }
   configure();
   if (profile?.page === 'admin') window.addEventListener('site-settings', event => {
     Object.assign(site, event.detail);
@@ -48,8 +56,8 @@
   document.addEventListener('DOMContentLoaded', apply);
   document.addEventListener('click', event => {
     if (!event.target.closest('[data-theme-toggle]')) return;
-    choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    apply();
+    choice = (choice || root.dataset.theme) === 'dark' ? 'light' : 'dark';
+    changeTheme();
     if (profile) {
       accountStorage.setItem(key, choice);
       accountStorage.flush();
@@ -57,11 +65,13 @@
       try { localStorage.setItem(guestKey, choice); } catch {}
     }
   });
-  system.addEventListener('change', apply);
+  system.addEventListener('change', () => {
+    if (!choice && site.theme === 'auto') changeTheme();
+  });
   window.addEventListener('account-change', event => {
     if (event.key === key) {
       choice = accountStorage.getItem(key);
-      apply();
+      changeTheme();
     }
   });
 })();
@@ -158,13 +168,14 @@
     }
     function position() {
       const rect = button.getBoundingClientRect();
-      pop.style.left = Math.max(8, Math.min(rect.left, innerWidth - pop.offsetWidth - 8)) + 'px';
+      pop.style.setProperty('--menu-x', rect.left + 'px');
       pop.style.top = (rect.bottom + 5) + 'px';
     }
     pop.addEventListener('beforetoggle', event => {
       const open = event.newState === 'open';
       button.setAttribute('aria-expanded', open);
       if (!open) return;
+      position();
       pop.replaceChildren();
       section('Разделы', parents);
       section('Недавние страницы', visits.slice(1).filter(item =>
@@ -173,7 +184,6 @@
     });
     pop.addEventListener('toggle', event => {
       if (event.newState === 'open') {
-        position();
         pop.scrollTop = 0;
         window.addEventListener('resize', position);
         pop.querySelector('a')?.focus({preventScroll:true});

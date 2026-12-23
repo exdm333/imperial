@@ -52,13 +52,21 @@
   inline.className = 'toc-inline';
   inline.innerHTML = `<summary>На этой странице</summary><ul class="toc-list">${listHtml}</ul>`;
   headings[0].before(inline);
-  // Закрываем сразу, без анимации, — иначе прокрутка к разделу промахнётся
-  inline.addEventListener('click', e => {
-    if (!e.target.closest('a')) return;
-    inline.getAnimations({ subtree: true }).forEach(a => a.cancel());
+  // The browser starts its anchor scroll while the contents are still collapsing.
+  // Reserve that distance for this navigation only, keeping native history and focus.
+  inline.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    inline.getAnimations().forEach(a => a.cancel());
     inline.style.overflow = '';
     inline.classList.remove('is-closing');
     inline.open = false;
+    const remaining = inline.clientHeight - inline.firstElementChild.offsetHeight;
+    if (target && remaining > 0) {
+      target.style.scrollMarginTop = remaining + 'px';
+      requestAnimationFrame(() => target.style.removeProperty('scroll-margin-top'));
+    }
   });
 
   // ---------- Подсветка текущего раздела ----------

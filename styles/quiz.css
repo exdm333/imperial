@@ -102,7 +102,7 @@
 }
 .quiz-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .quiz .quiz-chip.is-selected { border-color: var(--gold); background: var(--gold); color: var(--on-gold); box-shadow: 0 0 0 4px var(--accent-soft); }
-.quiz-chip.is-dragging { z-index: 20; border-color: var(--gold-ui); box-shadow: var(--shadow); cursor: grabbing; transition: none; }
+.quiz .quiz-chip.is-dragging { z-index: 20; border-color: var(--gold-ui); box-shadow: var(--shadow); cursor: grabbing; transition: none; scale: none; translate: none; }
 .quiz .quiz-chip.is-correct, .quiz-gap.is-correct .quiz-chip { border-color: var(--success); background: color-mix(in srgb, var(--success) 16%, var(--surface)); }
 .quiz .quiz-chip.is-wrong, .quiz-gap.is-wrong .quiz-chip { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--surface)); }
 
@@ -196,11 +196,11 @@
   transform: translateY(calc(var(--depth) * 14px)) scale(calc(1 - var(--depth) * .05));
   transform-origin: 50% 100%;
   opacity: clamp(0, 3 - var(--depth), 1);
-  transition: transform .5s var(--ease-out), opacity .4s var(--ease-out);
+  transition: transform var(--motion) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
   cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
 .quiz-card:not(.is-top) { pointer-events: none; }
-.quiz-card.is-dragging { cursor: grabbing; transition: none; }
+.quiz-card.is-dragging { cursor: grabbing; transition: none; scale: none; translate: none; }
 .quiz-card.is-gone { visibility: hidden; }
 .quiz-deck:focus-visible .quiz-card.is-top { outline: 2px solid var(--gold); outline-offset: 3px; }
 /* Штампы проявляются по мере наклона (--lean от −1 до 1 ставит scripts/quiz.js) */
@@ -216,10 +216,10 @@
   border: 1px dashed var(--line); border-radius: calc(var(--radius) + 4px);
   color: var(--muted); font-weight: 550;
   opacity: 0; transform: scale(.94);
-  transition: opacity .4s var(--ease-out), transform .5s var(--ease-spring);
+  transition: opacity var(--motion-fast), transform var(--motion) var(--motion-ease);
 }
 .quiz-deck-done .icon { color: var(--success); font-size: 22px; }
-.quiz-deck.is-empty .quiz-deck-done { opacity: 1; transform: none; transition-delay: .2s; }
+.quiz-deck.is-empty .quiz-deck-done { opacity: 1; transform: none; transition-delay: 80ms; }
 
 .quiz-swipe-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .quiz-swipe-btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
@@ -239,7 +239,8 @@
 /* ---------- Ползунок (range) ---------- */
 .quiz-range { --thumb: 28px; max-width: 540px; padding-top: 4px; }
 .quiz-range-value { display: block; margin-bottom: 10px; color: var(--muted); font-size: 16px; font-weight: 550; text-align: center; }
-.quiz-range-value b { display: inline-block; color: var(--accent); font-size: 52px; font-weight: 620; line-height: 1; font-variant-numeric: tabular-nums; transition: color var(--dur-fast); }
+.quiz-range-value b { display: inline-block; color: var(--accent); font-size: 52px; font-weight: 620; line-height: 1; font-variant-numeric: tabular-nums; transition: color var(--motion-fast), scale var(--motion-fast) var(--motion-ease); }
+.quiz-range:has(input:active) .quiz-range-value b { scale: 1.04; }
 .quiz-range.is-correct .quiz-range-value b { color: var(--success); }
 .quiz-range.is-wrong .quiz-range-value b { color: var(--danger); }
 .quiz-range-track { position: relative; }
@@ -272,7 +273,7 @@
 .quiz-range-answer {
   position: absolute; bottom: 100%; padding: 2px 8px; border-radius: 6px;
   background: var(--success); color: #fff; font-size: 12px; font-weight: 620; white-space: nowrap;
-  transform: translateX(-50%); animation: fade-up .45s var(--ease-out);
+  transform: translateX(-50%); animation: ui-enter var(--motion) var(--motion-ease);
 }
 .quiz-range-answer::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--success); }
 
@@ -284,7 +285,7 @@
   text-decoration: underline dotted var(--muted); text-decoration-thickness: 1px; text-underline-offset: 5px;
   /* «Маркер»: подсветка прокатывается слева направо */
   background: linear-gradient(var(--pick, var(--accent-soft)), var(--pick, var(--accent-soft))) no-repeat 0 0 / 0% 100%;
-  transition: background-size .4s var(--ease-out), color var(--dur-fast), text-decoration-color var(--dur-fast);
+  transition: background-size var(--motion) var(--motion-ease), color var(--dur-fast), text-decoration-color var(--dur-fast);
 }
 .quiz-pick-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .quiz-pick-item.is-picked { --pick: color-mix(in srgb, var(--gold) 38%, transparent); background-size: 100% 100%; color: var(--text); text-decoration-color: transparent; }
@@ -302,7 +303,7 @@
 .quiz-result {
   margin-top: 24px; padding: 28px 24px; text-align: center;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
-  animation: fade-up .5s var(--ease-out);
+  animation: ui-enter var(--motion) var(--motion-ease);
 }
 .quiz-result.is-passed { border-color: var(--success); }
 .quiz-score { color: var(--accent); font-size: 44px; font-weight: 620; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -384,3 +385,11 @@
   background: currentColor; mask: var(--i-check) center / contain no-repeat; vertical-align: middle;
 }
 .game button.is-wrong::before { mask-image: var(--i-x); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .quiz-swipe-log li { transition: background-color var(--motion), border-color var(--motion); }
+  .quiz.is-checked .quiz-result .quiz-actions {
+    animation: ui-enter var(--motion) var(--motion-ease);
+  }
+  .quiz .game button:is(.is-correct, .is-wrong)::before { animation: ui-fade var(--motion-fast); }
+}

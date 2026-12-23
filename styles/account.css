@@ -44,7 +44,6 @@ b,strong { font-weight:600; }
 .sidebar-link.is-current::before { display:none; }
 .sidebar-progress { padding:12px; }
 .progress { height:6px; background:var(--surface-2); }
-.doc-content { animation:none; }
 .doc-content h1 { font-size:clamp(26px,3vw,34px); font-weight:650; letter-spacing:-.045em; }
 .doc-content h2 { font-size:clamp(20px,2.4vw,24px); margin:28px 0 12px; padding-top:20px; }
 .doc-content h3 { color:var(--text); font-size:18px; font-weight:570; margin-top:24px; }
@@ -73,7 +72,7 @@ b,strong { font-weight:600; }
 }
 @media(max-width:680px) {
   .topbar-inner { padding-inline:12px; gap:7px; }
-  .topbar-actions { gap:5px; }
+  .topbar-actions { --action-gap:5px; }
   .topbar-actions .search-trigger[data-slot] { width:34px; padding:0; background:none; border:0; justify-content:center; color:var(--text-soft); }
   .topbar .search-trigger :is(.label,kbd) { display:none; }
   .topbar .search-trigger svg { width:17px; height:17px; }
@@ -84,5 +83,16 @@ b,strong { font-weight:600; }
 }
 @media(max-width:352px) {
   .topbar-inner { gap:3px; }
-  .topbar-actions { gap:0; }
+  .topbar-actions { --action-gap:0px; }
+}
+
+/* The mobile back-to-top button takes space gradually as it enters the toolbar. */
+@media(max-width:1023px) and (prefers-reduced-motion:no-preference) {
+  .topbar-actions .to-top[data-slot] {
+    overflow:hidden; transition:width var(--dur) var(--ease-out), margin var(--dur) var(--ease-out),
+      opacity var(--dur-fast), visibility var(--dur-fast), background-color var(--dur-fast);
+  }
+  .topbar-actions .to-top[data-slot]:not(.is-shown) {
+    display:inline-flex; visibility:hidden; width:0; margin-right:calc(-1 * var(--action-gap));
+  }
 }

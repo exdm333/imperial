@@ -8,9 +8,10 @@
   padding: max(10vh, 24px) 16px 24px;
   background: var(--overlay);
   opacity: 0; visibility: hidden;
-  transition: opacity .2s var(--ease-out), visibility 0s linear .2s;
+  transition: opacity var(--dur-fast) var(--motion-in), visibility 0s linear var(--dur-fast);
 }
-.search-modal.is-open { opacity: 1; visibility: visible; transition: opacity .2s var(--ease-out); }
+.search-modal:not(.is-open) { pointer-events:none; }
+.search-modal.is-open { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
 .search-box {
   display: flex;
   flex-direction: column;
@@ -23,8 +24,8 @@
   border-radius: var(--radius);
   background: var(--bg);
   box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
-  transform: translateY(-10px) scale(.98);
-  transition: transform .25s var(--ease-out);
+  transform: translateY(-6px) scale(.99);
+  transition: transform var(--dur) var(--ease-out);
 }
 .search-modal.is-open .search-box { transform: none; }
 
@@ -115,22 +116,22 @@
 .find-input::-webkit-search-cancel-button { display: none; }
 .find-count { flex-shrink: 0; color: var(--muted); font-size: 13px; font-weight: 550; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .find.is-empty .find-count { color: var(--danger); }
-.find.is-empty .find-row { animation: shake .4s var(--ease-out); }
+.find-count { transition:color var(--dur-fast); }
 .find.is-active .find-kbd { display: none; }
 
 .find-nav[data-slot=button-group] { display:none; }
-.find.is-active .find-nav { display: flex; animation: find-in .3s var(--ease-out); }
+.find.is-active .find-nav { display: flex; animation: ui-fade var(--dur) var(--ease-out); }
 .find-more {
   display: none; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 8px 16px;
   border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
 }
-.find.is-active .find-more { display: flex; animation: find-in .3s var(--ease-out); }
+.find.is-active .find-more { display: flex; animation: ui-fade var(--dur) var(--ease-out); }
 .find-more b { color: var(--text); }
 .find-link {
   min-height: 32px; padding: 0; border: none; background: none; color: var(--accent); font-size: 13px; font-weight: 550;
   text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; cursor: pointer;
 }
-@keyframes find-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
 
 /* Подсветка совпадений; текущее — золотом */
 .find-hit { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--gold) 30%, transparent); color: inherit; }
@@ -164,4 +165,10 @@
   .search-result { flex: 1 1 0; min-height: 0;}
   .search-footer .keys { display: none; }
   .search-footer { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .search-scopes, .search-results { scroll-behavior:smooth; }
+  .search-result, .search-empty { transition:opacity var(--dur-fast) var(--ease-out); }
+  @starting-style { .search-result, .search-empty { opacity:.65; } }
 }

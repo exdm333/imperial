@@ -80,7 +80,7 @@
   function close() {
     modal.classList.remove('is-open');
     document.documentElement.style.overflow = '';
-    if (opener && opener.focus) opener.focus();
+    opener?.focus({preventScroll:true});
   }
 
   document.addEventListener('click', e => {
@@ -268,6 +268,12 @@
   }
 
   function render(query) {
+    // The search field stays put when the list shrinks to a single result.
+    if (!list.childElementCount) return renderResults(query);
+    ImperialUI.motion.resize(list.parentElement, () => renderResults(query));
+  }
+
+  function renderResults(query) {
     const q = query.trim();
 
     if (!q) {

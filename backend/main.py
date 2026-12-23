@@ -160,9 +160,11 @@ def course_page(db: Session, user: auth.User, slug: str):
         + '<link rel="stylesheet" href="/panel/ui.css"><script src="/panel/ui.js"></script>'
         '<link rel="stylesheet" href="/panel/feedback.css">'
         '<script src="/panel/lucide.min.js" defer></script>'
+        '<script src="/panel/motion.js" defer></script>'
         '<script src="/panel/feedback.js" defer></script>'
         '<script src="/scripts/session.js" defer></script>'
         '<link rel="stylesheet" href="/styles/account.css">'
+        '<link rel="stylesheet" href="/panel/motion.css">'
     )
     # Load the shared UI before the deferred course entry point.
     entry = '<script src="'
@@ -195,6 +197,8 @@ def panel_file(filename: str, request: Request, db: DB):
         "login.css",
         "login.js",
         "lucide.min.js",
+        "motion.css",
+        "motion.js",
         "ui.css",
         "ui.js",
         "inter-cyrillic.woff2",

@@ -1,0 +1,81 @@
+"""Check transitions and interruption in Chromium with both motion preferences."""
+
+import shutil
+
+from playwright.sync_api import expect, sync_playwright
+
+from tests.smoke import sign_in, test_server
+
+
+def check_motion(page, base, reduced):
+    page.emulate_media(reduced_motion="reduce" if reduced else "no-preference")
+    page.goto(base)
+    page.wait_for_selector(".course-module")
+    # Inspect the animation before the browser paints. Don't rely on a timer
+    # firing at a specific point between two frames on a busy test machine.
+    animated = page.evaluate("""() => {
+        const tabs = document.querySelectorAll('.course-switch button');
+        tabs[1].click();
+        const active = document.querySelector('#hub-tests').getAnimations().length;
+        tabs[0].click();
+        tabs[1].click();
+        tabs[0].click();
+        return active > 0;
+    }""")
+    assert animated == (not reduced)
+    expect(page.locator("#hub-tests")).to_be_hidden()
+    expect(page.locator("#hub-modules")).to_be_visible()
+    page.wait_for_function("""() => {
+        const pane = document.querySelector('#hub-modules');
+        return !pane.parentElement.getAnimations({subtree:true}).length &&
+            pane.offsetHeight === pane.parentElement.offsetHeight;
+    }""")
+
+    account = page.locator(".account summary")
+    account.click()
+    expect(page.locator(".account-panel")).to_have_css("opacity", "1")
+    page.keyboard.press("Escape")
+    expect(account).to_be_focused()
+    expect(page.locator("details.account[open]")).to_have_count(0)
+
+    page.locator("[data-progress-reset]").click()
+    dialog = page.get_by_role("alertdialog")
+    expect(dialog).to_have_css("opacity", "1")
+    page.keyboard.press("Escape")
+    expect(page.locator("dialog[role=alertdialog]")).to_have_count(0)
+    expect(page.locator("[data-progress-reset]")).to_be_focused()
+
+    page.goto(base + "pages/intro.html")
+    page.locator(".toc-inline summary").click()
+    link = page.locator(".toc-inline a").nth(1)
+    link.click()
+    page.wait_for_function("""() => {
+        const y = document.querySelector(':target')?.getBoundingClientRect().top;
+        const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+        return Math.abs(y - padding) < 3;
+    }""")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    # Theme changes must not restart the arrival animation of the article.
+    page.evaluate("""async () => {
+        document.querySelector('[data-theme-toggle]').click();
+        await document.activeViewTransition?.finished;
+    }""")
+    assert page.locator(".doc-main").evaluate(
+        "el => !el.getAnimations().length && getComputedStyle(el).opacity === '1'"
+    )
+
+
+if __name__ == "__main__":
+    with test_server() as (base, login, password), sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        page = browser.new_page(viewport={"width": 390, "height": 780})
+        page.set_default_timeout(10000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        sign_in(page, base, login, password, "admin")
+        for reduced in (False, True):
+            check_motion(page, base, reduced)
+        assert not errors, errors
+        browser.close()
+        print("Переходы, повторные действия и режим уменьшенного движения проверены.")

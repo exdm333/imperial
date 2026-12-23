@@ -255,6 +255,24 @@
   const plural = (n, forms) => forms[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2];
 
   let revision = 0;
+  // Старый код сразу убираем из выдачи. До готовности нового сохраняем высоту,
+  // чтобы при непрерывном вводе не прыгали элементы под генератором.
+  function pending() {
+    if (out.hasChildNodes()) {
+      out.style.minHeight = out.offsetHeight + 'px';
+      out.replaceChildren();
+    }
+    out.setAttribute('aria-busy', 'true');
+    printBtn.disabled = true;
+  }
+  function showResult(html) {
+    ImperialUI.motion.swap(out, () => {
+      out.style.minHeight = '';
+      out.innerHTML = html;
+      out.removeAttribute('aria-busy');
+    });
+  }
+
   async function render() {
     const current = ++revision;
     const opts = options();
@@ -264,8 +282,7 @@
     const extra = Math.max(0, lines.length - MAX_CODES);
 
     const batch = [];
-    out.replaceChildren();
-    printBtn.disabled = true;
+    pending();
     for (const text of lines.slice(0, MAX_CODES)) {
       if (opts.format === 'qr' && batch.length) {
         count.textContent = `Готово ${batch.length}…`;
@@ -292,16 +309,16 @@
     if (clearBtn) clearBtn.disabled = !input.value;
 
     if (!lines.length) {
-      out.innerHTML = `<div class="barcode-empty">${window.Imperial ? window.Imperial.icon('barcode') : ''}<p>Результат появится здесь.<br>Несколько кодов — каждый с новой строки.</p></div>`;
+      showResult(`<div class="barcode-empty">${window.Imperial ? window.Imperial.icon('barcode') : ''}<p>Результат появится здесь.<br>Несколько кодов — каждый с новой строки.</p></div>`);
       return;
     }
 
     const esc = s => escapeXml(s);
-    out.innerHTML = codes.map((c, i) => c.error
-      ? `<figure class="barcode-card is-error" style="--k:${i}">
+    showResult(codes.map((c, i) => c.error
+      ? `<figure class="barcode-card is-error">
           <div class="barcode-error"><span class="icon icon--alert" aria-hidden="true"></span><div><b>${esc(c.text)}</b><p>${esc(c.error)}</p></div></div>
         </figure>`
-      : `<figure class="barcode-card" style="--k:${i}">
+      : `<figure class="barcode-card">
           <div class="barcode-paper">${c.svg}</div>
           <figcaption>
             <span class="barcode-value">${esc(c.text)}</span>
@@ -311,7 +328,7 @@
             </span>
           </figcaption>
         </figure>`).join('') +
-      (extra ? `<p class="barcode-more muted">Ещё ${extra} — за раз показываю не больше ${MAX_CODES}.</p>` : '');
+      (extra ? `<p class="barcode-more muted">Ещё ${extra} — за раз показываю не больше ${MAX_CODES}.</p>` : ''));
   }
 
   // ---------- Скачивание ----------
@@ -367,9 +384,8 @@
   let timer = null;
   input.addEventListener('input', () => {
     revision++;
-    out.replaceChildren();
+    pending();
     count.textContent = '';
-    printBtn.disabled = true;
     clearTimeout(timer);
     timer = setTimeout(() => { render(); save(); }, 120);
   });

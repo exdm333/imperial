@@ -104,10 +104,12 @@
           else if (selected.size < limit) selected.add(item);
           else {
             status.textContent = 'Уже выбрано два. Снимите одну отметку, чтобы заменить её.';
+            ImperialUI.motion.enter(status);
             return;
           }
           update();
-          if (groups[i + 1]) groups[i + 1].group.hidden = false;
+          const next = groups[i + 1]?.group;
+          if (next?.hidden) ImperialUI.motion.swap(next, () => { next.hidden = false; });
         });
       });
       update();

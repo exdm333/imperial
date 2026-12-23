@@ -66,6 +66,9 @@
 .ed-menu .ed-item:focus-visible { outline-offset: -2px; }
 .ed-menu .ed-item:hover { background: var(--muted); }
 .ed-outline [data-slot=button][aria-current] { background: var(--accent); }
+.ed-item :is(.ed-index,small), .ed-outline > button svg { transition: color var(--motion-fast) var(--motion-ease); }
+.ed-undo { animation: ui-enter var(--motion) var(--motion-ease); }
+.ed-copy { transition: box-shadow var(--motion-fast), border-color var(--motion-fast); }
 .ed-index { font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .ed-item[aria-current] :is(.ed-index,small), .ed-outline > [aria-current] svg { color: var(--primary-text); }
 .ed-description { display: block; min-width: 0; }

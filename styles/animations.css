@@ -11,7 +11,7 @@
    ========================================================= */
 
 @keyframes fade-up   { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes pop       { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes pop       { 0% { transform: scale(.92); } 70% { transform: scale(1.025); } 100% { transform: scale(1); } }
 
 /* ---------- Появление при прокрутке ---------- */
 html.js [data-reveal] {
@@ -19,10 +19,10 @@ html.js [data-reveal] {
   transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
 }
 html.js [data-reveal="fade"]  { transform: none; }
-html.js [data-reveal="soft"]  { transform: translateY(14px); }
-html.js [data-reveal="left"]  { transform: translateX(-32px); }
-html.js [data-reveal="right"] { transform: translateX(32px); }
-html.js [data-reveal="scale"] { transform: scale(.96); }
+html.js [data-reveal="soft"]  { transform: translateY(8px); }
+html.js [data-reveal="left"]  { transform: translateX(-10px); }
+html.js [data-reveal="right"] { transform: translateX(10px); }
+html.js [data-reveal="scale"] { transform: scale(.985); }
 html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 
 /* Заголовок секции: цифра → название → золотая полоска */
@@ -44,9 +44,9 @@ html.js [data-reveal="head"].is-visible::after { transform: scaleX(1); }
 html.js [data-stagger] > * {
   opacity: 0; transform: translateY(6px);
   transition-property: opacity, transform, border-color, box-shadow;
-  transition-duration: .24s;
+  transition-duration: var(--dur-slow);
   transition-timing-function: var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 90ms);
+  transition-delay: calc(var(--i, 0) * 45ms);
 }
 html.js [data-stagger].is-visible > * { opacity: 1; transform: none; }
 /* После появления убираем задержку, чтобы наведение срабатывало сразу */
@@ -55,7 +55,7 @@ html.js [data-stagger].is-done > * { transition-delay: 0s; transition-duration: 
 /* Соединительные линии шагов «прорисовываются» сверху вниз */
 html.js .steps[data-stagger] > li::after {
   transform: scaleY(0);
-  transition: transform .6s var(--ease-out) calc(var(--i, 0) * 90ms + 300ms);
+  transition: transform var(--dur-slow) var(--ease-out) calc(var(--i, 0) * 45ms + 120ms);
 }
 html.js .steps[data-stagger].is-visible > li::after { transform: scaleY(1); }
 
@@ -80,10 +80,41 @@ html.js .steps[data-stagger].is-visible > li::after { transform: scaleY(1); }
   75%      { transform: translateX(6px); }
 }
 
-/* ---------- Плавный переход между страницами (Chrome, Edge) ----------
-   Шапка, меню и нижняя панель остаются на месте, меняется только содержимое */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
+/* Keep the reading area stable. Only newly arrived sections rise into place. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto; }
+  .topbar { view-transition-name:course-header; }
+  .topbar, .doc-main, .toc, .footer > .container, .sidebar > .sidebar-progress {
+    animation:ui-fade var(--dur-slow) var(--ease-out);
+  }
+  .course-heading, .course-overview > div, .curriculum, .course-aside > * {
+    animation:ui-enter var(--dur-slow) var(--ease-out) backwards;
+  }
+  .course-overview > div { animation-delay:30ms; }
+  .course-overview > .course-progress { animation-delay:55ms; }
+  .curriculum, .course-aside > * { animation-delay:75ms; }
+  .course-aside > :nth-child(n+2) { animation-delay:100ms; }
+
+  .step-meter span.done {
+    transform-origin:bottom;
+    animation:meter-in var(--dur-slow) var(--ease-out) calc(var(--step) * 8ms) backwards;
+  }
+  @keyframes meter-in { from { opacity:.15; scale:1 .5; } }
+  .progress-fill { transition:width var(--dur-slow) var(--ease-out); }
+  @starting-style { .progress-fill { width:0 !important; } }
+
+  .home .step-link, .resource-list a, .sidebar-home, .account-panel a, .search-result a, .course-nav a {
+    transition:background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  }
+  :is(.step-link,.resource-list a,.next-lesson a,.shift-card a,.pager-link) :is(svg,.icon):last-child {
+    transition:translate var(--dur) var(--ease-out), color var(--dur-fast);
+  }
+  @media (hover:hover) {
+    :is(.step-link:not([data-locked]),.resource-list a,.next-lesson a,.shift-card a):hover :is(svg,.icon):last-child {
+      translate:2px 0;
+    }
+  }
+  .bottombar :is(.bottombar-meta,.bottombar-title), .pager-status { animation:ui-fade var(--dur) var(--ease-out); }
+  .scroll-progress { transition:transform 90ms linear; }
+  .lightbox:not(.is-open) { pointer-events:none; }
 }
-::view-transition-old(root) { animation-duration: .18s; }
-::view-transition-new(root) { animation-duration: .28s; }

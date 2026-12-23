@@ -200,6 +200,8 @@ def check_site(browser, base, password):
     dialog.wait_for(state="detached")
     assert reset.evaluate("el => el === document.activeElement")
     page.locator("[data-expand]").click()
+    # force=True skips Playwright's stability check on the aria-disabled link.
+    page.locator(".course-module:has(.step-link[data-locked])").first.scroll_into_view_if_needed()
     page.locator(".step-link[data-locked]").first.click(force=True)
     alert = page.locator('[data-slot=alert][data-toast-id="lesson-locked"]')
     alert.locator("[data-slot=alert-title]").wait_for()

@@ -113,10 +113,12 @@
     const re = pattern(query);
     if (re) highlight(re);
 
-    box.classList.toggle('is-active', Boolean(query));
-    box.classList.toggle('is-empty', Boolean(re) && !hits.length);
+    ImperialUI.motion.resize(box, () => {
+      box.classList.toggle('is-active', Boolean(query));
+      box.classList.toggle('is-empty', Boolean(re) && !hits.length);
+      queryEl.textContent = query;
+    });
     pin();
-    queryEl.textContent = query;
     prevBtn.disabled = nextBtn.disabled = hits.length < 2;
     if (!query) count.textContent = '';
     else if (!re) count.textContent = 'ещё букву';

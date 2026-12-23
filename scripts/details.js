@@ -1,9 +1,10 @@
 // Плавное раскрытие <details>: частые вопросы (.faq) и оглавление над текстом (.toc-inline).
 // В .faq открыт только один вопрос — остальные закрываются (аккордеон).
 (function () {
-  const SELECTOR = '.faq details, details.toc-inline';
-  const DURATION = 380;
-  const EASING = 'cubic-bezier(.22, .61, .36, 1)';
+  const SELECTOR = '.faq details, details.toc-inline, .course-module, .guide';
+  const native = CSS.supports('(interpolate-size:allow-keywords) and selector(details::details-content)');
+  const DURATION = 320;
+  const EASING = 'cubic-bezier(.2, .7, .25, 1)';
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const running = new WeakMap(); // details → { opening, anims }
 
@@ -77,12 +78,12 @@
     if (opening && group) {
       group.querySelectorAll(':scope > details').forEach(other => {
         if (other === details || !isOpen(other)) return;
-        if (reduceMotion.matches) other.open = false;
+        if (native || reduceMotion.matches) other.open = false;
         else toggle(other, false);
       });
     }
 
-    if (reduceMotion.matches) return;
+    if (native || reduceMotion.matches) return;
     e.preventDefault();
     toggle(details, opening);
   });

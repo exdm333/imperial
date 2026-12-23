@@ -83,6 +83,7 @@
 }
 .salary-pills label, .salary-days label { position: relative; cursor: pointer; }
 .salary-pills input, .salary-days input { position: absolute; opacity: 0; pointer-events: none; }
+.salary-schedule { display: grid; gap: 12px; min-width: 0; }
 .salary-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; color: var(--text-soft); font-size: 15px; font-weight: 600; }
 .salary-days { gap: 6px; }
 .salary-days span { min-width: 48px; padding: 0 10px; }
@@ -115,7 +116,7 @@
 .salary-tile {
   display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; text-align: left;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); cursor: pointer;
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+  transition: border-color var(--motion-fast), background-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .salary-tile small { color: var(--muted); font-size: 12px; font-weight: 550; }
 .salary-tile b { font-size: 20px; font-weight: 620; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -233,4 +234,10 @@
   .salary-time { flex-direction: column; align-items: stretch; }
   .salary-time label { flex: auto; }
   .salary .salary-time input { font-size: 16px; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .salary-tile small, .salary-live { transition: color var(--motion-fast); }
+  .salary-all:not([hidden]), .salary-live .icon { animation: ui-enter var(--motion) var(--motion-ease); }
+  .salary-meter .progress-fill { transition: width var(--motion) var(--motion-ease); }
 }

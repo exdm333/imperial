@@ -76,15 +76,15 @@
     chat.classList.add('is-waiting');
     whenVisible([chat], () => {
       // «Печатает» тем дольше, чем длиннее реплика
-      let t = 200;
+      let t = 80;
       lines.forEach(p => {
-        const typing = Math.min(400 + p.textContent.length * 14, 1500);
+        const typing = Math.min(160 + p.textContent.length * 3, 380);
         setTimeout(() => p.classList.add('is-typing'), t);
         t += typing;
         setTimeout(() => p.classList.add('is-shown'), t);
-        t += 350;
+        t += 80;
       });
-    }, { threshold: 0.35 });
+    }, { threshold: 0.05 });
   });
 
   // ---------- «Проверьте себя» ----------
@@ -133,15 +133,14 @@
       const btn = e.target.closest('.quick-check-option');
       if (!btn || box.classList.contains('is-answered')) return;
       const ok = buttons.indexOf(btn) === answer;
-      box.classList.add('is-answered', ok ? 'is-right' : 'is-miss');
+      const revealAnswer = () => box.classList.add('is-answered', ok ? 'is-right' : 'is-miss');
+      if (explain) ImperialUI.motion.swap(explain, revealAnswer);
+      else revealAnswer();
       btn.classList.add(ok ? 'is-correct' : 'is-wrong');
       if (ok) sparkle(btn);
-      if (!ok && buttons[answer]) setTimeout(() => buttons[answer].classList.add('is-correct'), 350);
+      if (!ok && buttons[answer]) buttons[answer].classList.add('is-correct');
       buttons.forEach(b => { b.disabled = true; });
       head.querySelector('span').textContent = ok ? 'Верно!' : 'Не совсем — вот правильный ответ';
-      if (explain && !reduceMotion.matches) {
-        explain.animate({ opacity: [0, 1], transform: ['translateY(-6px)', 'none'] }, { duration: 420, delay: ok ? 0 : 300, easing: EASE, fill: 'backwards' });
-      }
     });
   });
 

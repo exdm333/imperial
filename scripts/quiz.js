@@ -34,8 +34,9 @@
 
   const slug = I && I.currentSlug;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const EASE = 'cubic-bezier(.22, .61, .36, 1)';
-  const SPRING = 'cubic-bezier(.34, 1.56, .64, 1)';
+  const EASE = 'cubic-bezier(.2, .7, .25, 1)';
+  const scrollToCenter = el => el.scrollIntoView({ behavior: reduceMotion.matches ? 'instant' : 'smooth', block: 'center' });
+  const SPRING = 'cubic-bezier(.25, 1.1, .45, 1)';
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const locked = el => el.closest('.quiz').classList.contains('is-checked');
@@ -81,7 +82,7 @@
       const dx = before[i].left - now.left;
       const dy = before[i].top - now.top;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-      el.animate({ transform: [`translate(${dx}px, ${dy}px)`, 'none'] }, { duration: 460, easing: EASE });
+      el.animate({ transform: [`translate(${dx}px, ${dy}px)`, 'none'] }, { duration: 260, easing: EASE });
     });
   }
 
@@ -142,7 +143,7 @@
         paddingTop: ['0px', cs.paddingTop],
         paddingBottom: ['0px', cs.paddingBottom],
         opacity: [0, 1],
-      }, { duration: 380, easing: 'cubic-bezier(.22, .61, .36, 1)' });
+      }, { duration: 280, easing: EASE });
       el.style.overflow = 'hidden';
       return anim.finished.catch(() => {}).then(() => { el.style.overflow = ''; });
     }));
@@ -229,14 +230,16 @@
     if (!sibling) return;
     const pair = [li, sibling];
     const before = pair.map(el => el.getBoundingClientRect().top);
+    // Повторный клик продолжает движение из текущего положения.
+    pair.forEach(el => el.moveAnimation?.cancel());
     if (dir < 0) sibling.before(li); else sibling.after(li);
     renumber(list);
     const btn = li.querySelector(`[data-dir="${dir}"]`);
-    (btn.disabled ? li.querySelector(`[data-dir="${-dir}"]`) : btn).focus();
+    (btn.disabled ? li.querySelector(`[data-dir="${-dir}"]`) : btn).focus({ preventScroll: true });
     if (reduceMotion.matches) return;
     pair.forEach((el, i) => {
       const dy = before[i] - el.getBoundingClientRect().top;
-      el.animate({ transform: [`translateY(${dy}px)`, 'none'] }, { duration: 280, easing: EASE });
+      el.moveAnimation = el.animate({ transform: [`translateY(${dy}px)`, 'none'] }, { duration: 240, easing: EASE });
     });
   }
 
@@ -405,7 +408,7 @@
     st.svg.appendChild(path);
     st.pairs.set(left, { left, right, path, color });
     if (!reduceMotion.matches) {
-      path.animate({ strokeDashoffset: [1, 0] }, { duration: 420, easing: EASE });
+      path.animate({ strokeDashoffset: [1, 0] }, { duration: 280, easing: EASE });
       [left, right].forEach(el => el.animate({ transform: ['scale(.96)', 'none'] }, { duration: 380, easing: SPRING }));
     }
   }
@@ -444,7 +447,10 @@
   function swipeOut(q, card, choice) {
     const st = swipeState.get(q);
     if (!card || card.choice || locked(q)) return;
-    const from = card.style.transform || 'none';
+    const current = getComputedStyle(card);
+    const from = current.transform;
+    const opacity = current.opacity;
+    card.getAnimations().forEach(a => a.cancel());
     const dir = choice === 'true' ? 1 : -1;
     card.choice = choice;
     st.history.push(card);
@@ -464,21 +470,26 @@
       card.classList.add('is-gone');
       return;
     }
-    row.animate({ opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, { duration: 320, easing: EASE });
+    ImperialUI.motion.enter(row);
     const distance = st.deck.offsetWidth + 120;
     card.animate({
       transform: [from, `translateX(${dir * distance}px) translateY(-30px) rotate(${dir * 22}deg)`],
-      opacity: [1, 0],
-    }, { duration: 460, easing: 'cubic-bezier(.4, 0, .7, 1)' }).finished.then(() => {
+      opacity: [opacity, 0],
+    }, { duration: 300, easing: 'cubic-bezier(.4, 0, .8, .3)' }).finished.then(() => {
       if (card.choice) card.classList.add('is-gone');
     }, () => {});
   }
 
   function undoSwipe(q) {
     const st = swipeState.get(q);
+    if (locked(q)) return;
     const card = st.history.pop();
-    if (!card || locked(q)) return;
+    if (!card) return;
     const dir = card.choice === 'true' ? 1 : -1;
+    const current = getComputedStyle(card);
+    const gone = card.classList.contains('is-gone');
+    const from = gone ? `translateX(${dir * (st.deck.offsetWidth + 120)}px) rotate(${dir * 22}deg)` : current.transform;
+    const opacity = gone ? 0 : current.opacity;
     card.getAnimations().forEach(a => a.cancel());
     card.choice = null;
     card.classList.remove('is-gone');
@@ -486,9 +497,8 @@
     layoutDeck(st);
     if (reduceMotion.matches) return;
     card.animate({
-      transform: [`translateX(${dir * (st.deck.offsetWidth + 120)}px) rotate(${dir * 22}deg)`, 'none'],
-      opacity: [0, 1],
-    }, { duration: 520, easing: EASE });
+      transform: [from, 'none'], opacity: [opacity, 1],
+    }, { duration: 300, easing: EASE });
   }
 
   const TYPES = {
@@ -811,7 +821,7 @@
               card.classList.remove('is-dragging');
               card.style.transform = '';
               card.style.removeProperty('--lean');
-              if (!reduceMotion.matches && from) card.animate({ transform: [from, 'none'] }, { duration: 520, easing: SPRING });
+              if (!reduceMotion.matches && from) card.animate({ transform: [from, 'none'] }, { duration: 280, easing: SPRING });
             },
           });
         });
@@ -889,18 +899,12 @@
           unit.textContent = plural(v, units);
           input.style.setProperty('--fill', pct(v) + '%');
         };
-        let last = null;
         input.addEventListener('input', () => {
           box.classList.add('is-touched');
           render();
-          if (input.value !== last && last !== null && !reduceMotion.matches) {
-            num.animate({ transform: ['translateY(-6px) scale(1.12)', 'none'] }, { duration: 260, easing: SPRING });
-          }
-          last = input.value;
         });
         box.reset = () => {
           input.value = start;
-          last = null;
           box.classList.remove('is-touched');
           render();
         };
@@ -1044,13 +1048,15 @@
     result.setAttribute('aria-live', 'polite');
     quiz.appendChild(result);
 
+    let celebration;
     function check() {
+      if (quiz.classList.contains('is-checked')) return;
       const missing = questions.filter(q => !typeOf(q).answered(q));
       if (missing.length) {
         missing.forEach(q => q.classList.remove('is-missing'));
         void quiz.offsetWidth; // один пересчёт вместо отдельного для каждого задания
         missing.forEach(q => q.classList.add('is-missing'));
-        missing[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollToCenter(missing[0]);
         return;
       }
 
@@ -1078,8 +1084,8 @@
       // Прокручиваем после раскрытия — иначе результат сдвинется во время прокрутки
       expand([...quiz.querySelectorAll('.quiz-explain')]).then(() => {
         if (!quiz.classList.contains('is-checked')) return;
-        result.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (passed && I && I.confetti) setTimeout(I.confetti, 350);
+        scrollToCenter(result);
+        if (passed && I?.confetti && !reduceMotion.matches) celebration = setTimeout(I.confetti, 350);
       });
 
       if (I && slug) I.progress.saveQuiz(slug, score, questions.length, passed, pass);
@@ -1093,6 +1099,7 @@
     }
 
     function reset() {
+      clearTimeout(celebration);
       quiz.getAnimations({ subtree: true }).forEach(a => a.cancel());
       showPrev();
       quiz.classList.remove('is-checked');
@@ -1103,7 +1110,8 @@
       });
       result.hidden = true;
       submit.hidden = false;
-      questions[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      ImperialUI.motion.enter(questions[0]);
+      scrollToCenter(questions[0]);
     }
 
     if (submit) submit.addEventListener('click', check);

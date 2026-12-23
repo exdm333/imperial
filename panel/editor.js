@@ -324,14 +324,16 @@
         ${page.slug==='certificate' ? `<a ${buttonAttrs('link', 'sm')} href="#catalog/certificate">Изменить данные сертификата</a>` : ''}
       </div>
       <div class="error" hidden></div>
-      <div id="fragments">
-        <div class="ed-outline panel"></div>
-        <div class="ed-active panel"></div>
+      <div class="ed-stage">
+        <div id="fragments">
+          <div class="ed-outline panel"></div>
+          <div class="ed-active panel"></div>
+        </div>
+        <div class="ed-preview panel" hidden></div>
+        <label id="source" class="panel ed-field" hidden>HTML страницы
+          <textarea data-slot="textarea" name="html" class="code" maxlength="500000" spellcheck="false"></textarea>
+        </label>
       </div>
-      <div class="ed-preview panel" hidden></div>
-      <label id="source" class="panel ed-field" hidden>HTML страницы
-        <textarea data-slot="textarea" name="html" class="code" maxlength="500000" spellcheck="false"></textarea>
-      </label>
       <div class="ed-row ed-foot">
         <button type="submit" ${buttonAttrs('default')}>${icon('save')}Сохранить</button>
       </div>
@@ -339,6 +341,7 @@
     const form = view.querySelector('#editor');
     const source = form.elements.html;
     source.value = page.html;
+    const stage = form.querySelector('.ed-stage');
     const fragments = form.querySelector('#fragments');
     const outline = form.querySelector('.ed-outline');
     const active = form.querySelector('.ed-active');
@@ -630,13 +633,23 @@
           else getSelection().selectAllChildren(first);
         }
       });
+      // A selection only changes the editor. Keep the menu mounted so keyboard
+      // focus and scroll position survive moving between questions.
+      function select(index, button) {
+        if (selected === index) return;
+        outline.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        button.setAttribute('aria-current', 'true');
+        selected = index;
+        ImperialUI.motion.swap(active, renderActive);
+        if (active.getBoundingClientRect().top < 0) active.scrollIntoView({block:'start'});
+      }
       const heading = row(element('h2','',title),countBadge(items.length));
       const nav = element('div','ed-menu');
       const picker = element('div','ed-stack ed-insert');
       picker.append(choose,add);
       outline.replaceChildren(heading,picker);
       if (quiz) {
-        const config = button('settings-2','Настройки теста',()=>{selected=-1; draw();});
+        const config = button('settings-2','Настройки теста',()=>select(-1,config));
         if (selected===-1) config.setAttribute('aria-current','true');
         outline.append(config);
       }
@@ -648,21 +661,28 @@
         const text = element('span','ed-description');
         text.append(element('small','',caption(n)),element('span','ed-summary',summary(n)));
         btn.append(element('span','ed-index',String(i+1).padStart(2,'0')),text);
-        btn.onclick=()=>{
-          selected=i; draw();
-          if (active.getBoundingClientRect().top<0) active.scrollIntoView({block:'start'});
-        };
+        btn.onclick=()=>select(i,btn);
         nav.append(btn);
       });
       outline.append(nav);
       const current = nav.querySelector('[aria-current]');
       if (current) nav.scrollTop = current.offsetTop - nav.clientHeight/2 + current.clientHeight/2;
     }
-    function draw() {
+    function draw(animate = true) {
       quiz = documentData.content.querySelector('.quiz');
       items = quiz ? all(quiz,':scope > .quiz-q') : [...documentData.content.children];
       selected = Math.min(items.length-1,Math.max(selected,quiz?-1:0));
       outlineView();
+      if (!animate) return renderActive();
+      const focused = document.activeElement;
+      const label = active.contains(focused) && focused.getAttribute('aria-label');
+      ImperialUI.motion.swap(active, renderActive);
+      if (label) {
+        const replacement = active.querySelector('[aria-label="' + CSS.escape(label) + '"]:not(:disabled)');
+        (replacement || outline.querySelector('[aria-current]'))?.focus({preventScroll:true});
+      }
+    }
+    function renderActive() {
       active.replaceChildren();
       sample=null;
       const current = items[selected];
@@ -718,14 +738,16 @@
       fragments.hidden = mode!=='text';
       preview.hidden = mode!=='preview';
       form.querySelector('#source').hidden = mode!=='html';
-      if (mode==='text') draw();
+      if (mode==='text') draw(false);
       if (mode==='preview') {
         const content=element('div','ed-sample');
         for (const n of documentData.content.childNodes) content.append(project(n));
         preview.replaceChildren(hint('Текст и структура страницы. Интерактивные задания доступны на сайте.'),content);
       }
     }
-    for (const n of all(form,'[data-mode]')) n.onclick=()=>setMode(n.dataset.mode);
+    for (const n of all(form,'[data-mode]')) n.onclick=()=>{
+      if (n.dataset.mode !== mode) ImperialUI.motion.swap(stage, () => setMode(n.dataset.mode));
+    };
     fragments.addEventListener('input',()=>{
       // Do not let an old structural undo replace newer text from the same
       // or a different block. Text fields retain the browser's own undo.

@@ -4,7 +4,7 @@
   const modules = [
     ['site-data.js'], ['core.js'], ['navigation.js'], ['notify.js'], ['lock.js'],
     ['sidebar.js', '.sidebar'], ['toc.js', '.doc-content'], ['find.js', '.doc-content', interactive + ', .glossary'],
-    ['glossary.js', 'dl.glossary'], ['details.js', '.doc-content :is(details, h2, h3)'], ['pager.js', '.pager'],
+    ['glossary.js', 'dl.glossary'], ['details.js', '.course-overview, .doc-content :is(details, h2, h3)'], ['pager.js', '.pager'],
     ['search.js'], ['games.js', '.quiz [data-type="game"]'], ['quiz.js', '.quiz'],
     ['hub.js', '.course-overview'], ['scroll.js'], ['footer.js', '.footer'],
     ['certificate.js', '[data-certificate]'], ['lesson.js', '.doc-content', interactive],

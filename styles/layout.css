@@ -8,7 +8,7 @@
   max-width:1480px; margin:auto;
 }
 .home .topbar-inner { max-width:var(--container); }
-.topbar-actions { margin-left:auto; display:flex; align-items:center; gap:9px; }
+.topbar-actions { --action-gap:9px; margin-left:auto; display:flex; align-items:center; gap:var(--action-gap); }
 .topbar .search-trigger[data-slot] {
   height:34px; min-width:0; width:232px; display:flex; gap:9px; align-items:center;
   border:1px solid var(--border); background:var(--bg-alt); color:var(--muted);
