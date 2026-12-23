@@ -57,6 +57,66 @@
   }
   const more = document.querySelector('#news-more');
   const error = document.querySelector('#news-error');
+  // Observe the last line, so loading a page of articles doesn't read it all.
+  const pending = new Map();
+  const visible = new Set();
+  let reading, saving = false;
+  function scheduleRead(delay = 800) {
+    clearTimeout(reading);
+    if (!document.hidden && visible.size && !saving) reading = setTimeout(markRead, delay);
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    scheduleRead();
+  }, {rootMargin:'-96px 0px 0px'});
+  document.addEventListener('visibilitychange', () => scheduleRead());
+
+  function watch(card, {id, published_at}) {
+    const dot = document.createElement('span');
+    dot.className = 'news-dot';
+    dot.setAttribute('role', 'img');
+    dot.setAttribute('aria-label', 'Непрочитанная новость');
+    card.querySelector('.news-meta').prepend(dot);
+    const end = document.createElement('span');
+    end.className = 'news-end';
+    card.append(end);
+    pending.set(end, {id, published_at});
+    observer.observe(end);
+  }
+
+  async function markRead() {
+    if (document.hidden || !visible.size) return;
+    const ends = [...visible];
+    const items = ends.map(end => pending.get(end));
+    saving = true;
+    let retry = false;
+    try {
+      const response = await fetch('/api/news/read', {
+        method:'POST', headers:{'Content-Type':'application/json', 'X-Requested-With':'fetch'},
+        body:JSON.stringify({account:accountProfile.user.id, items}), keepalive:true
+      });
+      if (response.status === 401 || response.status === 409) return location.replace('/login');
+      if (!response.ok) throw new Error();
+      const {unread_news} = await response.json();
+      ui.setNewsCount(unread_news, true);
+      for (const end of ends) {
+        observer.unobserve(end);
+        pending.delete(end);
+        visible.delete(end);
+        end.parentElement.querySelector('.news-dot').remove();
+        end.remove();
+      }
+    } catch {
+      retry = true;
+    } finally {
+      saving = false;
+      scheduleRead(retry ? 10000 : 800);
+    }
+  }
+
   let offset = 0;
   async function load() {
     feed.setAttribute('aria-busy', 'true');
@@ -66,11 +126,15 @@
       const response = await fetch('/api/news?offset=' + offset, {cache:'no-store'});
       if (response.status === 401) return location.replace('/login');
       if (!response.ok) throw new Error();
-      const {items, has_more} = await response.json();
+      const {items, has_more, unread_news} = await response.json();
       const cards = items.map(story);
-      if (!offset) feed.replaceChildren();
-      for (const card of cards) {
+      if (!offset) {
+        feed.replaceChildren();
+        ui.setNewsCount(unread_news);
+      }
+      for (const [index, card] of cards.entries()) {
         feed.append(card);
+        if (items[index].unread) watch(card, items[index]);
         ui.motion.enter(card);
       }
       if (!offset && !cards.length) {

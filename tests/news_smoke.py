@@ -38,6 +38,7 @@ def check_news(browser, base, login, password):
         data={**credentials, "name": "Алексей"},
     ).ok
     sign_in(member, base, credentials["login"], credentials["password"], "")
+    expect(member.locator(".course-nav [data-news-count]")).to_be_hidden()
     member.locator('.course-nav a[href="/news"]').click()
     expect(member.locator("#news-feed")).to_contain_text("Новостей пока нет")
     assert member.locator(".news-empty > svg").evaluate("""icon => {
@@ -64,7 +65,13 @@ def check_news(browser, base, login, password):
     admin.get_by_role("button", name="Опубликовать").click()
     expect(admin.locator(".news-item")).to_contain_text("Опубликовано")
 
-    member.reload()
+    member.goto(base)
+    count = member.locator(".course-nav [data-news-count]")
+    expect(count).to_have_text("1")
+    expect(count).to_be_in_viewport(ratio=1)
+    member.locator(".account summary").click()
+    expect(member.locator(".account-panel [data-news-count]")).to_have_text("1")
+    member.locator('.account-panel a[href="/news"]').click()
     expect(member.locator("#news-feed h2")).to_have_text("График выдачи в выходные")
     check_pin(member)
     member.locator("[data-theme-toggle]").click()
@@ -75,6 +82,9 @@ def check_news(browser, base, login, password):
     assert not member.locator(".news-copy b").count()
     assert member.evaluate("document.documentElement.scrollWidth <= innerWidth")
     expect(member.locator("[data-slot=breadcrumb-page]")).to_have_text("Новости")
+    expect(member.locator(".news-heading [data-news-count]")).to_be_hidden()
+    assert member.request.get(base + "api/news/unread").json()["unread_news"] == 0
+    assert admin.request.get(base + "api/news/unread").json()["unread_news"] == 1
 
     admin.set_viewport_size({"width": 320, "height": 780})
     check_pin(admin)
@@ -98,6 +108,27 @@ def check_news(browser, base, login, password):
     admin.locator("#news-delete").click()
     admin.locator('[data-slot="alert-dialog-action"]').click()
     expect(admin.locator("#view")).to_contain_text("Новостей пока нет")
+
+    # A long article and a second one below the fold must stay unread until scrolled.
+    for title, text in [("Далее", "Короткий текст"), ("Начало", "Строка\n" * 100)]:
+        assert admin.request.post(
+            base + "api/admin/news",
+            headers={"X-Requested-With": "fetch"},
+            data={"title": title, "body": text, "published": True},
+        ).ok
+    member.goto(base + "pages/intro.html")
+    expect(member.locator(".news-bell [data-news-count]")).to_have_text("2")
+    assert member.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    member.locator(".news-bell").click()
+    expect(member.locator(".news-dot")).to_have_count(2)
+    member.wait_for_timeout(1100)
+    counter = member.locator(".news-heading [data-news-count]")
+    expect(counter).to_have_text("2")
+    member.evaluate("scrollTo({top:document.body.scrollHeight, behavior:'instant'})")
+    expect(counter).to_be_hidden()
+    expect(member.locator(".news-dot")).to_have_count(0)
+    member.goto(base)
+    expect(count).to_be_hidden()
     assert not errors, errors
 
 
