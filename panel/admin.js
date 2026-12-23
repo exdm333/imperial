@@ -191,24 +191,180 @@ function sessionsTable(items) {
   ], showSession);
 }
 
+let days = 7;
+let metric = 'logins';
+const displayNumber = n => n.toLocaleString('ru-RU');
+const dayLabel = (iso, month = 'short') =>
+  new Date(iso + 'T00:00:00Z').toLocaleDateString('ru-RU', {day:'numeric', month, timeZone:'UTC'}).replace('.', '');
+
+function activityChart(data) {
+  const box = $('#activity');
+  const records = data.daily;
+  const max = Math.max(...records.map(d => d[metric]), 1);
+  // Whole-number grid ticks remain meaningful even for a single login.
+  const intervals = Math.min(max, 4);
+  const ceiling = Math.ceil(max / intervals) * intervals;
+  const daysCount = records.length;
+  const x = i => i / (daysCount - 1) * 100;
+  const y = i => 100 - records[i][metric] * 100 / ceiling;
+  const points = records.map((_, i) => {
+    if (!i) return `M0 ${y(i)}`;
+    const mid = (x(i) + x(i - 1)) / 2;
+    return `C${mid} ${y(i - 1)},${mid} ${y(i)},${x(i)} ${y(i)}`;
+  }).join(' ');
+  const labels = Array.from({length:7}, (_, i) => Math.round(i * (daysCount - 1) / 6));
+  const diff = data[metric] - data['previous_' + metric];
+  box.innerHTML = `<div class="bar"><h2>Активность</h2>
+      <div class="switch" aria-label="Метрика" role="group">
+        <button data-metric="logins" aria-pressed="${metric === 'logins'}">Входы</button>
+        <button data-metric="users" aria-pressed="${metric === 'users'}">Пользователи</button>
+      </div>
+    </div>
+    <div class="chart-total"><strong>${displayNumber(data[metric])}</strong>
+      <small><b>${diff > 0 ? '+' : ''}${displayNumber(diff)}</b> к предыдущему периоду</small>
+    </div>
+    <div class="plot" role="slider" aria-label="Данные по дням, UTC" aria-valuemin="1" aria-valuemax="${daysCount}" tabindex="0">
+      ${Array.from({length:intervals + 1}, (_, i) => `<div class="grid-line" style="bottom:${i * 100 / intervals}%">
+        <span>${displayNumber(i * ceiling / intervals)}</span></div>`).join('')}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="gold-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="currentColor" stop-opacity=".38"/>
+          <stop offset="1" stop-color="currentColor" stop-opacity=".025"/>
+        </linearGradient></defs>
+        <path fill="url(#gold-fill)" d="${points} L100 100 L0 100 Z"/>
+        <path d="${points}" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="2.25" fill="none"/>
+      </svg>
+      <div class="axis">${labels.map(i => `<span style="left:${x(i)}%">${dayLabel(records[i].date)}</span>`).join('')}</div>
+      <span class="end-point" style="top:${y(daysCount - 1)}%"></span>
+      <div class="guide" hidden><span></span></div>
+      <div class="tooltip" hidden></div>
+    </div>`;
+  box.querySelectorAll('[data-metric]').forEach(button => button.onclick = () => {
+    metric = button.dataset.metric;
+    activityChart(data);
+    box.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  });
+  const plot = box.querySelector('.plot');
+  const guide = plot.querySelector('.guide');
+  const tooltip = plot.querySelector('.tooltip');
+  let index = daysCount - 1;
+  function show(i, visible = true) {
+    index = Math.max(0, Math.min(i, daysCount - 1));
+    const point = records[index];
+    plot.setAttribute('aria-valuenow', index + 1);
+    plot.setAttribute('aria-valuetext', `${dayLabel(point.date,'long')}. Входов — ${point.logins}. Пользователей — ${point.users}`);
+    guide.hidden = tooltip.hidden = !visible;
+    guide.style.left = x(index) + '%';
+    guide.firstElementChild.style.top = y(index) + '%';
+    tooltip.style.left = x(index) + '%';
+    tooltip.classList.toggle('left', x(index) > 50);
+    tooltip.innerHTML = `<strong>${dayLabel(point.date,'long')} · UTC</strong>
+      <span>Входы <b>${displayNumber(point.logins)}</b></span>
+      <span>Пользователи <b>${displayNumber(point.users)}</b></span>`;
+  }
+  show(index, false);
+  plot.onfocus = () => show(index);
+  plot.onblur = plot.onpointerleave = () => show(index, false);
+  plot.onpointerdown = plot.onpointermove = event => {
+    const rect = plot.getBoundingClientRect();
+    show(Math.round((event.clientX - rect.left) / rect.width * (daysCount - 1)));
+  };
+  plot.onkeydown = event => {
+    const keys = {ArrowLeft:index - 1, ArrowRight:index + 1, Home:0, End:daysCount - 1};
+    if (event.key === 'Escape') show(index, false);
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    show(keys[event.key]);
+  };
+}
+
+function deviceChart({devices, logins}) {
+  const box = $('#devices');
+  let offset = 0;
+  const arcs = devices.map(({count}, i) => {
+    if (!count) return '';
+    const share = count / logins * 100;
+    const length = share === 100 ? 100 : share - Math.min(1, share / 8);
+    const arc = `<circle cx="60" cy="60" r="52" pathLength="100" stroke="var(--series${i})"
+      stroke-dasharray="${length} 100" stroke-dashoffset="-${offset}" data-slice="${i}"/>`;
+    offset += share;
+    return arc;
+  });
+  box.innerHTML = `<h2>Устройства</h2>
+    <div class="breakdown">
+      <div class="donut">
+        <svg viewBox="0 0 120 120" aria-hidden="true">${arcs.join('')}</svg>
+        <div><strong></strong><small></small></div>
+      </div>
+      <div class="legend">${devices.map(({label,count},i) => `<button type="button" data-device="${i}">
+        <span style="background:var(--series${i})"></span>${esc(label)}<b>${displayNumber(count)}</b></button>`).join('')}
+      </div>
+    </div>`;
+  const arcsList = box.querySelectorAll('[data-slice]');
+  const total = box.querySelector('strong');
+  const label = box.querySelector('small');
+  function highlight(index) {
+    const item = devices[index];
+    total.textContent = item ? (item.count / logins).toLocaleString('ru-RU',{style:'percent',maximumFractionDigits:1}) : displayNumber(logins);
+    label.textContent = item?.label ?? 'Всего входов';
+    for (const arc of arcsList) arc.style.opacity = !item || arc.dataset.slice === index ? '1' : '.22';
+  }
+  highlight();
+  for (const control of box.querySelectorAll('[data-slice], [data-device]')) {
+    control.onpointerenter = control.onfocus = () => highlight(control.dataset.slice ?? control.dataset.device);
+    control.onpointerleave = control.onblur = () => highlight();
+  }
+}
+
 function overview(stats) {
   const metrics = [
     ['Сотрудники', stats.users, 'users', `С доступом — ${stats.active_users}`],
-    ['Онлайн', stats.online, 'activity', 'За последние 5 минут'],
+    ['Онлайн', stats.online, 'activity', 'За 5 минут'],
     ['Входы сегодня', stats.logins_today, 'log-in', 'С 00:00 по UTC'],
     ['Сессии', stats.sessions, 'history', 'За всё время']
   ];
   view.innerHTML = `<section aria-label="Статистика" class="metrics">
-    ${metrics.map(([label, count, symbol, note]) => `<div class="metric">
-      <div class="row">${label}<span class="emblem">${icon(symbol)}</span></div>
-      <strong>${esc(count)}</strong><small>${esc(note)}</small></div>`).join('')}
+    ${metrics.map(([label, count, symbol, note]) => `<div class="metric panel">
+      <div class="row">${label}${icon(symbol)}</div>
+      <strong>${displayNumber(count)}</strong><small>${esc(note)}</small></div>`).join('')}
     </section>
+    <div class="bar period-row">
+      <span>${icon('calendar-days')}<span id="dates"></span></span>
+      <select aria-label="Период графиков" id="period">
+        ${[7,30,90].map(n => `<option value="${n}" ${n === days ? 'selected' : ''}>За ${n} дней</option>`).join('')}
+      </select>
+    </div>
+    <div id="charts"></div>
     <section class="panel"><div class="bar"><div><h2>Последние входы</h2><small>Часовой пояс — ${esc(zone)}</small></div>
       <a href="#sessions" class="text-link">Все сессии ${icon('arrow-right')}</a></div>
       <div id="records"></div></section>`;
+  const period = $('#period');
+  function draw(data) {
+    const {daily,logins} = data;
+    $('#dates').textContent = `${dayLabel(daily[0].date)} – ${dayLabel(daily.at(-1).date)} · UTC`;
+    $('#charts').innerHTML = logins ? '<div class="plots"><section id="activity" class="panel"></section><section id="devices" class="panel"></section></div>'
+      : `<div class="panel">${empty('В этот период входов не было')}</div>`;
+    if (logins) {
+      activityChart(data);
+      deviceChart(data);
+    }
+    icons();
+  }
+  period.onchange = async () => {
+    period.disabled = true;
+    try {
+      const result = await request(ADMIN + 'stats?days=' + period.value);
+      if (!period.isConnected) return;
+      days = Number(period.value);
+      draw(result.analytics);
+    } catch (error) {
+      period.value = days;
+      if (period.isConnected) modal('Не удалось обновить графики', esc(error.message));
+    } finally { period.disabled = false; }
+  };
+  if (stats.analytics) draw(stats.analytics);
   sessionsTable(stats.recent);
 }
-
 function users(list) {
   view.innerHTML = `<section class="panel"><div class="bar">
     <label class="search">${icon('search')}<input type="search" placeholder="Поиск по логину" aria-label="Поиск по логину"></label>
@@ -280,8 +436,9 @@ function bindEditor(resource, version, values) {
       form.inert = true;
       const result = await request(ADMIN + resource, 'PUT', {...payload, version});
       if (pageNumber !== currentPage) return;
-      if (resource === 'settings' || resource === 'pages/index') {
-        $('#brand').textContent = result.name ?? result.title;
+      if (resource === 'settings') {
+        setBrand(result.brand);
+        window.dispatchEvent(new CustomEvent('site-settings', {detail:result}));
       }
       modified = false;
       notice('Изменения сохранены');
@@ -294,96 +451,6 @@ function bindEditor(resource, version, values) {
       form.inert = false;
     }
   };
-}
-
-// A template is inert. Keep the actual lesson markup out of the admin document.
-function parseLesson(html) {
-  const template = document.createElement('template');
-  template.innerHTML = html;
-  return template;
-}
-
-function editText(source, target) {
-  const template = parseLesson(source.value);
-  const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
-  const labels = {H1:'Заголовок', H2:'Раздел', H3:'Подраздел', H4:'Подзаголовок',
-    BUTTON:'Кнопка', A:'Ссылка', B:'Выделение', LI:'Пункт списка', TH:'Столбец', TD:'Ячейка'};
-  const nodes = [];
-  while (walker.nextNode()) {
-    const node = walker.currentNode;
-    if (node.data.trim() && !node.parentElement?.closest('style, script, svg, noscript')) nodes.push(node);
-  }
-  target.innerHTML = nodes.map((node, i) => {
-    const el = node.parentElement;
-    const label = el?.closest('.quiz-option') ? 'Ответ' : el?.matches('.quiz-question') ? 'Вопрос' : labels[el?.tagName] || 'Текст';
-    return `<label><small>${i + 1} · ${label}</small>
-      <textarea rows="${Math.min(8, Math.ceil(node.data.trim().length / 70))}">${esc(node.data.trim())}</textarea></label>`;
-  }).join('') || empty('Для добавления текста откройте HTML');
-  target.querySelectorAll('textarea').forEach((input, i) => {
-    const node = nodes[i];
-    const left = node.data.match(/^\s*/)[0];
-    const right = node.data.match(/\s*$/)[0];
-    input.oninput = () => {
-      node.data = left + input.value + right;
-      source.value = template.innerHTML;
-    };
-  });
-}
-
-// Preview only inert typography. No URLs, images, forms or scripts from the lesson.
-function preview(source, target) {
-  const allowed = new Set('h1 h2 h3 h4 h5 h6 p br b em i strong table tr th td ul ol li details summary blockquote div section'.split(' '));
-  function display(node) {
-    if (node.nodeType === Node.TEXT_NODE) return esc(node.data);
-    const tag = node.localName;
-    if (['script', 'style', 'svg', 'noscript'].includes(tag)) return '';
-    const inner = Array.from(node.childNodes, display).join('');
-    return allowed.has(tag) ? `<${tag}>${inner}</${tag}>` : inner;
-  }
-  target.innerHTML = `<p class="hint">Предпросмотр текста без оформления сайта и интерактивных элементов.</p>
-    <iframe title="Предпросмотр текста" sandbox=""></iframe>`;
-  target.querySelector('iframe').srcdoc = `<!doctype html><meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-    <style>body{margin:24px;color:#1d2634;font:16px/1.6 system-ui;overflow-wrap:anywhere}td,th{padding:5px;border:1px solid #eee}</style>
-    ${display(parseLesson(source.value).content)}`;
-}
-
-function article(page) {
-  const slug = encodeURIComponent(page.slug);
-  const path = page.slug === 'index' ? '/' : '/pages/' + slug + '.html';
-  actions.innerHTML = `<a href="#pages" class="btn">${icon('arrow-left')}Материалы</a>${save}`;
-  view.innerHTML = `<form id="editor" class="panel stack padded">
-    <div class="bar details"><span class="muted">${esc(page.group)}</span>
-      <a class="text-link" target="_blank" rel="noopener" href="${path}">На сайте ${icon('external-link')}</a></div>
-    <label>${page.slug === 'index' ? 'Название сайта' : 'Название в меню'}<input name="title" value="${esc(page.title)}" maxlength="${page.slug === 'index' ? 100 : 200}" required></label>
-    ${page.slug === 'certificate' ? '<p class="hint">Тексты сертификата меняются в <a class="text-link" href="#catalog/certificate">данных сайта</a>.</p>' : ''}
-    ${page.slug === 'index' ? '<p class="hint">Бренд и описание главной страницы меняются в <a class="text-link" href="#settings">настройках сайта</a>.</p>' : ''}
-    <div class="tabs">
-      <button type="button" data-mode="text">${icon('type')}Текст</button>
-      <button type="button" data-mode="html">${icon('code')}HTML</button>
-      <button type="button" data-mode="preview">${icon('eye')}Просмотр</button>
-    </div>
-    <p class="error" role="alert"></p>
-    <div id="fragments" class="stack"></div>
-    <label id="source" hidden>HTML страницы
-      <small>Здесь можно изменить структуру, ссылки и атрибуты вопросов, включая правильные ответы (data-answer).</small>
-      <textarea name="html" class="code" spellcheck="false" maxlength="500000"></textarea>
-    </label>
-    <button class="btn primary" type="submit">${icon('save')}Сохранить изменения</button>
-  </form>`;
-  const source = $('#source textarea');
-  source.value = page.html;
-  const target = $('#fragments');
-  function select(mode) {
-    for (const btn of document.querySelectorAll('[data-mode]')) btn.setAttribute('aria-pressed', btn.dataset.mode === mode);
-    $('#source').hidden = mode !== 'html';
-    target.hidden = mode === 'html';
-    if (mode === 'text') editText(source, target);
-    if (mode === 'preview') preview(source, target);
-  }
-  for (const btn of document.querySelectorAll('[data-mode]')) btn.onclick = () => select(btn.dataset.mode);
-  select('text');
-  bindEditor('pages/' + slug, page.version, form => ({title: form.elements.title.value.trim(), html: source.value}));
 }
 
 function settings(s) {
@@ -412,7 +479,7 @@ function settings(s) {
         <label>Пункт меню модулей<input name="nav_modules" maxlength="100" required></label>
         <label>Пункт меню справочника<input name="nav_reference" maxlength="100" required></label>
         <label>Пункт меню инструментов<input name="nav_tools" maxlength="100" required></label>
-        <label>Над названием сайта<input name="site_badge" maxlength="100" required></label>
+        <label>Подпись над текущим занятием<input name="site_badge" maxlength="100" required></label>
         <label>Поиск на главной<input name="search_label" maxlength="100" required></label>
         <label>Заголовок прогресса<input name="progress_label" maxlength="100" required></label>
         <label>Кнопка первого урока<input name="start_label" maxlength="100" required></label>
@@ -424,8 +491,8 @@ function settings(s) {
     <div class="panel padded stack">
       <h2>Интерфейс</h2>
       <div class="columns">
-        <label>Тема<select name="theme"><option value="auto">Системная</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
-        <label>Шрифт<select name="font"><option value="system">Системный</option><option value="sans">Без засечек</option><option value="serif">С засечками</option></select></label>
+        <label>Тема по умолчанию<select name="theme"><option value="auto">Системная</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
+        <label>Шрифт<select name="font"><option value="system">Inter</option><option value="sans">Без засечек</option><option value="serif">С засечками</option></select></label>
         <label>Акцент<span class="row"><input type="color" name="accent"><span class="hint" id="accent"></span></span></label>
         <label>Фон светлой темы<span class="row"><input type="color" name="light_background"><span class="hint" id="light_background"></span></span></label>
         <label>Фон тёмной темы<span class="row"><input type="color" name="background"><span class="hint" id="background"></span></span></label>
@@ -442,7 +509,7 @@ function settings(s) {
     const fields = Object.fromEntries(new FormData(form));
     const box = $('.sample');
     box.style.background = fields.background;
-    box.style.fontFamily = {system:'system-ui', sans:'Arial, sans-serif', serif:'Georgia, serif'}[fields.font];
+    box.style.fontFamily = {system:'Inter, system-ui, sans-serif', sans:'Arial, sans-serif', serif:'Georgia, serif'}[fields.font];
     box.style.borderRadius = fields.radius + 'px';
     $('.sample span').style.background = fields.accent;
     const [r,g,b] = fields.accent.slice(1).match(/../g).map(hex => parseInt(hex, 16));
@@ -532,10 +599,12 @@ async function render() {
       link.scrollIntoView({block:'nearest', inline:'nearest'});
     } else link.removeAttribute('aria-current');
   }
+  if (mobileNav.matches) setNav(false);
   dialog.close();
   window.scrollTo(0,0);
   document.title = heading + ' · Панель управления';
   $('h1').textContent = heading;
+  $('#eyebrow').hidden = key !== 'overview';
   $('#eyebrow').textContent = new Date().toLocaleDateString('ru-RU', {
     weekday:'long', day:'numeric', month:'long', year:'numeric'
   });
@@ -545,7 +614,7 @@ async function render() {
     const filter = /^\d+$/.test(param) ? param : '';
     const offset = Number(new URLSearchParams(query).get('offset')) || 0;
     const start = Number.isSafeInteger(offset) && offset > 0 ? offset : 0;
-    const resource = key === 'overview' ? 'stats' : key === 'pages' && param
+    const resource = key === 'overview' ? 'stats?days=' + days : key === 'pages' && param
       ? 'pages/' + encodeURIComponent(param) : key;
     const data = key === 'sessions' ? await Promise.all([
       request(ADMIN + 'users'),
@@ -560,7 +629,7 @@ async function render() {
     if (key === 'overview') overview(data);
     if (key === 'users') users(data);
     if (key === 'sessions') sessions(...data, filter, start);
-    if (key === 'pages') param ? article(data) : pages(data);
+    if (key === 'pages') param ? window.renderArticle(data) : pages(data);
     if (key === 'settings') settings(data);
     if (key === 'catalog') catalog(data, param);
     icons();
@@ -572,6 +641,28 @@ async function render() {
     icons();
   }
 }
+
+const mobileNav = matchMedia('(max-width: 1000px)');
+function setNav(open) {
+  document.body.classList.toggle('nav-open', open);
+  $('#toggle-nav').setAttribute('aria-expanded', open);
+  $('#sidebar').inert = !open && mobileNav.matches;
+  $('main').inert = $('.top').inert = open && mobileNav.matches;
+}
+function toggleNav() {
+  const open = !document.body.classList.contains('nav-open');
+  setNav(open);
+  if (mobileNav.matches) (open ? $('nav [aria-current]') : $('#toggle-nav'))?.focus();
+}
+setNav(!mobileNav.matches);
+mobileNav.onchange = () => setNav(!mobileNav.matches);
+$('#toggle-nav').onclick = $('#close-nav').onclick = $('.backdrop').onclick = toggleNav;
+$('#sidebar').onclick = event => {
+  if (mobileNav.matches && event.target.closest('a')) setNav(false);
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && mobileNav.matches && document.body.classList.contains('nav-open')) toggleNav();
+});
 
 $('#logout').onclick = async () => {
   if (modified && !confirm('Выйти без сохранения изменений?')) return;
@@ -591,6 +682,12 @@ window.addEventListener('beforeunload', e => {
 });
 window.addEventListener('hashchange', render);
 dialog.addEventListener('close', () => { if (!dialog.open) dialog.replaceChildren(); });
-$('#brand').textContent = document.documentElement.dataset.siteName || 'IMPERIAL';
-request('/api/me').then(user => { $('#login').textContent = user.login; }).catch(error => notice(error.message));
+function setBrand(value) {
+  const words = value.trim().split(/\s+/);
+  const accent = words.length > 1 ? words.pop() : '';
+  $('#brand').innerHTML = esc(words.join(' ')) + ' <span>' + esc(accent) + '</span>';
+  $('#monogram').innerHTML = esc(words[0].slice(0, 1)) + '<span>' + esc(accent.slice(0, 1)) + '</span>';
+}
+setBrand(window.accountProfile.site.brand);
+$('#login').textContent = window.accountProfile.user.login;
 render();

@@ -12,7 +12,7 @@ from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, SecretStr, StrictBool
 from redis.exceptions import RedisError
-from sqlalchemy import DateTime, ForeignKey, Index, func, select, update
+from sqlalchemy import DateTime, ForeignKey, Index, case, func, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from user_agents import parse
@@ -350,20 +350,73 @@ def sessions(db: Session, limit: int, offset: int = 0, user_id: int | None = Non
     ]
 
 
+def login_analytics(db: Session, at: datetime, days: int):
+    """Successful logins only. Last activity does not reconstruct past attendance."""
+    period = timedelta(days=days)
+    start = at.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days - 1)
+    daily = {start.date() + timedelta(days=i): {"logins": 0, "users": 0} for i in range(days)}
+    devices = {"Компьютеры": 0, "Телефоны": 0, "Планшеты": 0, "Другие": 0}
+    agent = LoginSession.user_agent
+    # Tablet agents can also contain "Mobile". Keep unknown devices separate.
+    kind = case(
+        (agent.regexp_match("iPad|Tablet|Kindle|Silk/", flags="i"), "Планшеты"),
+        (agent.regexp_match("Mobi|iPhone|iPod|Windows Phone", flags="i"), "Телефоны"),
+        (agent.regexp_match("Android", flags="i"), "Планшеты"),
+        (
+            agent.regexp_match("Windows NT|Macintosh|Linux|X11|CrOS", flags="i"),
+            "Компьютеры",
+        ),
+        else_="Другие",
+    )
+    day = func.date(func.timezone("UTC", LoginSession.login_at))
+    unique = func.count(LoginSession.user_id.distinct())
+    # One indexed range for the daily, device and whole-period totals. Distinct
+    # users across the period cannot be calculated by summing daily counts.
+    groups = db.execute(
+        select(day, kind, func.count(), unique)
+        .where(LoginSession.login_at.between(start, at))
+        .group_by(func.grouping_sets(day, kind, tuple_()))
+    )
+    for date, device, count, people in groups:
+        if date is not None:
+            daily[date] = {"logins": count, "users": people}
+        elif device is not None:
+            devices[device] = count
+        else:
+            logins, users = count, people
+
+    # Compare today's partial day to the same time of day in the preceding period.
+    previous_logins, previous_users = db.execute(
+        select(func.count(), unique).where(
+            LoginSession.login_at.between(start - period, at - period)
+        )
+    ).one()
+    return {
+        "days": days,
+        "daily": [{"date": date.isoformat(), **values} for date, values in daily.items()],
+        "devices": [{"label": label, "count": n} for label, n in devices.items()],
+        "logins": logins,
+        "users": users,
+        "previous_logins": previous_logins,
+        "previous_users": previous_users,
+    }
+
+
 @admin.get("/stats")
-def stats(db: DB):
+def stats(db: DB, days: int = 7):
+    if days not in (7, 30, 90):
+        raise HTTPException(422, "Выберите период в 7, 30 или 90 дней.")
     at = now()
-    midnight = at.replace(hour=0, minute=0, second=0, microsecond=0)
+    analytics = login_analytics(db, at, days)
     users, active = db.execute(
         select(
             func.count(User.id),
             func.count(User.id).filter(User.active),
         ).where(~User.is_admin)
     ).one()
-    total, today, online = db.execute(
+    total, online = db.execute(
         select(
             func.count(LoginSession.id),
-            func.count(LoginSession.id).filter(LoginSession.login_at >= midnight),
             func.count(User.id.distinct()).filter(
                 ~User.is_admin,
                 User.active,
@@ -380,8 +433,9 @@ def stats(db: DB):
         "active_users": active,
         "online": online,
         "sessions": total,
-        "logins_today": today,
+        "logins_today": analytics["daily"][-1]["logins"],
         "recent": sessions(db, 8),
+        "analytics": analytics,
     }
 
 
@@ -474,7 +528,11 @@ def users(db: DB):
 @admin.post("/users", status_code=201)
 def create_user(data: Credentials, db: DB):
     name = normalize(data.login)
-    user = User(login=name, login_key=name.casefold(), password_hash=staff_password(data.password))
+    user = User(
+        login=name,
+        login_key=name.casefold(),
+        password_hash=staff_password(data.password),
+    )
     db.add(user)
     try:
         db.commit()

@@ -6,40 +6,55 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Панель управления</title>
   <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/panel/ui.css">
+  <script src="/panel/ui.js"></script>
   <link rel="stylesheet" href="/panel/admin.css">
+  <link rel="stylesheet" href="/panel/editor.css">
   <script defer src="/panel/lucide.min.js"></script>
   <script defer src="/scripts/session.js"></script>
+  <script defer src="/panel/editor.js"></script>
   <script defer src="/panel/admin.js"></script>
 </head>
 <body>
-  <aside>
-    <a class="brand" href="#overview">
-      <i data-lucide="crown"></i>
-      <span><strong id="brand">IMPERIAL</strong><small>Панель управления</small></span>
+  <aside id="sidebar">
+    <button class="icon" id="close-nav" aria-label="Закрыть меню"><i data-lucide="x"></i></button>
+    <a class="brand" href="#overview" aria-label="Обзор">
+      <strong id="brand"></strong>
+      <strong id="monogram" aria-hidden="true"></strong>
     </a>
     <nav aria-label="Управление">
-      <a href="#overview"><i data-lucide="layout-dashboard"></i>Обзор</a>
-      <a href="#users"><i data-lucide="users"></i><span>Пользователи</span><span class="short">Люди</span></a>
-      <a href="#sessions"><i data-lucide="monitor-smartphone"></i>Сессии</a>
-      <a href="#pages"><i data-lucide="book-open"></i><span>Материалы</span><span class="short">Уроки</span></a>
-      <a href="#settings"><i data-lucide="sliders-horizontal"></i><span>Настройки сайта</span><span class="short">Настройки</span></a>
+      <small>Управление</small>
+      <a href="#overview" title="Обзор"><i data-lucide="layout-dashboard"></i><span>Обзор</span></a>
+      <a href="#users" title="Пользователи"><i data-lucide="users"></i><span>Пользователи</span></a>
+      <a href="#sessions" title="Сессии"><i data-lucide="monitor-smartphone"></i><span>Сессии</span></a>
+      <small>Содержание</small>
+      <a href="#pages" title="Материалы"><i data-lucide="book-open"></i><span>Материалы</span></a>
+      <a href="#settings" title="Настройки сайта"><i data-lucide="sliders-horizontal"></i><span>Настройки сайта</span></a>
     </nav>
-    <a href="/" class="course"><i data-lucide="arrow-up-right"></i>На сайт</a>
     <div class="account">
       <span class="avatar"><i data-lucide="shield-check"></i></span>
       <span><strong id="login"></strong><small>Администратор</small></span>
       <button type="button" class="icon" id="logout" title="Выйти" aria-label="Выйти"><i data-lucide="log-out"></i></button>
     </div>
   </aside>
+  <button type="button" tabindex="-1" class="backdrop" aria-label="Закрыть меню"></button>
+  <div class="top">
+    <button class="icon" id="toggle-nav" aria-controls="sidebar" aria-expanded="true" aria-label="Меню" title="Меню"><i data-lucide="panel-left"></i></button>
+    <strong>Панель управления</strong>
+    <a href="/" class="course" aria-label="На сайт"><span>На сайт</span><i data-lucide="arrow-up-right"></i></a>
+    <button type="button" class="icon" data-theme-toggle title="Сменить тему" aria-label="Сменить тему">
+      <i data-lucide="sun" class="icon-sun"></i><i data-lucide="moon" class="icon-moon"></i>
+    </button>
+  </div>
   <main>
     <header>
       <div>
-        <div class="overline" id="eyebrow"></div>
         <h1 tabindex="-1"></h1>
+        <div class="overline" id="eyebrow"></div>
       </div>
       <div class="actions" id="actions"></div>
     </header>
-    <div id="view" aria-live="polite"></div>
+    <div id="view"></div>
   </main>
   <dialog aria-labelledby="modal-heading"></dialog>
   <div id="notice" role="status" hidden></div>

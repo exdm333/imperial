@@ -37,6 +37,8 @@ class AccountValue(Base):
 def read_state(db: Session, user: User, slug: str):
     # A lesson or a full-text search shouldn't download personal tool data.
     keys = SHARED | {"imperial-checklist:" + slug}
+    if slug == "admin":
+        keys = {"imperial-theme"}
     if slug in PAGE_KEYS:
         keys.add(PAGE_KEYS[slug])
     return dict(

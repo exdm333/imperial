@@ -1,5 +1,6 @@
 """Editable course content. HTML shells stay in the application, not in the editor."""
 
+import hashlib
 import json
 import re
 from copy import deepcopy
@@ -28,14 +29,15 @@ PAGES = {
     **{p.stem: p for p in sorted((ROOT / "pages").glob("*.html"))},
 }
 SOURCE = json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf-8"))
+LEGACY_HOME_SHA256 = "3bca9463406b776cc406a0e27fccbb85ebdbd5acd9a60344dde18f0fb199cb36"
 DEFAULTS = {
     "name": "IMPERIAL ACADEMY",
     "brand": "IMPERIAL PVZ",
-    "description": "Всё необходимое для работы в IMPERIAL PVZ — от первых шагов до мастерства.",
+    "description": "Курс для сотрудников пунктов выдачи IMPERIAL PVZ.",
     "login_heading": "Вход в систему",
     "login_hint": "Введите данные, которые вам выдал администратор.",
     "login_button": "Войти",
-    "site_badge": "Учебная платформа",
+    "site_badge": "Текущее занятие",
     "progress_label": "Ваш прогресс",
     "start_label": "Начать обучение",
     "continue_label": "Продолжить",
@@ -44,13 +46,13 @@ DEFAULTS = {
     "nav_reference": "Справочник",
     "nav_tools": "Инструменты",
     "footer_text": "Обучение и справочник для сотрудников пунктов выдачи IMPERIAL PVZ.",
-    "footer_note": "Лучшая команда",
-    "light_background": "#F7F7F4",
-    "accent": "#D4A83A",
-    "background": "#1F2023",
-    "theme": "auto",
+    "footer_note": "",
+    "light_background": "#FFFFFF",
+    "accent": "#E4B54A",
+    "background": "#09090B",
+    "theme": "dark",
     "font": "system",
-    "radius": 14,
+    "radius": 10,
 }
 
 
@@ -378,6 +380,15 @@ def _template(slug: str) -> tuple[str, str, str]:
 
 def seed_content(db: Session):
     """Import once per document. New releases never replace admin edits."""
+    # Refresh the original home layout on existing installations, including
+    # those with a renamed site. Never replace an edited HTML document.
+    home = db.get(Document, "page:index")
+    if home and hashlib.sha256(home.data["html"].encode()).hexdigest() == LEGACY_HOME_SHA256:
+        _update(home, html=_template("index")[1])
+    settings = db.get(Document, "settings")
+    if settings and settings.version == 1 and settings.data.get("background") == "#1F2023":
+        _update(settings, **DEFAULTS)
+
     existing = set(db.scalars(select(Document.key)))
     data = {"settings": DEFAULTS, "catalog": SOURCE}
     catalog = db.get(Document, "catalog")
@@ -569,7 +580,7 @@ def get_catalog(db: Session) -> dict:
     return catalog
 
 
-def _logo(name: str, tag: str) -> str:
+def logo_html(name: str, tag: str) -> str:
     parts = escape(name).rsplit(" ", 1)
     if len(parts) == 1:
         return parts[0]
@@ -584,11 +595,11 @@ def render_page(db: Session, slug: str, settings: dict | None = None) -> str:
     brand = settings["brand"]
     text = {key: escape(settings[key]) for key in ("name", "brand")}
     html = _brand(header + page["html"] + footer, text)
-    html = html.replace("IMPERIAL <span>PVZ</span>", _logo(brand, "span"))
+    html = html.replace("IMPERIAL <span>PVZ</span>", logo_html(brand, "span"))
     title = name if slug == "index" else f"{page['title']} — {brand}"
     html = re.sub(r"<title>.*?</title>", lambda m: f"<title>{escape(title)}</title>", html, count=1)
     if slug == "index":
-        heading = "IMPERIAL<em>Academy</em>" if name == DEFAULTS["name"] else _logo(name, "em")
+        heading = "IMPERIAL <em>Academy</em>" if name == DEFAULTS["name"] else logo_html(name, "em")
         description = escape(_brand(settings["description"], settings))
         html = html.replace("База знаний", escape(settings["site_badge"]), 1)
         html = html.replace("Ваш прогресс", escape(settings["progress_label"]), 1)

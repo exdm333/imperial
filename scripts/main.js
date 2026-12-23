@@ -2,12 +2,11 @@
 (function () {
   const interactive = '.quiz, [data-trainer], [data-barcode], [data-salary]';
   const modules = [
-    ['site-data.js'], ['core.js'], ['notify.js'], ['lock.js'], ['theme.js'],
+    ['site-data.js'], ['core.js'], ['notify.js'], ['lock.js'],
     ['sidebar.js', '.sidebar'], ['toc.js', '.doc-content'], ['find.js', '.doc-content', interactive + ', .glossary'],
     ['glossary.js', 'dl.glossary'], ['details.js', '.doc-content :is(details, h2, h3)'], ['pager.js', '.pager'],
     ['search.js'], ['games.js', '.quiz [data-type="game"]'], ['quiz.js', '.quiz'],
-    ['hub.js', '[data-hub-modules]'], ['road.js', '.road'], ['climb.js', '[data-hub-modules]'],
-    ['rules.js', '[data-hub-modules]'], ['scroll.js'], ['footer.js', '.footer'],
+    ['hub.js', '.course-overview'], ['scroll.js'], ['footer.js', '.footer'],
     ['certificate.js', '[data-certificate]'], ['lesson.js', '.doc-content', interactive],
     ['reveal.js'], ['counter.js', '[data-count], [data-hub-modules], [data-certificate]'],
     ['lightbox.js', '.shot-img'], ['checklist.js', '.checklist'], ['cells.js', '[data-cell-helper]'],

@@ -42,7 +42,7 @@
   .table td:first-child { border-top: none; color: var(--accent); font-size: 18px; }
   .table td[data-label]::before {
     content: attr(data-label); display: block; margin-bottom: 2px;
-    color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); font-size: 12px; font-weight: 550;
   }
 }
 
@@ -52,9 +52,6 @@
   .stat { display: flex; align-items: center; gap: 16px; padding: 18px 20px; text-align: left; }
   .stat-value { font-size: 34px; }
   .stat-label { margin-top: 0; }
-
-  .hero-actions { flex-direction: column; }
-  .hero-actions .btn { width: 100%; }
 
   .card { padding: 20px; }
   /* Карточка с иконкой: иконка слева, текст справа — компактнее */
@@ -81,24 +78,13 @@
 }
 
 @media (max-width: 1023px) {
-  .topbar-actions .to-top { position: static; width: 44px; height: 44px; box-shadow: none; }
+  .topbar-actions .to-top { position: static; }
   .topbar-actions .to-top:not(.is-shown) { display: none; }
-  .topbar::before { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .topbar-actions .search-trigger { max-width: 30vw; }
-}
-@media (max-width: 430px) {
-  .doc-page .topbar .logo span { display: none; }
-}
-@media (max-width: 380px) {
-  .logo { font-size: 15px; letter-spacing: .14em; }
-  .doc-page .topbar .logo { font-size: 14px; letter-spacing: .08em; }
-  .topbar-inner, .topbar-actions { gap: 4px; }
-  .topbar .icon-btn { width: 44px; height: 44px; }
 }
 
 /* Телефон боком (низкий экран) */
 @media (orientation: landscape) and (max-height: 500px) {
-  .hero { padding-block: 40px; }
   .checklist-bar { position: static; }
 }
 
@@ -112,10 +98,11 @@
     --accent-soft: rgba(212, 168, 58, .12); --accent-line: rgba(156, 122, 34, .45); --gold-ui: #A47A1A;
   }
   .topbar, .sidebar, .sidebar-backdrop, .toc, .toc-inline, .pager, .bottombar, .footer,
-  .to-top, .hero-actions, .checklist-bar, .lightbox, .search-modal { display: none !important; }
+  .to-top, .certificate-link, .checklist-bar, .lightbox, .search-modal { display: none !important; }
   .doc-layout { display: block !important; }
   /* Ответы FAQ печатаются, даже если вопрос свёрнут (Chrome, Edge) */
   .faq details::details-content { content-visibility: visible; display: block; }
+  html[data-theme] body { --muted: #555; --accent: #6b4e0c; color: #000; background: #fff; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   html.js [data-reveal], html.js [data-stagger] > *,
   html.js [data-reveal="head"] .section-num, html.js [data-reveal="head"] .section-title { opacity: 1 !important; transform: none !important; }

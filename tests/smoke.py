@@ -78,9 +78,44 @@ def sign_in(page, base, login, password, destination):
     page.wait_for_load_state("load")
 
 
+def check_overview(page, base):
+    page.wait_for_selector('.plot[aria-valuemax="7"]')
+    page.locator("#period").select_option("30")
+    page.wait_for_selector('.plot[aria-valuemax="30"]')
+    page.locator('[data-metric="users"]').click()
+    assert page.locator('[data-metric="users"]').get_attribute("aria-pressed") == "true"
+    page.locator(".plot").press("Home")
+    assert page.locator(".plot").get_attribute("aria-valuenow") == "1"
+    assert page.locator("#devices svg").count()
+    theme = page.locator("[data-theme-toggle]")
+    assert page.locator("html").get_attribute("data-theme") == "dark"
+    with page.expect_response(base + "api/state") as changed:
+        theme.click()
+    assert changed.value.ok
+    page.goto(base)
+    assert page.locator("html").get_attribute("data-theme") == "light"
+    assert not page.locator(".logo svg, .logo img").count()
+    page.locator('[aria-controls="hub-tests"]').click()
+    assert page.locator("#hub-tests .step-link").first.is_visible()
+    page.locator('[aria-controls="hub-modules"]').click()
+    page.locator("[data-expand]").click()
+    assert not page.locator(".course-module:not([open])").count()
+    page.reload()
+    assert page.locator("html").get_attribute("data-theme") == "light"
+    page.goto(base + "pages/intro.html")
+    assert page.locator("html").get_attribute("data-theme") == "light"
+    with page.expect_response(base + "api/state") as changed:
+        theme.click()
+    assert changed.value.ok
+    page.goto(base + "admin")
+    assert page.locator("html").get_attribute("data-theme") == "dark"
+
+
 def setup_admin(browser, base, admin, password, worker_password):
     page = browser.new_page()
+    page.set_default_timeout(12000)
     sign_in(page, base, admin, password, "admin")
+    check_overview(page, base)
     page.locator("#create").click()
     page.locator("dialog input[name=login]").fill("worker")
     page.locator("dialog input[name=password]").fill(worker_password)
@@ -147,6 +182,9 @@ def check_site(browser, base, password):
     assert context.request.post(base + "api/login", data={}).status == 403
     sign_in(page, base, "worker", password, "")
     assert page.title() == "Учебный центр"
+    assert page.locator(".certificate-link").is_visible()
+    assert page.locator(".course-nav").is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator(".course-nav a").first.text_content() == "Программа"
     assert page.locator("[data-hub-continue] [data-label]").text_content() == "Перейти к уроку"
     assert page.evaluate("document.documentElement.dataset.theme") == "dark"
@@ -243,6 +281,9 @@ def check_site(browser, base, password):
     page.locator(".account-panel button").click()
     page.wait_for_url(base + "login")
     assert page.locator("form h2").inner_text() == "Вход в центр"
+    page.locator("[data-theme-toggle]").click()
+    page.reload()
+    assert page.locator("html").get_attribute("data-theme") == "light"
     assert context.request.get(base + "api/me").status == 401
     context.close()
 

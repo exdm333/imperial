@@ -23,26 +23,17 @@
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 56px);
 }
 .cert-medal { position: relative; isolation: isolate; width: clamp(150px, 20vw, 210px); }
-/* Мягкое золотое свечение за эмблемой «дышит» (transform и opacity) */
-.cert-medal::before {
-  content: ""; position: absolute; inset: -22%; z-index: -1; border-radius: 50%;
-  background: radial-gradient(circle, var(--glow), transparent 65%);
-  animation: medal-glow 3.4s ease-in-out infinite alternate;
-}
-@keyframes medal-glow { from { opacity: .6; transform: scale(.92); } to { opacity: 1; transform: scale(1.06); } }
 .cert-medal .seal { animation: medal-in 1s var(--ease-spring) both; }
 /* Штрих на 1% длиннее окружности — без волосяного зазора в точке стыка */
 .cert-medal .seal-ring { stroke-dasharray: 101; stroke-dashoffset: 101; animation: seal-draw 1.4s var(--ease-out) .35s forwards; }
-.cert-medal .seal-text { transform-box: view-box; transform-origin: 60px 60px; animation: seal-spin 48s linear infinite; }
 .cert-medal .seal-core, .cert-medal .seal-icon { transform-box: view-box; animation: pop .6s var(--ease-spring) .9s both; }
 .cert-medal .seal-core { transform-origin: 60px 60px; }
 /* Значок лежит в своей группе 24×24 — растёт из её центра */
 .cert-medal .seal-icon { transform-origin: 12px 12px; }
 @keyframes medal-in { from { opacity: 0; transform: scale(.6) rotate(-25deg); } to { opacity: 1; transform: none; } }
 @keyframes seal-draw { to { stroke-dashoffset: 0; } }
-@keyframes seal-spin { to { transform: rotate(360deg); } }
 
-.cert-eyebrow { margin-bottom: 10px; color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.cert-eyebrow { margin-bottom: 10px; color: var(--accent); font-size: 14px; font-weight: 550; }
 .cert-hero h1 { margin-bottom: 12px; font-size: clamp(30px, 5vw, 46px); }
 .cert-hero .lead { margin-bottom: 22px; }
 .cert-hero-text > * { animation: fade-up .8s var(--ease-out) both; }
@@ -97,7 +88,7 @@ html.js .cert-badges.is-visible .cert-badge-icon { animation: pop .5s var(--ease
 .cert {
   position: relative; display: grid; aspect-ratio: 297 / 210; padding: 1.6em; font-size: clamp(11px, 1.45cqi, 20px); line-height: 1.4;
   border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px);
-  background: radial-gradient(ellipse at 50% -10%, var(--glow), transparent 60%), var(--surface);
+  background: var(--surface);
   box-shadow: var(--shadow); color: var(--text);
 }
 /* Двойная золотая рамка: сплошная и тонкая внутренняя */
@@ -236,13 +227,11 @@ html.js .cert-panel[data-reveal].is-visible .cert-bar-fill { transform: none; }
 .cert-locked { max-width: 620px; margin: 0 auto; text-align: center; animation: fade-up .6s var(--ease-out) both; }
 .cert-locked .cert-medal { margin: 0 auto 26px; width: 150px; }
 .cert-medal.is-locked .seal { opacity: .3; filter: grayscale(1); animation: none; }
-.cert-medal.is-locked::before { opacity: .35; animation: none; }
 .cert-lock {
   position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--accent-line); background: var(--surface); color: var(--accent); font-size: 28px; box-shadow: var(--shadow);
 }
-.cert-lock .icon { animation: lock-shake .7s var(--ease-out) .5s; transform-origin: 50% 30%; }
 .cert-locked h1 { margin-bottom: 12px; font-size: clamp(28px, 4.6vw, 40px); }
 .cert-locked .lead { margin: 0 auto 24px; }
 .cert-progress { display: flex; align-items: center; gap: 14px; max-width: 420px; margin: 0 auto 24px; }

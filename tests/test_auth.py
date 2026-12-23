@@ -1,7 +1,7 @@
 """Integration tests against PostgreSQL and Redis. All SQL changes are rolled back."""
 
 import secrets
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi import FastAPI
@@ -25,7 +25,12 @@ def accounts(monkeypatch):
         conn.exec_driver_sql(f"CREATE SCHEMA {schema}")
         conn.exec_driver_sql(f"SET LOCAL search_path TO {schema}")
         Base.metadata.create_all(
-            conn, tables=[auth.User.__table__, auth.LoginSession.__table__, AccountValue.__table__]
+            conn,
+            tables=[
+                auth.User.__table__,
+                auth.LoginSession.__table__,
+                AccountValue.__table__,
+            ],
         )
 
         def db_scope():
@@ -138,16 +143,84 @@ def test_progress_in_user_list(accounts, monkeypatch):
     monkeypatch.setattr(cms, "get_catalog", lambda db: {"modules": [{"lessons": lessons}]})
     for login in ("new", "started", "invalid"):
         created = admin.post(
-            "/api/admin/users", json={"login": login, "password": secrets.token_urlsafe(16)}
+            "/api/admin/users",
+            json={"login": login, "password": secrets.token_urlsafe(16)},
         )
         if login != "new":
             value = '{"done":{"one":1,"two":2,"four":4},"quiz":{}}' if login == "started" else "[]"
             with db_scope() as db:
                 db.add(
-                    AccountValue(user_id=created.json()["id"], key="imperial-progress", value=value)
+                    AccountValue(
+                        user_id=created.json()["id"],
+                        key="imperial-progress",
+                        value=value,
+                    )
                 )
                 db.commit()
     users = {u["login"]: u for u in admin.get("/api/admin/users").json()}
     assert users["started"]["completed"] == 2 and users["started"]["quizzes_passed"] == 1
     assert users["new"]["completed"] == users["invalid"]["completed"] == 0
     assert all(u["total"] == 4 for u in users.values())
+
+
+def test_login_analytics_utc_and_comparable_periods(accounts, monkeypatch):
+    admin, _, db_scope, ip = accounts
+    staff = admin.post(
+        "/api/admin/users",
+        json={"login": "student", "password": secrets.token_urlsafe(16)},
+    ).json()
+    at = datetime(2032, 3, 1, 14, 30, tzinfo=UTC)
+    monkeypatch.setattr(auth, "now", lambda: at)
+    first = datetime(2032, 2, 24, tzinfo=UTC)
+    week = timedelta(days=7)
+    with db_scope() as db:
+        db.connection().exec_driver_sql("SET LOCAL TIME ZONE 'America/Los_Angeles'")
+        current = db.scalars(select(auth.LoginSession)).one()
+        current.login_at = current.last_activity = at - timedelta(hours=1)
+        current.expires_at = at + timedelta(hours=1)
+        current.user_agent = "Unidentified"
+        for moment, agent in [
+            (first - week, "Windows NT"),
+            (at - week, "iPhone"),
+            (at - week + timedelta(minutes=1), "iPhone"),  # after comparison cutoff
+            (first, "Windows NT"),
+            (first + timedelta(minutes=1), "Android Mobile"),
+            (first + timedelta(days=5), "iPad Mobile"),
+            (at - timedelta(minutes=20), "iPhone"),
+        ]:
+            db.add(
+                auth.LoginSession(
+                    user_id=staff["id"],
+                    token_digest=secrets.token_hex(32),
+                    ip=ip,
+                    device=agent,
+                    user_agent=agent,
+                    login_at=moment,
+                    last_activity=moment,
+                    expires_at=moment + timedelta(minutes=10),
+                )
+            )
+        db.commit()
+        empty = auth.login_analytics(db, at - timedelta(days=180), 7)
+        assert empty["logins"] == empty["users"] == 0
+
+    stats = admin.get("/api/admin/stats").json()
+    analytics = stats["analytics"]
+    assert stats["logins_today"] == 2 and stats["sessions"] == 8
+    assert analytics["days"] == 7 and len(analytics["daily"]) == 7
+    assert analytics["daily"][0] == {"date": "2032-02-24", "logins": 2, "users": 1}
+    assert analytics["daily"][1] == {"date": "2032-02-25", "logins": 0, "users": 0}
+    assert analytics["daily"][-1] == {"date": "2032-03-01", "logins": 2, "users": 2}
+    assert analytics["logins"] == 5 and analytics["users"] == 2
+    assert analytics["previous_logins"] == 2 and analytics["previous_users"] == 1
+    assert {d["label"]: d["count"] for d in analytics["devices"]} == {
+        "Компьютеры": 1,
+        "Телефоны": 2,
+        "Планшеты": 1,
+        "Другие": 1,
+    }
+    for days in (30, 90):
+        data = admin.get("/api/admin/stats", params={"days": days}).json()["analytics"]
+        assert len(data["daily"]) == days
+        assert data["logins"] == 8 and data["previous_logins"] == 0
+    assert admin.get("/api/admin/stats?days=8").status_code == 422

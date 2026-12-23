@@ -116,18 +116,31 @@ def login_page(request: Request, db: DB):
         return RedirectResponse("/admin" if user.is_admin else "/", status_code=303)
     config = cms.get_settings(db)
     html = (ROOT / "panel/login.html").read_text()
-    html = re.sub(r"{{(\w+)}}", lambda match: escape(str(config[match[1]])), html)
+    values = {key: escape(str(value)) for key, value in config.items()}
+    values["logo"] = cms.logo_html(config["brand"], "span")
+    html = re.sub(r"{{(\w+)}}", lambda match: values[match[1]], html)
     return HTMLResponse(html)
+
+
+def profile_tag(db: Session, user: auth.User, config: dict, slug: str) -> str:
+    profile = json.dumps(
+        {
+            "user": auth.identity(user),
+            "state": state.read_state(db, user, slug),
+            "site": config,
+            "page": slug,
+        },
+        ensure_ascii=False,
+    ).replace("<", "\\u003c")
+    return f'<script type="application/json" id="account-data">{profile}</script>'
 
 
 @app.get("/admin")
 def admin_page(db: DB, user: Admin):
-    name = escape(cms.get_settings(db)["name"])
+    config = cms.get_settings(db)
     html = (ROOT / "panel/admin.html").read_text()
     return HTMLResponse(
-        html.replace(
-            '<html lang="ru">', f'<html lang="ru" data-site-name="{name}" data-account="{user.id}">'
-        )
+        html.replace("<head>", "<head>" + profile_tag(db, user, config, "admin"), 1)
     )
 
 
@@ -142,16 +155,9 @@ def catalog(db: DB, user: Member):
 def course_page(db: Session, user: auth.User, slug: str):
     config = cms.get_settings(db)
     html = cms.render_page(db, slug, config)
-    profile = json.dumps(
-        {
-            "user": auth.identity(user),
-            "state": state.read_state(db, user, slug),
-            "site": config,
-        },
-        ensure_ascii=False,
-    ).replace("<", "\\u003c")
     head = (
-        f'<script type="application/json" id="account-data">{profile}</script>'
+        profile_tag(db, user, config, slug)
+        + '<link rel="stylesheet" href="/panel/ui.css"><script src="/panel/ui.js"></script>'
         '<script src="/panel/lucide.min.js" defer></script><script src="/scripts/session.js"></script>'
         '<link rel="stylesheet" href="/styles/account.css">'
     )
@@ -176,9 +182,17 @@ def favicon():
 
 @app.get("/panel/{filename}")
 def panel_file(filename: str, request: Request, db: DB):
-    if filename in {"admin.css", "admin.js"}:
+    if filename in {"admin.css", "admin.js", "editor.css", "editor.js"}:
         auth.require_admin(auth.authenticate(request, db)[0])
-    elif filename not in {"login.css", "login.js", "lucide.min.js"}:
+    elif filename not in {
+        "login.css",
+        "login.js",
+        "lucide.min.js",
+        "ui.css",
+        "ui.js",
+        "inter-cyrillic.woff2",
+        "inter-latin.woff2",
+    }:
         raise HTTPException(404)
     return FileResponse(ROOT / "panel" / filename)
 

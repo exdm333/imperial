@@ -1,64 +1,43 @@
 <!doctype html>
-<html lang="ru" style="--gold:{{accent}};--radius:{{radius}}px">
+<html lang="ru" data-theme="{{theme}}" data-accent="{{accent}}" data-light_background="{{light_background}}" data-background="{{background}}" data-radius="{{radius}}" data-font="{{font}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Вход — {{name}}</title>
   <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/panel/ui.css">
+  <script src="/panel/ui.js"></script>
   <link rel="stylesheet" href="/panel/login.css">
   <script defer src="/panel/lucide.min.js"></script>
   <script defer src="/panel/login.js"></script>
 </head>
 <body>
   <header>
-    <div class="brand"><i data-lucide="crown"></i>{{brand}}</div>
-    <div class="welcome">
-      <small>{{site_badge}}</small>
-      <h1>{{name}}</h1>
-    </div>
-    <svg class="art" viewBox="0 0 640 410" fill="none" stroke="currentColor" aria-hidden="true">
-      <defs>
-        <pattern id="grid" width="100" height="58" patternUnits="userSpaceOnUse">
-          <path d="M0 0L100 58M100 0L0 58" stroke-opacity=".22"/>
-        </pattern>
-        <linearGradient id="box" x2="0" y2="1">
-          <stop stop-color="currentColor" stop-opacity=".85"/><stop offset="1" stop-color="currentColor" stop-opacity=".2"/>
-        </linearGradient>
-        <g id="parcel" stroke-width="1.25" stroke-linejoin="round">
-          <path fill="#202c3b" d="M0 0l100 -58 100 58v116l-100 58 -100 -58Z"/>
-          <path fill="url(#box)" d="M0 0l100 58v116l-100 -58Z"/>
-          <path fill="currentColor" fill-opacity=".92" d="M0 0l100 -58 100 58 -100 58Z"/>
-          <path d="M40 -23L140 35v37l20 -12V23L60 -35Z" fill="#19222f" fill-opacity=".72"/>
-          <path d="M16 86l32 19m-32 -11l24 14" stroke-width="3"/>
-        </g>
-      </defs>
-      <path d="M0 0h640v410H0z" fill="url(#grid)"/>
-      <g stroke-dasharray="4 5" opacity=".8"><path d="M50 145l300 174 250 -145M100 290l300 -174 200 116M200 290V58m200 232V58"/></g>
-      <use href="#parcel" x="300" y="174" opacity=".6"/>
-      <use href="#parcel" x="100" y="174" opacity=".72"/>
-      <use href="#parcel" x="200" y="116"/>
-      <g fill="currentColor"><circle cx="50" cy="145" r="4"/><circle cx="600" cy="174" r="4"/><circle cx="100" cy="290" r="4"/></g>
-    </svg>
+    <strong>{{logo}}</strong>
+    <button type="button" data-theme-toggle aria-label="Сменить тему">
+      <i data-lucide="sun" class="icon-sun"></i><i data-lucide="moon" class="icon-moon"></i>
+    </button>
   </header>
   <main>
-    <form method="post" action="/api/login">
-      <h2>{{login_heading}}</h2>
-      <p>{{login_hint}}</p>
-      <label for="login">Логин</label>
-      <div class="field"><i data-lucide="user-round"></i>
+    <div class="auth">
+      <h1>{{name}}</h1>
+      <form method="post" action="/api/login">
+        <h2>{{login_heading}}</h2>
+        <p>{{login_hint}}</p>
+        <label for="login">Логин</label>
         <input id="login" name="login" placeholder="Ваш логин" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false">
-      </div>
-      <label for="password">Пароль</label>
-      <div class="field"><i data-lucide="lock-keyhole"></i>
-        <input id="password" name="password" type="password" placeholder="Ваш пароль" required maxlength="256" autocomplete="current-password">
-        <button id="toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><i data-lucide="eye"></i></button>
-      </div>
-      <div role="alert" hidden></div>
-      <button class="submit" type="submit">{{login_button}} <i data-lucide="arrow-right"></i></button>
-      <div class="info"><i data-lucide="shield-check"></i>Для безопасности мы записываем IP-адрес, устройство, время входа и последней активности.</div>
-      <noscript>Для входа включите JavaScript.</noscript>
-    </form>
+        <label for="password">Пароль</label>
+        <div class="field">
+          <input id="password" name="password" type="password" placeholder="Ваш пароль" required maxlength="256" autocomplete="current-password">
+          <button id="toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><i data-lucide="eye"></i></button>
+        </div>
+        <div role="alert" hidden></div>
+        <button class="submit" type="submit">{{login_button}}<i data-lucide="arrow-right"></i></button>
+        <noscript>Для входа включите JavaScript.</noscript>
+      </form>
+      <div class="info"><i data-lucide="shield-check"></i><span>Для защиты аккаунта мы сохраняем IP-адрес, данные устройства, время входа и последней активности.</span></div>
+    </div>
   </main>
 </body>
 </html>

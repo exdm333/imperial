@@ -7,7 +7,7 @@
 .doc-content > h2 { position: relative; }
 .doc-content > h2[data-chapter]::before {
   content: attr(data-chapter); display: block; margin-bottom: 6px;
-  color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); font-size: 12px; font-weight: 620;
 }
 .doc-content > h2::after {
   content: ""; position: absolute; left: 0; top: -1px; width: 96px; height: 3px; border-radius: 2px;
@@ -76,8 +76,8 @@ html.js .list--summary[data-stagger].is-visible > li::after { transform: none; }
 .key-idea {
   position: relative; margin: 36px 0; padding: 26px 28px 26px 76px;
   border-radius: 0 var(--radius) var(--radius) 0;
-  background: linear-gradient(120deg, var(--accent-soft), transparent 80%);
-  color: var(--text); font-size: clamp(19px, 2.3vw, 23px); font-weight: 700; line-height: 1.45;
+  background: var(--surface);
+  color: var(--text); font-size: clamp(19px, 2.3vw, 23px); font-weight: 550; line-height: 1.45;
 }
 .key-idea::before {
   content: "\201C"; position: absolute; left: 20px; top: 10px;
@@ -105,7 +105,7 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
   color: var(--text); font-size: 16px;
 }
 .chat-line--me { align-self: flex-end; border-color: var(--accent-line); border-radius: 16px 16px 4px 16px; background: var(--accent-soft); }
-.chat-who { display: block; margin-bottom: 2px; color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.chat-who { display: block; margin-bottom: 2px; color: var(--accent); font-size: 11px; font-weight: 620; }
 .chat-line:not(.chat-line--me) .chat-who { color: var(--muted); }
 .chat-typing { display: none; }
 
@@ -133,19 +133,19 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
 .quick-check {
   margin: 28px 0; padding: 20px 22px;
   border: 1px solid var(--accent-line); border-radius: var(--radius);
-  background: linear-gradient(150deg, var(--accent-soft), var(--surface) 60%);
+  background: var(--surface);
   transition: border-color var(--dur);
 }
 .quick-check.is-right { border-color: color-mix(in srgb, var(--success) 60%, var(--line)); }
 .quick-check-head {
   display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
-  color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent); font-size: 12px; font-weight: 620;
   transition: color var(--dur-fast);
 }
 .quick-check-head .icon { font-size: 18px; }
 .quick-check.is-right .quick-check-head { color: var(--success); }
 .quick-check.is-miss .quick-check-head { color: var(--danger); }
-.quick-check > p:not(.quick-check-explain) { margin-bottom: 12px; font-size: 18px; font-weight: 700; }
+.quick-check > p:not(.quick-check-explain) { margin-bottom: 12px; font-size: 18px; font-weight: 550; }
 .quick-check-options { display: grid; gap: 8px; }
 .quick-check-option {
   display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px;
@@ -193,12 +193,12 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
-.flashcard-front { font-size: 18px; font-weight: 800; line-height: 1.3; }
+.flashcard-front { font-size: 18px; font-weight: 620; line-height: 1.3; }
 .flashcard-front small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .flashcard-front small .icon { color: var(--accent); font-size: 14px; }
 .flashcard-back {
   justify-content: center; transform: rotateY(180deg);
-  border-color: var(--accent-line); background: linear-gradient(150deg, var(--accent-soft), var(--surface) 70%);
+  border-color: var(--accent-line); background: var(--surface);
   color: var(--text-soft); font-size: 15px;
 }
 .flashcard:focus-visible .flashcard-face { outline: 2px solid var(--gold); outline-offset: 2px; }

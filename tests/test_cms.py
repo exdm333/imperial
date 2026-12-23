@@ -1,5 +1,6 @@
 """CMS integration on an isolated PostgreSQL schema. CMS cache keys use unique revision IDs."""
 
+import hashlib
 import json
 import secrets
 
@@ -92,6 +93,35 @@ def test_page_updates_and_redis(editor):
     assert client.post("/api/login", json=employee).is_success
     assert client.get(url).status_code == 403
     assert client.put(url, json=changed).status_code == 403
+
+
+def test_home_upgrade_preserves_edits(editor, monkeypatch):
+    client, session = editor
+    legacy_html = '<section class="paths">Старая главная</section>'
+    monkeypatch.setattr(cms, "LEGACY_HOME_SHA256", hashlib.sha256(legacy_html.encode()).hexdigest())
+    with session() as db:
+        home = db.get(cms.Document, "page:index")
+        home.data = {**home.data, "html": legacy_html}
+        settings = db.get(cms.Document, "settings")
+        settings.data = {**settings.data, "background": "#1F2023"}
+        db.commit()
+        cms.seed_content(db)
+        db.commit()
+        assert cms.get_settings(db)["background"] == cms.DEFAULTS["background"]
+        assert cms.get_page("index", db)["html"] == cms._template("index")[1]
+
+    url = f"{ADMIN}/settings"
+    style = client.get(url).json()
+    assert client.put(url, json={**style, "name": "Курс", "background": "#1F2023"}).is_success
+    url = f"{ADMIN}/pages/index"
+    version = client.get(url).json()["version"]
+    custom = {"version": version, "title": "Курс", "html": legacy_html + "<p>Новости</p>"}
+    assert client.put(url, json=custom).is_success
+    with session() as db:
+        cms.seed_content(db)
+        db.commit()
+        assert cms.get_page("index", db)["html"] == custom["html"]
+        assert cms.get_settings(db)["background"] == "#1F2023"
 
 
 def test_settings_and_catalog(editor):

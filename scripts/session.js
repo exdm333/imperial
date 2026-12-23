@@ -1,9 +1,8 @@
 // Runs before the lesson scripts so the previous user's data never enters the page.
 (() => {
   const root = document.documentElement;
-  const data = document.querySelector('#account-data');
-  const profile = data && JSON.parse(data.textContent);
-  const account = profile ? profile.user.id : Number(root.dataset.account);
+  const profile = window.accountProfile;
+  const account = profile.user.id;
   const auth = window.BroadcastChannel && new BroadcastChannel('imperial-auth');
   const headers = {'Content-Type':'application/json', 'X-Requested-With':'fetch'};
   let leaving = false;
@@ -49,7 +48,6 @@
     window.addEventListener(type, interact, {passive:true, capture:true});
   }
   window.addEventListener('pagehide', () => { clearTimeout(timer); report(); });
-  if (!profile) return; // The admin shell only needs session checks and activity.
 
   const {user, state, site} = profile;
   window.accountSite = site;
@@ -120,38 +118,24 @@
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-  const system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  root.dataset.theme = state['imperial-theme'] || (site.theme === 'auto' ? system : site.theme);
+  if (profile.page === 'admin') return;
   root.classList.add('js');
-  const fonts = {sans:'Arial, sans-serif', serif:'Georgia, serif'};
-  if (fonts[site.font]) root.style.setProperty('--font', fonts[site.font]);
-  root.style.setProperty('--site-color', site.accent);
-  root.style.setProperty('--site-bg', site.background);
-  root.style.setProperty('--light-bg', site.light_background);
-  root.style.setProperty('--radius', site.radius + 'px');
-  root.style.setProperty('--radius-sm', Math.round(site.radius * .7) + 'px');
-
-  function ink(hex) {
-    const [r,g,b] = hex.slice(1).match(/../g).map(x => parseInt(x, 16));
-    return (r*299 + g*587 + b*114) > 145000 ? '#181f28' : '#fff';
-  }
-  root.style.setProperty('--on-gold', ink(site.accent));
 
   document.addEventListener('DOMContentLoaded', () => {
     const actions = document.querySelector('.topbar-actions');
     const menu = document.createElement('details');
     menu.className = 'account';
-    menu.innerHTML = `<summary class="icon-btn" aria-label="Профиль" title="Профиль"><i data-lucide="user-round"></i></summary>
+    menu.innerHTML = `<summary class="icon-btn" aria-label="Профиль" title="Профиль"></summary>
       <div class="account-panel">
         <strong></strong><small>${user.is_admin ? 'Администратор' : 'Сотрудник'}</small>
         ${user.is_admin ? '<a href="/admin"><i data-lucide="sliders-horizontal"></i>Управление</a>' : ''}
         <button type="button"><i data-lucide="log-out"></i>Выйти</button>
       </div>`;
+    menu.querySelector('summary').textContent = [...user.login][0].toUpperCase();
     menu.querySelector('strong').textContent = user.login;
     actions.append(menu);
     const logo = document.querySelector('.topbar .logo');
-    logo.insertAdjacentHTML('afterbegin','<i data-lucide="crown" aria-hidden="true"></i>');
-    if (!document.body.classList.contains('doc-page')) {
+    if (profile.page === 'index') {
       const nav = document.createElement('nav');
       nav.className = 'course-nav';
       nav.setAttribute('aria-label', 'Разделы сайта');
@@ -162,8 +146,14 @@
         nav.append(link);
       }
       logo.after(nav);
-      document.querySelector('.paths')?.setAttribute('id','quick');
-      document.querySelector('.tools-strip')?.setAttribute('id','tools');
+      function currentLink() {
+        for (const link of nav.children) {
+          if (link.hash === (location.hash || '#modules')) link.setAttribute('aria-current','location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      currentLink();
+      window.addEventListener('hashchange', currentLink);
     }
     lucide.createIcons();
     document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });

@@ -10,30 +10,12 @@
    Без JavaScript всё сразу видно: скрытие работает только при классе html.js
    ========================================================= */
 
-@keyframes fade-up   { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-@keyframes line-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fade-up   { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes pop       { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
-@keyframes spin-in   { from { opacity: 0; transform: rotate(-90deg) scale(.5); } to { opacity: 1; transform: none; } }
-@keyframes glow-drift {
-  0%, 100% { transform: translate(0, 0); }
-  50%      { transform: translate(-3%, 2%); }
-}
-
-/* ---------- Главный экран: элементы выходят по очереди ---------- */
-.hero-badge   { --d: 0; }
-.hero-title   { --d: 1; }
-.hero-sub     { --d: 3; }
-.hero-actions { --d: 4; }
-.hero-badge, .hero-title, .hero-sub, .hero-actions {
-  animation: fade-up .55s var(--ease-out) both;
-  animation-delay: calc(var(--d, 0) * 55ms + 30ms);
-}
-.hero .hero-line { animation: line-grow 1s var(--ease-out) .4s both; }
-.hero::before { animation: glow-drift 18s ease-in-out infinite; }
 
 /* ---------- Появление при прокрутке ---------- */
 html.js [data-reveal] {
-  opacity: 0; transform: translateY(28px);
+  opacity: 0; transform: translateY(6px);
   transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
 }
 html.js [data-reveal="fade"]  { transform: none; }
@@ -60,9 +42,9 @@ html.js [data-reveal="head"].is-visible::after { transform: scaleX(1); }
 
 /* Поочерёдное появление (задержку --i расставляет scripts/reveal.js) */
 html.js [data-stagger] > * {
-  opacity: 0; transform: translateY(20px);
+  opacity: 0; transform: translateY(6px);
   transition-property: opacity, transform, border-color, box-shadow;
-  transition-duration: .6s;
+  transition-duration: .24s;
   transition-timing-function: var(--ease-out);
   transition-delay: calc(var(--i, 0) * 90ms);
 }
@@ -105,18 +87,3 @@ html.js .steps[data-stagger].is-visible > li::after { transform: scaleY(1); }
 }
 ::view-transition-old(root) { animation-duration: .18s; }
 ::view-transition-new(root) { animation-duration: .28s; }
-
-/* ---------- Смена темы (см. scripts/theme.js) ----------
-   Класс vt-theme стоит только во время смены темы: новая тема раскрывается
-   кругом поверх старой. Анимируются два снимка страницы, а не сотни элементов. */
-html.vt-theme::view-transition-old(root),
-html.vt-theme::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-html.vt-theme::view-transition-new(root) { z-index: 2; }
-html.vt-theme::view-transition-old(root) { z-index: 1; }
-/* Иначе шапка и меню переключились бы отдельно от круга */
-html.vt-theme .topbar,
-html.vt-theme .sidebar,
-html.vt-theme .bottombar { view-transition-name: none; }
