@@ -65,7 +65,8 @@ html.js .cert-badges.is-visible .cert-badge-icon { animation: ui-fade var(--moti
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-bottom: 24px; padding: 18px 20px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
-.cert-field { flex: 1 1 300px; min-width: 0; display: grid; gap: 8px; }
+.cert-field { flex: 1 1 300px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cert-form .btn { min-height: var(--field-height); }
 .cert-field span { color: var(--text); font-size: 14px; font-weight: 500; }
 .cert-error { flex-basis: 100%; margin: 0; color: var(--danger); font-size: 14px; font-weight: 600; }
 .cert-error:empty { display: none; }

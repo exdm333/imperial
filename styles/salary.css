@@ -38,38 +38,29 @@
 .salary-live.is-full { color: var(--success); }
 .salary-live .icon { font-size: 16px; }
 
-.salary-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; }
-.salary-label { color: var(--accent); font-size: 13px; font-weight: 550; }
-.salary-label small { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.salary-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: start; }
+.salary-label { color: var(--text); font-size: 14px; font-weight: 500; }
+.salary-label small { margin-left: 6px; color: var(--muted); font-size: 13px; font-weight: 400; }
 .salary-hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .salary-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 
 /* ---------- Поля ввода ---------- */
-.salary-input, .salary-stepper, .salary-time label {
-  display: inline-flex; align-items: center; height: 36px;
-  border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--outline-bg);
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+/* Рамка и фокус принадлежат всей группе, включая единицы и кнопки. */
+.salary [data-slot="input-group-control"] { font-variant-numeric: tabular-nums; }
+.salary .salary-input { width: 190px; }
+.salary .salary-stepper { width: 156px; gap: 4px; padding-inline: 3px; }
+.salary .salary-stepper button {
+  --button-h: calc(var(--field-height) - 6px);
+  font-size: 18px; font-weight: 400; touch-action: manipulation;
 }
-.salary-input:focus-within, .salary-stepper:focus-within, .salary-time label:focus-within {
-  border-color: var(--gold-ui); box-shadow: 0 0 0 3px var(--accent-soft);
+.salary-stepper [data-slot="input-group-control"] { text-align: center; }
+.salary-field .salary-row { width: 100%; gap: 8px; }
+/* И при 12-часовом формате остаётся место под AM/PM и системный значок. */
+.salary-time {
+  display: grid; width: min(100%, 352px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
+  gap: 8px;
 }
-.salary input[type="text"], .salary input[type="time"] {
-  min-width: 0; height: 100%; padding: 0; border: none; border-radius: 0; background: none; color: var(--text);
-  font: 500 16px var(--font); font-variant-numeric: tabular-nums; outline: none;
-}
-.salary-input { width: 190px; gap: 8px; padding: 0 14px; }
-.salary-input input { flex: 1; width: 100%; }
-.salary-input input::placeholder { color: var(--muted); font-size: 15px; font-weight: 600; opacity: .8; }
-.salary-input i, .salary-stepper i { color: var(--muted); font-style: normal; font-weight: 550; }
-
-.salary .salary-stepper { align-items: center; min-width: 0; gap: 0; }
-.salary .salary-stepper button { font-size: 18px; font-weight: 400; touch-action: manipulation; }
-.salary .salary-stepper input { width: 64px; min-width: 48px; text-align: center; }
-.salary input[data-slot=input]:focus-visible { box-shadow: none; }
-.salary-stepper i { margin: 0 8px 0 6px; }
-
-.salary-time { display: flex; align-items: center; gap: 8px; }
-.salary-time label { gap: 8px; padding: 0 12px; color: var(--muted); font-size: 14px; font-weight: 550; }
+.salary-time [data-slot="input-group-addon"] { min-width: 18px; }
 
 /* Кнопки-подсказки: готовые значения часов и ставок */
 .salary-chips[data-slot], .salary-pills[data-slot], .salary-days[data-slot] {
@@ -84,7 +75,7 @@
 .salary-pills label, .salary-days label { position: relative; cursor: pointer; }
 .salary-pills input, .salary-days input { position: absolute; opacity: 0; pointer-events: none; }
 .salary-schedule { display: grid; gap: 12px; min-width: 0; }
-.salary-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; color: var(--text-soft); font-size: 15px; font-weight: 600; }
+.salary-sub { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .salary-days { gap: 6px; }
 .salary-days span { min-width: 48px; padding: 0 10px; }
 
@@ -111,15 +102,23 @@
 .salary-all .icon { font-size: 16px; }
 
 /* ---------- Итог ---------- */
-.salary-result { display: grid; gap: 16px; padding: 24px; background: var(--bg-alt); }
-.salary-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.salary-result {
+  container: salary-result / inline-size;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 24px; background: var(--bg-alt);
+}
+.salary-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@container salary-result (min-width: 560px) {
+  .salary-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .salary-tile {
-  display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; text-align: left;
+  container-type: inline-size;
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 10px; text-align: left;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); cursor: pointer;
   transition: border-color var(--motion-fast), background-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .salary-tile small { color: var(--muted); font-size: 12px; font-weight: 550; }
-.salary-tile b { font-size: 20px; font-weight: 620; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Ограничение относится к ширине карточки, а не окна с боковой панелью. */
+.salary-tile b { font-size: clamp(14px, 14.5cqi, 20px); font-weight: 620; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .salary-tile span { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .salary-tile[aria-pressed="true"] {
   border-color: var(--gold-ui); background: var(--accent-soft);
@@ -148,7 +147,7 @@
 .salary-line.is-ok dd { color: var(--success); font-size: 14px; }
 .salary-line.is-total { align-items: center; padding: 14px 0; }
 .salary-line.is-total dt { color: var(--text); font-size: 17px; font-weight: 620; }
-.salary-line.is-total dd { color: var(--accent); font-size: 26px; font-weight: 620; }
+.salary-line.is-total dd { color: var(--accent); font-size: clamp(18px, 7.8cqi, 26px); font-weight: 620; }
 
 .salary-insight { display: grid; gap: 8px; }
 .salary-insight:empty { display: none; }
@@ -198,28 +197,24 @@
   .salary-head { gap: 12px; padding: 9px 16px 10px; }
   .salary-head-icon { display: none; }
   .salary-head-item + .salary-head-item { padding-left: 12px; }
-  .salary-head-item b { font-size: 19px; }
+  .salary-head-item b { font-size: clamp(16px, 5vw, 19px); }
 
   .salary-section { gap: 16px; padding: 18px 16px 20px; }
   .salary-title { flex-wrap: wrap; gap: 4px 10px; }
   .salary-title b { font-size: 18px; }
   .salary-live { flex-basis: 100%; padding-left: 38px; }
   .salary-field { justify-items: stretch; }
-  .salary-input { width: 100%; }
-  .salary-time { flex: 1 1 100%; min-width: 0; gap: 6px; }
-  .salary-time label { flex: 1; min-width: 0; gap: 6px; padding: 0 10px; }
-  .salary-time input { flex: 1; }
+  .salary .salary-input, .salary .salary-stepper, .salary-time { width: 100%; }
+  .salary-sub .salary-field { flex: 1 1 156px; }
   .salary-days[data-slot] { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 
   .salary-duty { gap: 12px; padding: 10px 12px; }
   .salary-duty-text b { font-size: 15px; }
 
   .salary-result { gap: 12px; padding: 16px; }
-  .salary-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .salary-receipt-head, .salary-receipt dl { padding-inline: 14px; }
   .salary-line { gap: 12px; }
   .salary-line dt { font-size: 14px; }
-  .salary-line.is-total dd { font-size: 23px; }
   .salary-goal { padding: 14px; }
   .salary-goal .salary-row { flex-wrap: wrap; }
   .salary-goal .salary-input { flex-basis: 100%; }
@@ -227,13 +222,6 @@
   .salary-actions .btn { flex: 1 1 160px; white-space: normal; }
 
   .salary-formula { flex-direction: column; align-items: stretch; gap: 4px; padding: 14px; text-align: center; }
-}
-
-/* Оставляем место и для 12-часового формата с AM/PM. */
-@media (max-width: 430px) {
-  .salary-time { flex-direction: column; align-items: stretch; }
-  .salary-time label { flex: auto; }
-  .salary .salary-time input { font-size: 16px; }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {

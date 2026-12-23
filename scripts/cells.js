@@ -45,7 +45,9 @@
 
     function render() {
       const raw = input.value.trim();
-      if (!/^\d{1,5}$/.test(raw) || !parseInt(raw, 10)) {
+      const valid = /^\d{1,5}$/.test(raw) && Number(raw) > 0;
+      input.setAttribute('aria-invalid', String(Boolean(raw) && !valid));
+      if (!valid) {
         show('<p class="muted">Введите номер ячейки цифрами, например 233.</p>');
         return;
       }

@@ -318,11 +318,11 @@
         <form class="cert-form" novalidate data-reveal>
           <label class="cert-field" data-slot="field">
             <span>Фамилия Имя Отчество</span>
-            <input data-slot="input" type="text" name="name" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60"
+            <input data-slot="input" type="text" name="name" required aria-describedby="cert-name-error" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60"
               placeholder="Иванов Иван Иванович" enterkeyhint="done" value="${esc(name)}">
           </label>
           <button class="btn btn--gold" data-slot="button" data-variant="default" data-size="default" type="submit">${I.icon('printer')} Распечатать / PDF</button>
-          <p class="cert-error" aria-live="polite"></p>
+          <p id="cert-name-error" class="cert-error" aria-live="polite"></p>
         </form>
         <div class="cert-sheet" data-sheet data-reveal="scale">${sheet(name, s)}</div>
         <p class="cert-hint">${I.icon('lightbulb')} В окне печати выберите «Сохранить как PDF». Ориентация — альбомная, поля — нет.</p>
@@ -356,8 +356,8 @@
       const err = nameError(value);
       name = err ? '' : tidy(value);
       if (final && !err) input.value = name;
-      error.textContent = final && value.trim() ? err : '';
-      input.setAttribute('aria-invalid', String(Boolean(final && err && value.trim())));
+      error.textContent = final ? err : '';
+      input.setAttribute('aria-invalid', String(Boolean(final && err)));
       // При наборе обновляем только переменные строки — печать и рамка остаются на месте.
       printedName.textContent = name || 'Фамилия Имя Отчество';
       printedName.classList.toggle('is-empty', !name);

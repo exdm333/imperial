@@ -175,7 +175,9 @@
     const group = element('div','ed-rich');
     const bar = toolGroup('Формат текста');
     const box = element('div','ed-copy');
+    box.dataset.slot = 'textarea';
     box.setAttribute('role','textbox');
+    box.setAttribute('aria-multiline','true');
     box.setAttribute('aria-label',title);
     box.contentEditable = 'true';
     const tokens = [];
@@ -438,7 +440,8 @@
           const control = dropdown('Ответ '+(i+1),choices,key,value=>{
             if (pick) n.toggleAttribute('data-wrong',value==='true'); else n.dataset.answer=value;
           });
-          active.append(row(textField(n,'Фраза '+(i+1)),control,itemControls(nodes,i)));
+          active.append(row(textField(n,'Фраза '+(i+1)),field('Ответ '+(i+1),control),itemControls(nodes,i)));
+          wrapSelect(control);
         });
         if (nodes.length) active.append(addAfter(nodes.at(-1),pick?'<span>Новая фраза.</span>':
           '<div class="' + (swipe?'quiz-card':'quiz-tf') + '" data-answer="false">Новая фраза</div>','Добавить фразу'));
@@ -468,13 +471,17 @@
         const bins = all(q,'.quiz-bin');
         const cards = all(q,'.quiz-chip');
         const options = Object.fromEntries(bins.map(b=>[b.dataset.bin,plain(b)]));
+        const refreshLabels = [];
         bins.forEach((n,i)=>{
           const del = button('trash-2','Удалить группу',()=>confirmRemoval('Удалить группу?',()=>mutate(()=>n.remove())),true);
           del.disabled = bins.length<=2 || cards.some(c=>c.dataset.bin===n.dataset.bin);
           if (del.disabled) del.title = 'Оставьте две группы. Перед удалением перенесите карточки в другие группы.';
           const name = textField(n,'Группа '+(i+1));
           name.addEventListener('input',()=>{
-            for (const s of active.querySelectorAll('option')) if (s.value===n.dataset.bin) s.textContent=plain(n);
+            for (const option of active.querySelectorAll('option')) {
+              if (option.value === n.dataset.bin) option.textContent = plain(n);
+            }
+            for (const refresh of refreshLabels) refresh();
           });
           active.append(row(name,del));
         });
@@ -483,7 +490,8 @@
         active.append(addAfter(bins.at(-1),'<div class="quiz-bin" data-bin="'+nextId+'">Группа</div>','Добавить группу'));
         cards.forEach((c,i)=>{
           const to = dropdown('Ответ '+(i+1),options,c.dataset.bin,v=>{c.dataset.bin=v;});
-          active.append(row(textField(c,'Карточка '+(i+1)),to,itemControls(cards,i)));
+          active.append(row(textField(c,'Карточка '+(i+1)),field('Ответ '+(i+1),to),itemControls(cards,i)));
+          refreshLabels.push(wrapSelect(to));
         });
         active.append(addAfter(cards.at(-1),'<span class="quiz-chip" data-bin="'+esc(bins[0].dataset.bin)+'">Карточка</span>','Добавить карточку'));
       } else if (type==='fill') {

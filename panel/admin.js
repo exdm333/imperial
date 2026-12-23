@@ -439,9 +439,24 @@ function overview(stats) {
   if (stats.analytics) draw(stats.analytics);
   sessionsTable(stats.recent);
 }
+// A native select only displays one line. Keep its menu, focus and keyboard
+// handling, and let long user-defined names wrap in the visible value.
+function wrapSelect(select) {
+  const box = document.createElement('span');
+  box.className = 'wrap-select';
+  const display = document.createElement('span');
+  display.setAttribute('aria-hidden', 'true');
+  const update = () => { display.textContent = select.selectedOptions[0]?.textContent || ''; };
+  select.replaceWith(box);
+  box.append(select, display, lucide.icon('chevron-down'));
+  select.addEventListener('change', update);
+  update();
+  return update;
+}
+
 function users(list) {
   view.innerHTML = `<section data-slot="card" class="panel"><div class="bar">
-    <label class="search">${icon('search')}<input data-slot="input" type="search" placeholder="Поиск по логину" aria-label="Поиск по логину"></label>
+    <label class="search" data-slot="input-group">${icon('search')}<input data-slot="input-group-control" type="search" placeholder="Поиск по логину" aria-label="Поиск по логину"></label>
     <small>Часовой пояс — ${esc(zone)}</small></div><div id="records"></div></section>`;
   function show(query) {
     table($('#records'), ['Логин', 'Доступ', 'Вход', 'Активность', 'Сессий'],
@@ -467,6 +482,7 @@ function sessions(list, data, filter, start) {
       ${start ? `<a ${buttonAttrs()} href="${base}?offset=${Math.max(start - 50, 0)}">${icon('chevron-left')}Назад</a>` : ''}
       ${next < data.total ? `<a ${buttonAttrs()} href="${base}?offset=${next}">Далее${icon('chevron-right')}</a>` : ''}
       </div></div></section>`;
+  wrapSelect($('#filter'));
   $('#filter').onchange = e => { location.hash = 'sessions' + (e.target.value ? '/' + e.target.value : ''); };
   sessionsTable(data.items);
 }
@@ -474,7 +490,7 @@ function sessions(list, data, filter, start) {
 function pages(list) {
   const groups = [...new Set(list.map(p => p.group))];
   view.innerHTML = `<section data-slot="card" class="panel"><div class="bar">
-    <label class="search">${icon('search')}<input data-slot="input" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию"></label>
+    <label class="search" data-slot="input-group">${icon('search')}<input data-slot="input-group-control" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию"></label>
     <select aria-label="Раздел" id="group"><option value="">Все разделы</option>
       ${groups.map(group => `<option>${esc(group)}</option>`).join('')}</select>
     </div><div id="records"></div></section>`;
@@ -487,6 +503,7 @@ function pages(list) {
       ${icon('file-text')}<b>${esc(p.title)}</b><span data-slot="badge" data-variant="secondary">${esc(p.group)}</span>${icon('pencil')}</a>`).join('') || empty('Нет подходящих страниц');
     icons();
   }
+  wrapSelect($('#group'));
   const filter = () => ImperialUI.motion.swap($('#records'), show);
   $('.search input').oninput = filter;
   $('#group').onchange = filter;
@@ -568,9 +585,11 @@ function settings(s) {
       <div class="columns">
         <label>Тема по умолчанию<select name="theme"><option value="auto">Системная</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
         <label>Шрифт<select name="font"><option value="system">Inter</option><option value="sans">Без засечек</option><option value="serif">С засечками</option></select></label>
-        <label>Акцент<span class="row"><input type="color" name="accent"><span class="hint" id="accent"></span></span></label>
-        <label>Фон светлой темы<span class="row"><input type="color" name="light_background"><span class="hint" id="light_background"></span></span></label>
-        <label>Фон тёмной темы<span class="row"><input type="color" name="background"><span class="hint" id="background"></span></span></label>
+      </div>
+      <div class="columns colors">
+        <label>Акцент<span data-slot="input-group"><input data-slot="input-group-control" type="color" name="accent"><span id="accent"></span></span></label>
+        <label>Фон светлой темы<span data-slot="input-group"><input data-slot="input-group-control" type="color" name="light_background"><span id="light_background"></span></span></label>
+        <label>Фон тёмной темы<span data-slot="input-group"><input data-slot="input-group-control" type="color" name="background"><span id="background"></span></span></label>
       </div>
       <label>Скругление углов<span class="row"><input type="range" min="0" max="40" name="radius"><span id="radius"></span></span></label>
       <small>Пример цветов тёмной темы и шрифта</small>

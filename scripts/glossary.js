@@ -67,19 +67,17 @@
 
   // ---------- Панель: фильтр и алфавит ----------
   const abc = ALPHABET.concat(letters.includes(LATIN) ? LATIN : [], letters.includes(OTHER) ? OTHER : []);
-  // На телефоне рядом с полем стоит счётчик терминов — длинная подсказка не помещается
-  const hint = matchMedia('(max-width: 640px)').matches ? 'Найти термин' : 'Найти термин или слово в описании';
   const tools = document.createElement('div');
   tools.className = 'find glossary-tools is-pinned';
   tools.setAttribute('role', 'search');
   tools.innerHTML = `
     <div class="find-row">
-      <label class="find-field">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input class="find-input" type="search" placeholder="${hint}" aria-label="Найти термин" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <span class="find-count" aria-live="polite"></span>
-        <kbd class="find-kbd">Ctrl F</kbd>
+      <label class="find-field" data-slot="input-group">
+        ${lucide.icon('search').outerHTML}
+        <input class="find-input" data-slot="input-group-control" type="search" placeholder="Найти термин" aria-label="Найти термин" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <kbd class="find-kbd" aria-hidden="true">Ctrl F</kbd>
       </label>
+      <span class="find-count" role="status"></span>
       <div class="find-nav">
         <button class="find-btn" data-slot="button" data-variant="ghost" data-size="icon-sm" type="button" data-clear aria-label="Сбросить фильтр">${I.icon('x')}</button>
       </div>

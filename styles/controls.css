@@ -43,12 +43,6 @@
   animation: none; transform: none;
 }
 .cell-chips .cell-chip[data-slot="badge"] { min-width: 36px; animation: none; padding: 0 8px; }
-.cell-helper-field input[data-slot="input"] { height: 32px; padding: 4px 10px; font-weight: 400; }
-.barcode-input[data-slot="textarea"] {
-  background: color-mix(in srgb, var(--input) 25%, transparent);
-  border-color: var(--input); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 14px;
-}
-.barcode-input[data-slot="textarea"]:focus-visible { border-color: var(--ring); }
 .barcode-actions[data-slot] { gap: 0; }
 .barcode-actions .barcode-btn[data-slot] { min-height: 28px; letter-spacing: normal; }
 .barcode-switch:has([role="switch"]) { gap: 8px; min-height: 32px; font-size: 14px; font-weight: 500; }
@@ -63,7 +57,6 @@
 }
 @media (max-width: 640px) {
   .barcode-actions[data-slot] { width: 100%; }
-  .barcode-input[data-slot="textarea"] { font-size: 16px; }
   .salary-days label > [data-slot="toggle"] { width: 100%; min-width: 0; padding-inline: 0; }
 }
 @media (forced-colors: active) {

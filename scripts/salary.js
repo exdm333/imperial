@@ -151,14 +151,23 @@
         <div class="salary-pills" data-slot="toggle-group" role="radiogroup" aria-label="${label}">
           ${items.map(it => `<label><input type="radio" name="salary-${name}" value="${esc(it.id)}"><span data-slot="toggle" data-variant="outline" data-size="default">${esc(it.title)}</span></label>`).join('')}
         </div>`;
+    const addon = text => `<span data-slot="input-group-addon" aria-hidden="true">${text}</span>`;
     const stepper = (field, label, unit) => `
-          <div class="salary-stepper${unit ? ' has-unit' : ''}" data-slot="button-group" data-orientation="horizontal" role="group" aria-label="${label}">
-            <button type="button" data-slot="button" data-variant="ghost" data-size="icon" data-step="-1" data-for="${field}" aria-label="Меньше: ${label}">−</button>
-            <input data-slot="input" type="text" inputmode="decimal" data-field="${field}" aria-label="${label}" autocomplete="off">${unit ? `<i>${unit}</i>` : ''}
-            <button type="button" data-slot="button" data-variant="ghost" data-size="icon" data-step="1" data-for="${field}" aria-label="Больше: ${label}">+</button>
+          <div class="salary-stepper" data-slot="input-group" role="group" aria-label="${label}">
+            <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-step="-1" data-for="${field}" aria-label="Меньше: ${label}">−</button>
+            <input data-slot="input-group-control" type="text" inputmode="${FIELDS[field].int ? 'numeric' : 'decimal'}" data-field="${field}" aria-label="${label}" autocomplete="off">${unit ? addon(unit) : ''}
+            <button type="button" data-slot="button" data-variant="ghost" data-size="icon-sm" data-step="1" data-for="${field}" aria-label="Больше: ${label}">+</button>
           </div>`;
     const moneyInput = (field, placeholder) => `
-          <div class="salary-input"><input data-slot="input" id="salary-${field}" type="text" inputmode="numeric" data-field="${field}" autocomplete="off" placeholder="${placeholder}"><i>₽</i></div>`;
+          <div class="salary-input" data-slot="input-group">
+            <input data-slot="input-group-control" id="salary-${field}" type="text" inputmode="numeric" data-field="${field}" autocomplete="off" placeholder="${placeholder}">
+            ${addon('₽')}
+          </div>`;
+    const timeInput = (field, prefix, label) => `
+          <label data-slot="input-group">
+            ${addon(prefix)}
+            <input data-slot="input-group-control" type="time" data-time="${field}" aria-label="${label}">
+          </label>`;
 
     const full = CFG.shiftHours;
     const chips = [[full, 'Полная смена'], [full * 2 / 3], [full / 2, 'Полсмены'], [full / 3]]
@@ -178,8 +187,8 @@
           <span class="salary-label">Отработано <small>по факту</small></span>
           <div class="salary-row">${stepper('hours', 'Отработано часов', 'ч')}
             <div class="salary-time">
-              <label>с <input data-slot="input" type="time" data-time="from"></label>
-              <label>до <input data-slot="input" type="time" data-time="to"></label>
+              ${timeInput('from', 'с', 'Начало смены')}
+              ${timeInput('to', 'до', 'Конец смены')}
             </div>
           </div>
           <div class="salary-chips" data-slot="toggle-group" role="group" aria-label="Длительность смены">${chips}</div>
@@ -207,12 +216,15 @@
     const schedule = `
       <div class="salary-section" role="group" aria-label="График">${title('График', 'per-month')}${pills('schedule', CFG.schedules.concat(OWN_SCHEDULES), 'График работы')}
         <div class="salary-schedule">
-          <div class="salary-sub" data-sub="cycle">${stepper('work', 'Рабочих дней подряд')}<span>рабочих через</span>${stepper('rest', 'Выходных дней подряд')}<span>выходных</span>
+          <div class="salary-sub" data-sub="cycle">
+            <div class="salary-field"><span class="salary-label">Рабочих дней подряд</span>${stepper('work', 'Рабочих дней подряд')}</div>
+            <div class="salary-field"><span class="salary-label">Выходных подряд</span>${stepper('rest', 'Выходных дней подряд')}</div>
           </div>
           <div class="salary-sub salary-days" data-slot="toggle-group" data-sub="days" role="group" aria-label="Рабочие дни недели">
             ${DAYS.map((d, i) => `<label><input type="checkbox" data-day="${i}"><span data-slot="toggle" data-variant="outline" data-size="default">${d}</span></label>`).join('')}
           </div>
-          <div class="salary-sub" data-sub="month">${stepper('monthShifts', 'Смен в месяц')}<span>смен в месяц</span>
+          <div class="salary-sub" data-sub="month">
+            <div class="salary-field"><span class="salary-label">Смен в месяц</span>${stepper('monthShifts', 'Смен в месяц')}</div>
           </div>
           <small class="salary-hint" data-out="schedule-hint"></small>
         </div>

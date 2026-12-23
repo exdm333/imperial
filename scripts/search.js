@@ -33,8 +33,10 @@
   modal.innerHTML = `
     <div class="search-box" role="dialog" aria-modal="true" aria-label="Поиск">
       <div class="search-field">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input class="search-input" type="search" placeholder="Что ищем?" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <label data-slot="input-group">
+          ${lucide.icon('search').outerHTML}
+          <input class="search-input" type="search" data-slot="input-group-control" placeholder="Что ищем?" aria-label="Поиск по сайту" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        </label>
         <button class="search-close" data-slot="button" data-variant="ghost" data-size="sm" type="button">Отмена</button>
       </div>
       <div class="search-scopes" data-slot="toggle-group" role="group" aria-label="Где искать">
@@ -55,7 +57,7 @@
   function setScope(id) {
     scope = scopes.some(s => s.id === id) ? id : '';
     scopeButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.scope === scope));
-    input.placeholder = scope ? `Искать в разделе «${scopeTitle(scope)}»` : 'Что ищем?';
+    input.setAttribute('aria-label', scope ? `Искать в разделе «${scopeTitle(scope)}»` : 'Поиск по сайту');
     const active = scopeButtons.find(b => b.dataset.scope === scope);
     if (active && modal.classList.contains('is-open')) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }

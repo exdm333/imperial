@@ -72,7 +72,7 @@
 .quiz.is-checked .quiz-tf-btns label { cursor: default; }
 
 /* Вписать ответ */
-.quiz-input { max-width: 220px; font-variant-numeric: tabular-nums; }
+.quiz .quiz-input { width: min(100%, 220px); font-variant-numeric: tabular-nums; }
 
 /* Отметки после проверки для новых типов */
 .quiz-order li.is-correct, .quiz-tf.is-correct, .quiz-input.is-correct, .quiz-swipe-log li.is-correct { border-color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }

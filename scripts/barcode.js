@@ -209,6 +209,10 @@
   const clearBtn = tool.querySelector('[data-barcode-clear]');
   const hint = tool.querySelector('[data-barcode-hint]');
   input.dataset.slot = 'textarea';
+  if (hint) {
+    hint.id ||= 'barcode-input-hint';
+    input.setAttribute('aria-describedby', hint.id);
+  }
   Object.assign(printBtn.dataset, { slot: 'button', variant: 'default', size: 'default' });
   Object.assign(clearBtn.dataset, { slot: 'button', variant: 'outline', size: 'default' });
   tool.querySelectorAll('.barcode-pills').forEach(group => {

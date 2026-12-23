@@ -25,12 +25,12 @@
   box.setAttribute('role', 'search');
   box.innerHTML = `
     <div class="find-row">
-      <label class="find-field">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input class="find-input" type="search" placeholder="Найти ${where}" aria-label="Найти ${where}" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <span class="find-count" aria-live="polite"></span>
-        <kbd class="find-kbd">Ctrl F</kbd>
+      <label class="find-field" data-slot="input-group">
+        ${lucide.icon('search').outerHTML}
+        <input class="find-input" data-slot="input-group-control" type="search" placeholder="Найти ${where}" aria-label="Найти ${where}" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <kbd class="find-kbd" aria-hidden="true">Ctrl F</kbd>
       </label>
+      <span class="find-count" role="status"></span>
       <div class="find-nav" data-slot="button-group" role="group" aria-label="Поиск по тексту">
         <button class="find-btn" data-slot="button" data-variant="outline" data-size="icon-sm" type="button" data-find="prev" aria-label="Предыдущее совпадение" disabled>${I.icon('arrow-up')}</button>
         <button class="find-btn" data-slot="button" data-variant="outline" data-size="icon-sm" type="button" data-find="next" aria-label="Следующее совпадение" disabled>${I.icon('arrow-down')}</button>
@@ -38,10 +38,9 @@
       </div>
     </div>
     <div class="find-more">
-      <span>Искать «<b class="find-query"></b>»</span>
-      ${page && page.module ? `<button type="button" class="find-link" data-slot="button" data-variant="link" data-size="xs" data-find-scope="${page.module.id}">в модуле «${I.escapeHtml(page.module.title)}»</button>` : ''}
-      ${page && page.reference ? `<button type="button" class="find-link" data-slot="button" data-variant="link" data-size="xs" data-find-scope="reference">во всём справочнике</button>` : ''}
-      <button type="button" class="find-link" data-slot="button" data-variant="link" data-size="xs" data-find-scope="">по всему сайту</button>
+      ${page?.module ? `<button type="button" class="find-link" data-slot="button" data-variant="link" data-size="xs" data-find-scope="${I.escapeHtml(page.module.id)}">В этом модуле</button>` : ''}
+      ${page?.reference ? '<button type="button" class="find-link" data-slot="button" data-variant="link" data-size="xs" data-find-scope="reference">В справочнике</button>' : ''}
+      <button type="button" class="find-link" data-slot="button" data-variant="link" data-size="xs" data-find-scope="">По всему сайту</button>
     </div>`;
 
   const anchor = article.querySelector(':scope > .lead') || article.querySelector(':scope > h1');
@@ -50,7 +49,6 @@
 
   const input = box.querySelector('.find-input');
   const count = box.querySelector('.find-count');
-  const queryEl = box.querySelector('.find-query');
   const prevBtn = box.querySelector('[data-find="prev"]');
   const nextBtn = box.querySelector('[data-find="next"]');
 
@@ -116,7 +114,6 @@
     ImperialUI.motion.resize(box, () => {
       box.classList.toggle('is-active', Boolean(query));
       box.classList.toggle('is-empty', Boolean(re) && !hits.length);
-      queryEl.textContent = query;
     });
     pin();
     prevBtn.disabled = nextBtn.disabled = hits.length < 2;

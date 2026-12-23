@@ -68,11 +68,29 @@ def test_server():
             conn.execute(DropSchema(schema, cascade=True))
 
 
+def check_fields(page):
+    # A card can clip an oversized field even when the page itself fits.
+    overflow = page.locator(
+        "[data-slot=input], [data-slot=input-group], [data-slot=input-group-control], textarea, select"
+    ).evaluate_all("""fields => fields.filter(field => {
+        const rect = field.getBoundingClientRect();
+        if (!rect.width || getComputedStyle(field).visibility === 'hidden') return false;
+        const parent = field.parentElement.getBoundingClientRect();
+        return rect.left < Math.max(parent.left, 0) - 1 ||
+            rect.right > Math.min(parent.right, innerWidth) + 1;
+    }).map(field => field.id || field.name || field.className || field.tagName)""")
+    assert not overflow, (page.url, overflow)
+
+
 def sign_in(page, base, login, password, destination):
     page.goto(base)
     assert page.url == base + "login"
     page.locator("#login").fill(login)
     page.locator("#password").fill(password)
+    check_fields(page)
+    assert page.locator("#password").evaluate(
+        "el => el.getBoundingClientRect().right <= document.querySelector('#toggle').getBoundingClientRect().left"
+    )
     page.locator(".submit").click()
     page.wait_for_url(base + destination)
     page.wait_for_load_state("load")
@@ -126,12 +144,14 @@ def setup_admin(browser, base, admin, password, worker_password):
     page.locator("#create").click()
     page.locator("dialog#account-dialog input[name=login]").fill("worker")
     page.locator("dialog#account-dialog input[name=password]").fill(worker_password)
+    check_fields(page)
     with page.expect_response(base + "api/admin/users") as created:
         page.locator("dialog#account-dialog button[type=submit]").click()
     assert created.value.status == 201
     page.locator('#sidebar nav [href="#pages"]').click()
     page.locator('[href="#pages/intro"]').click()
     page.locator("#fragments textarea").first.fill("Урок для проверки")
+    check_fields(page)
     with page.expect_response(
         lambda r: r.url.endswith("/pages/intro") and r.request.method == "PUT"
     ) as edited:
@@ -143,6 +163,7 @@ def setup_admin(browser, base, admin, password, worker_password):
     page.locator("[name=login_heading]").fill("Вход в центр")
     page.locator("[name=nav_modules]").fill("Программа")
     page.locator("[name=start_label]").fill("Перейти к уроку")
+    check_fields(page)
     with page.expect_response(
         lambda r: r.url.endswith("/settings") and r.request.method == "PUT"
     ) as saved:
@@ -230,6 +251,21 @@ def check_site(browser, base, password):
     page.locator("[data-hub-continue]").click()
     page.wait_for_url(base + "pages/intro.html")
     assert page.locator("article h1").inner_text() == "Урок для проверки"
+    # Long queries must leave enough room for typing alongside the match controls.
+    field = page.locator(".find-input")
+    field.fill("6" * 60)
+    page.wait_for_selector(".find.is-empty")
+    check_fields(page)
+    assert field.evaluate(
+        "el => el.clientWidth >= 180 && getComputedStyle(el).outlineStyle === 'none'"
+    )
+    assert page.locator(".find-field").evaluate("el => getComputedStyle(el).boxShadow !== 'none'")
+    page.locator("[data-find-scope=introduction]").click()
+    page.wait_for_selector(".search-empty [data-scope-all]")
+    check_fields(page)
+    assert page.locator(".search-results").evaluate("el => el.scrollWidth <= el.clientWidth")
+    page.locator(".search-close").click()
+    page.locator("[data-find=clear]").click()
     page.locator("[data-slot=page-history] > button").click()
     assert page.locator('[data-slot=history-link][href="/#module-introduction"]').is_visible()
     assert not page.locator('[data-slot=history-link][href^="/admin"]').count()
@@ -273,6 +309,7 @@ def check_site(browser, base, password):
         ), slug
         assert page.evaluate("!!window.Imperial && !Imperial.locked"), slug
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), slug
+        check_fields(page)
         assert not page.locator("button:not([data-slot])").count(), slug
         if slug:
             assert page.locator("[data-slot=breadcrumb-page][aria-current=page]").is_visible(), slug

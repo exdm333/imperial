@@ -135,16 +135,65 @@ body {
 [data-slot=button][data-size^=icon] { flex:none; width:var(--button-h); height:var(--button-h); padding:0; }
 [data-slot=button]:has(> [data-icon=inline-start]) { padding-inline-start:8px; }
 [data-slot=button]:has(> [data-icon=inline-end]) { padding-inline-end:8px; }
-:is([data-slot=button],[data-slot=input],[data-slot=toggle],.btn--gold,.btn--ghost,.link-btn):focus-visible {
+:is([data-slot=button],[data-slot=toggle],.btn--gold,.btn--ghost,.link-btn):focus-visible {
   outline:0; border-color:var(--primary-text); box-shadow:0 0 0 3px var(--ring);
 }
-[data-slot=input] {
-  width:100%; min-width:0; height:32px; border:1px solid var(--input); padding:4px 10px;
-  color:var(--foreground); background:var(--outline-bg); border-radius:var(--control-radius);
-  font:inherit; font-size:14px; transition:border-color .15s,box-shadow .15s;
+
+/* Input, Textarea and Input Group. The group owns the single focus ring. */
+:root {
+  --field-height:32px;
+  --field-font-size:14px;
+  --field-bg:color-mix(in srgb,var(--input) 30%,transparent);
+  --field-ring:color-mix(in srgb,var(--primary) 25%,transparent);
 }
-[data-slot=input]::placeholder { color:var(--muted-foreground); }
-[data-slot=input][aria-invalid=true] { border-color:var(--destructive); box-shadow:0 0 0 3px color-mix(in srgb,var(--destructive) 18%,transparent); }
+:root[data-theme=light] { --field-bg:transparent; }
+@media (max-width:767px) {
+  :root { --field-height:36px; --field-font-size:16px; }
+}
+:where(form, fieldset, label, [data-slot=field], [data-slot=field-group]) { min-width:0; }
+:is([data-slot=input], [data-slot=textarea], [data-slot=input-group], select) {
+  display:block; min-width:0; max-width:100%; margin:0;
+  padding:4px 10px; border:1px solid var(--input); border-radius:var(--control-radius);
+  background:var(--field-bg); color:var(--foreground);
+  font:400 var(--field-font-size)/1.4 var(--font);
+  transition:border-color var(--motion-fast), background-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+[data-slot=input], [data-slot=textarea], [data-slot=input-group] { width:100%; }
+[data-slot=input], select, [data-slot=input-group] { height:var(--field-height); }
+select { text-overflow:ellipsis; }
+select option { background:var(--popover); color:var(--foreground); }
+[data-slot=textarea] {
+  padding:8px 10px; min-height:64px; resize:vertical; line-height:1.5; overflow-wrap:anywhere;
+}
+[data-slot=input-group] { display:flex; align-items:center; gap:6px; padding:0 10px; cursor:text; }
+[data-slot=input-group] > svg { width:16px; height:16px; flex:none; color:var(--muted-foreground); }
+[data-slot=input-group-addon] { flex:none; white-space:nowrap; color:var(--muted-foreground); font:500 14px/1.4 var(--font); }
+[data-slot=input-group-control] {
+  flex:1 1 0%; min-width:0; width:0; max-width:100%; height:100%; margin:0; padding:0;
+  border:0; border-radius:0; background:transparent; color:var(--foreground);
+  font:400 var(--field-font-size)/1.4 var(--font);
+}
+[data-slot=input-group-control]:focus { outline:0; box-shadow:none; }
+:is([data-slot=input], [data-slot=input-group-control], [data-slot=textarea])::placeholder {
+  color:var(--muted-foreground); opacity:1;
+}
+:is([data-slot=input], [data-slot=textarea], select):focus-visible,
+[data-slot=input-group]:has([data-slot=input-group-control]:focus-visible) {
+  outline:0; border-color:var(--primary); box-shadow:0 0 0 3px var(--field-ring);
+}
+:is([data-slot=input], [data-slot=textarea], select)[aria-invalid=true],
+[data-slot=input-group]:has([data-slot=input-group-control][aria-invalid=true]) {
+  border-color:var(--destructive); box-shadow:0 0 0 3px color-mix(in srgb,var(--destructive) 20%,transparent);
+}
+:is([data-slot=input], [data-slot=textarea], select):disabled,
+[data-slot=input-group]:has([data-slot=input-group-control]:disabled) {
+  opacity:.55; cursor:not-allowed; background-color:color-mix(in srgb,var(--input) 50%,transparent);
+}
+@media (forced-colors:active) {
+  :is([data-slot=input],[data-slot=textarea],select):focus-visible,
+  [data-slot=input-group]:focus-within { outline:2px solid Highlight; outline-offset:1px; }
+}
+
 [data-slot=button-group] { display:inline-flex; width:fit-content; max-width:100%; align-items:stretch; gap:0; }
 [data-slot=button-group] > [data-slot]:is(:focus-visible,:hover) { position:relative; z-index:1; }
 [data-slot=button-group]:not([data-orientation=vertical]) > [data-slot]:not(:first-child) {
@@ -171,7 +220,6 @@ body {
 [data-slot=toggle]:is([aria-pressed=true],[data-state=on]) {
   color:var(--foreground); background:var(--card); border-color:var(--border); box-shadow:0 1px 3px #0001;
 }
-@media (max-width:680px) { [data-slot=input] { font-size:16px; height:36px; } }
 
 /* Badge and Avatar */
 :is([data-slot=badge],.tag) {

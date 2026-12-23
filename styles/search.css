@@ -29,19 +29,11 @@
 }
 .search-modal.is-open .search-box { transform: none; }
 
-.search-field,
-.search-scopes {
-  flex-shrink: 0;
-}
-
-.search-field { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 18px; border-bottom: 1px solid var(--line); }
-.search-field svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--accent); }
-.search-input {
-  flex: 1; min-width: 0; height: 48px; border: none; outline: none; background: none;
-  color: var(--text); font: inherit; font-size: 16px; /* ≥16px — iPhone не увеличивает страницу */
-}
-.search-input::placeholder { color: var(--muted); }
-.search-input::-webkit-search-cancel-button { display: none; }
+.search-field, .search-scopes { flex:none; min-width:0; }
+.search-field { display:flex; align-items:center; gap:6px; padding:10px 8px 0 12px; }
+.search-field [data-slot=input-group] { flex:1 1 0%; --field-height:36px; }
+.search-close { flex:none; }
+:is(.find-input,.search-input)::-webkit-search-cancel-button { display:none; }
 
 /* «Где искать»: везде / модуль / справочник — лента листается вбок */
 .search-scopes[data-slot=toggle-group] {
@@ -69,6 +61,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  overflow-wrap:anywhere;
   list-style: none;
   padding: 8px;
  }
@@ -84,7 +77,7 @@
 .search-results mark { background: none; color: var(--accent); font-weight: 550; }
 
 .search-empty { padding: 36px 20px; color: var(--muted); text-align: center; }
-.search-all { display: flex; margin: 16px auto 0; min-height: 40px; padding: 8px 18px; }
+.search-empty .search-all { display: flex; margin: 16px auto 0; }
 .search-footer {
   display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 18px;
   border-top: 1px solid var(--line); color: var(--muted); font-size: 12px;
@@ -100,57 +93,40 @@
    Пока в поле курсор или есть запрос, блок прилипает под шапкой
    ========================================================= */
 .find {
-  margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
-  transition: border-color var(--dur-fast), box-shadow var(--dur);
+  container:find / inline-size;
+  min-width:0; margin:0 0 24px; border-radius:var(--control-radius); background:var(--card);
+  transition:box-shadow var(--dur);
 }
-.find:focus-within { border-color: var(--accent-line); }
-.find.is-pinned { position: sticky; top: calc(var(--topbar-h) + env(safe-area-inset-top) + 10px); z-index: 6; box-shadow: var(--shadow); }
-.find-row { display: flex; align-items: center; gap: 8px; padding: 4px; }
-.find-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 10px; cursor: text; }
-.find-field svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted); }
-.find-input {
-  flex: 1; min-width: 0; height: 30px; border: none; outline: none; background: none;
-  color: var(--text); font: inherit; font-size: 16px; /* ≥16px — iPhone не увеличивает страницу */
+.find.is-pinned { position:sticky; top:calc(var(--topbar-h) + env(safe-area-inset-top) + 10px); z-index:6; box-shadow:var(--shadow); }
+.find-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; min-width:0; }
+.find-field[data-slot=input-group] { flex:1 1 200px; --field-height:36px; }
+.find-count {
+  color:var(--muted-foreground); font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums;
+  transition:color var(--dur-fast);
 }
-.find-input::placeholder { color: var(--muted); font-size: 14px; }
-.find-input::-webkit-search-cancel-button { display: none; }
-.find-count { flex-shrink: 0; color: var(--muted); font-size: 13px; font-weight: 550; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.find.is-empty .find-count { color: var(--danger); }
-.find-count { transition:color var(--dur-fast); }
-.find.is-active .find-kbd { display: none; }
+.find-count:empty, .find.is-active .find-kbd, .find:not(.is-active) .find-nav { display:none; }
+.find.is-empty .find-count { color:var(--destructive); }
+.find-kbd { flex:none; font-size:11px; }
+.find-nav { margin-left:auto; }
+.find-more { display:none; flex-wrap:wrap; gap:4px 12px; padding:0 10px 6px; }
+.find-more .find-link[data-slot] { padding-inline:2px; }
+.find.is-active :is(.find-nav,.find-more) { display:flex; animation:ui-fade var(--dur) var(--ease-out); }
+.find:is(.is-active,.glossary-tools) { border-radius:var(--radius); box-shadow:0 0 0 1px var(--border), var(--shadow); }
+.find:is(.is-active,.glossary-tools) .find-row { padding:8px; }
 
-.find-nav[data-slot=button-group] { display:none; }
-.find.is-active .find-nav { display: flex; animation: ui-fade var(--dur) var(--ease-out); }
-.find-more {
-  display: none; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 8px 16px;
-  border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
+/* Use the actual space in the lesson column, including when a sidebar is open. */
+@container find (max-width:460px) {
+  .find-field[data-slot=input-group] { flex-basis:100%; }
+  .find-count { padding-inline-start:2px; }
+  .find-kbd { display:none; }
 }
-.find.is-active .find-more { display: flex; animation: ui-fade var(--dur) var(--ease-out); }
-.find-more b { color: var(--text); }
-.find-link {
-  min-height: 32px; padding: 0; border: none; background: none; color: var(--accent); font-size: 13px; font-weight: 550;
-  text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; cursor: pointer;
-}
-
+@media (hover:none) { .find-kbd { display:none; } }
 
 /* Подсветка совпадений; текущее — золотом */
 .find-hit { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--gold) 30%, transparent); color: inherit; }
 .find-hit.is-current { background: var(--gold); color: var(--on-gold); animation: find-pulse .7s var(--ease-out); }
 @keyframes find-pulse { from { box-shadow: 0 0 0 7px color-mix(in srgb, var(--gold) 45%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
 
-@media (hover: hover) {
-  .find-link:hover { text-decoration-color: currentColor; }
-}
-@media (hover: none), (max-width: 640px) {
-  .find-kbd { display: none; }
-}
-/* Маленькие телефоны: компактнее, чтобы полю ввода хватало места */
-@media (max-width: 380px) {
-  .find-row { gap: 4px; padding: 4px; }
-  .find-field { gap: 8px; padding-left: 8px; }
-  .find-count { font-size: 12px; }
-  .find-nav { gap: 2px; }
-}
 @media print {
   .find { display: none !important; }
   .find-hit { background: none; color: inherit; }

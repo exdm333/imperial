@@ -31,9 +31,9 @@
         <p>{{login_hint}}</p>
         <label for="login">Логин</label>
         <input data-slot="input" id="login" name="login" placeholder="Ваш логин" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false">
-        <label for="password">Пароль</label>
-        <div class="field">
-          <input data-slot="input" id="password" name="password" type="password" placeholder="Ваш пароль" required maxlength="256" autocomplete="current-password">
+        <label id="password-label" for="password">Пароль</label>
+        <div class="password-field" data-slot="input-group" role="group" aria-labelledby="password-label">
+          <input data-slot="input-group-control" id="password" name="password" type="password" placeholder="Ваш пароль" required maxlength="256" autocomplete="current-password">
           <button id="toggle" data-slot="button" data-size="icon-sm" data-variant="ghost" type="button" aria-label="Показать пароль" aria-pressed="false"><i data-lucide="eye"></i></button>
         </div>
         <div role="alert" hidden></div>
