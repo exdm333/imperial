@@ -6,7 +6,7 @@
 
   --container: 1120px;
   --gutter:    clamp(16px, 4vw, 32px);
-  --section-y: clamp(64px, 10vw, 112px);
+  --section-y: clamp(36px, 6vw, 72px);
   --topbar-h:  64px;
   --sidebar-w: 288px;
   --toc-w:     232px;
@@ -18,7 +18,7 @@
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
   --dur-fast: .2s;
   --dur:      .45s;
-  --dur-slow: .8s;
+  --dur-slow: .48s;
 
   /* Золотые заливки (кнопки, полосы, номера шагов) — одинаковые в обеих темах */
   --gold:       #D4A83A;

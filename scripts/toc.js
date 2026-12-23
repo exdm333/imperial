@@ -9,7 +9,7 @@
   const h1 = article.querySelector('h1');
   const page = I.current;
   if (h1 && page) {
-    const minutes = I.estimateMinutes(article);
+    const minutes = page.minutes || I.estimateMinutes(article);
     const parts = [];
 
     if (page.reference) {

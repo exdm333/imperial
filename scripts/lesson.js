@@ -120,7 +120,7 @@
     const options = document.createElement('div');
     options.className = 'quick-check-options';
     buttons[0].before(options);
-    options.append(...buttons);
+    options.append(...I.shuffle(buttons));
     buttons.forEach(btn => {
       btn.type = 'button';
       btn.className = 'quick-check-option';

@@ -2,13 +2,25 @@
 (function () {
   const bar = document.querySelector('.scroll-progress');
   const toTop = document.querySelector('.to-top');
+  const actions = document.querySelector('.topbar-actions');
+  if (toTop && actions) {
+    // На телефоне плавающая кнопка перекрывала ответы теста и поля инструментов.
+    const mobile = matchMedia('(max-width: 1023px)');
+    const place = () => mobile.matches ? actions.prepend(toTop) : document.body.append(toTop);
+    place();
+    mobile.addEventListener('change', place);
+  }
   let ticking = false;
 
   function update() {
     const y = window.scrollY;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-    if (toTop) toTop.classList.toggle('is-shown', y > window.innerHeight);
+    if (toTop) {
+      const visible = y > window.innerHeight;
+      toTop.classList.toggle('is-shown', visible);
+      toTop.tabIndex = visible ? 0 : -1;
+    }
     ticking = false;
   }
 

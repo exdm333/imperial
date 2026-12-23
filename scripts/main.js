@@ -1,55 +1,33 @@
-/* =========================================================
-   IMPERIAL PVZ — точка входа скриптов
-   Подключается в HTML одной строкой и загружает остальные файлы
-   из папки scripts/ по порядку.
-
-   Новый скрипт: создайте файл в scripts/ и допишите его имя в MODULES.
-   ES-модули (import) не используются специально: с ними сайт не работал бы
-   при открытии index.html двойным кликом, только через сервер.
-   ========================================================= */
+// [файл, нужный элемент, исключающий элемент]. Этот список читает и sw.js.
 (function () {
-  const MODULES = [
-    'site-data.js',   // структура сайта: модули, уроки, справочник
-    'core.js',        // общие функции: адреса страниц, прогресс обучения
-    'notify.js',      // уведомления и окна подтверждения в стиле сайта (до всех, кто их показывает)
-    'lock.js',        // уроки по порядку: закрытые уроки и замки на ссылках (сразу после core.js)
-    'theme.js',       // светлая / тёмная тема
-    'sidebar.js',     // боковое меню уроков
-    'toc.js',         // оглавление страницы и якоря у заголовков
-    'find.js',        // поиск по странице урока / раздела справочника
-    'glossary.js',    // словарь: алфавитный указатель и фильтр терминов
-    'details.js',     // плавное раскрытие FAQ и оглавления
-    'pager.js',       // «назад / далее», нижняя панель, отметка «урок пройден»
-    'search.js',      // поиск по всем страницам и по модулям
-    'quiz.js',        // тесты
-    'hub.js',         // главная: прогресс, модули
-    'road.js',        // главная: маршрут по модулям над карточками (кольца прогресса)
-    'climb.js',       // главная: подъём в гору при прокрутке
-    'rules.js',       // главная: «Золотые правила» — цепочка с золотой нитью
-    'scroll.js',      // полоса прогресса чтения и кнопка «наверх»
-    'footer.js',      // футер: прогресс, разделы, ссылки, контакты (до reveal.js)
-    'certificate.js', // сертификат и статистика обучения (до reveal.js и counter.js)
-    'lesson.js',      // уроки: живой текст, диалоги, «Проверьте себя», карточки (до reveal.js)
-    'reveal.js',      // появление блоков при прокрутке
-    'counter.js',     // «набегающие» цифры
-    'lightbox.js',    // скриншоты на весь экран
-    'checklist.js',   // чек-лист с сохранением отметок
-    'cells.js',       // тренажёр похожих номеров ячеек
-    'barcode.js',     // генератор штрихкодов
-    'trainer.js',     // тренажёр выдачи: пошаговые сценарии у стойки
-    'salary.js',      // калькулятор зарплаты: смена, неделя, месяц, год
-    'pwa.js',         // установка на телефон и работа без интернета
+  const interactive = '.quiz, [data-trainer], [data-barcode], [data-salary]';
+  const modules = [
+    ['site-data.js'], ['core.js'], ['notify.js'], ['lock.js'], ['theme.js'],
+    ['sidebar.js', '.sidebar'], ['toc.js', '.doc-content'], ['find.js', '.doc-content', interactive + ', .glossary'],
+    ['glossary.js', 'dl.glossary'], ['details.js', '.doc-content :is(details, h2, h3)'], ['pager.js', '.pager'],
+    ['search.js'], ['games.js', '.quiz [data-type="game"]'], ['quiz.js', '.quiz'],
+    ['hub.js', '[data-hub-modules]'], ['road.js', '.road'], ['climb.js', '[data-hub-modules]'],
+    ['rules.js', '[data-hub-modules]'], ['scroll.js'], ['footer.js', '.footer'],
+    ['certificate.js', '[data-certificate]'], ['lesson.js', '.doc-content', interactive],
+    ['reveal.js'], ['counter.js', '[data-count], [data-hub-modules], [data-certificate]'],
+    ['lightbox.js', '.shot-img'], ['checklist.js', '.checklist'], ['cells.js', '[data-cell-helper]'],
+    ['vendor/qrcode.js', '[data-barcode]'], ['barcode.js', '[data-barcode]'],
+    ['trainer.js', '[data-trainer]'], ['salary.js', '[data-salary]'], ['pwa.js'],
   ];
-
-  // Адрес папки scripts/ берём от main.js — так всё работает и из pages/,
-  // и на GitHub Pages в подпапке репозитория
+  if (typeof document === 'undefined') {
+    self.scriptFiles = modules.map(([name]) => 'scripts/' + name);
+    return;
+  }
   const base = document.currentScript.src.replace(/[^/]*$/, '');
   window.IMPERIAL_ROOT = base.replace(/scripts\/$/, '');
 
-  MODULES.forEach(name => {
+  // Обычные скрипты работают и через file://. Сохраняем порядок даже при параллельной загрузке.
+  for (const [name, selector, exclude] of modules) {
+    if (selector && !document.querySelector(selector)) continue;
+    if (exclude && document.querySelector(exclude)) continue;
     const script = document.createElement('script');
     script.src = base + name;
-    script.async = false; // сохраняем порядок выполнения
+    script.async = false;
     document.head.appendChild(script);
-  });
+  }
 })();

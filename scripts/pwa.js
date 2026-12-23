@@ -7,7 +7,6 @@
   function register() {
     // updateViaCache: 'none' — новая версия sw.js и site-data.js подхватывается сразу, мимо HTTP-кэша
     navigator.serviceWorker.register(I.root + 'sw.js', { updateViaCache: 'none' })
-      .then(reg => reg.update())
       .catch(() => { /* без офлайна сайт всё равно работает */ });
   }
   if (document.readyState === 'complete') register();

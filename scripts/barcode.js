@@ -1,6 +1,5 @@
 // Генератор штрихкодов: <div data-barcode> … </div> (pages/barcode_generator.html)
-// Форматы: Code 128 (цифры, латиница, знаки — номера отправлений, ячеек, тарников)
-//          и EAN-13 (товарный код: 12 цифр — контрольная допишется сама, или все 13).
+// Code 128, Code 39, EAN-13, EAN-8, UPC-A и QR (scripts/vendor/qrcode.js).
 // Коды рисуются в SVG, скачиваются как PNG / SVG и печатаются. Ввод сохраняется в браузере.
 (function () {
   const tool = document.querySelector('[data-barcode]');
@@ -89,38 +88,96 @@
   const EAN_G = EAN_R.map(p => [...p].reverse().join(''));
   const EAN_PARITY = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
 
-  const eanCheck = digits => (10 - [...digits].reduce((sum, d, k) => sum + Number(d) * (k % 2 ? 3 : 1), 0) % 10) % 10;
-
-  function ean13(text) {
-    if (!/^\d{12,13}$/.test(text)) throw new Error('EAN-13 — это 12 или 13 цифр');
-    const check = eanCheck(text.slice(0, 12));
-    if (text.length === 13 && Number(text[12]) !== check) {
-      throw new Error(`Неверная контрольная цифра: последней должна быть ${check}`);
+  function binaryBars(text, pattern, guard = () => false) {
+    const bars = [], guards = [];
+    for (let k = 0; k < pattern.length; k++) {
+      if (pattern[k] === '1') (guard(k) ? guards : bars).push([QUIET + k, 1]);
     }
-    const code = text.slice(0, 12) + check;
-    const parity = EAN_PARITY[code[0]];
-
-    let pattern = '101';
-    for (let k = 1; k <= 6; k++) pattern += (parity[k - 1] === 'L' ? EAN_L : EAN_G)[code[k]];
-    pattern += '01010';
-    for (let k = 7; k <= 12; k++) pattern += EAN_R[code[k]];
-    pattern += '101';
-
-    // Охранные полосы (по краям и в центре) — длиннее остальных
-    const guard = k => k < 3 || (k >= 45 && k < 50) || k >= 92;
-    const bars = [];
-    const guards = [];
-    [...pattern].forEach((b, k) => {
-      if (b === '1') (guard(k) ? guards : bars).push([QUIET + k, 1]);
-    });
-    return { bars, guards, width: pattern.length + QUIET * 2, text: code, ean: true };
+    return { text, bars, guards, width: pattern.length + QUIET * 2 };
   }
 
-  const FORMATS = { code128, ean13 };
+  // Контрольная цифра GTIN: от правого края тела кода чередуем веса 3 и 1.
+  function retail(text, size, name) {
+    if (!/^\d+$/.test(text) || ![size - 1, size].includes(text.length)) {
+      throw new Error(`${name} — введите ${size - 1} или ${size} цифр`);
+    }
+    const body = text.slice(0, size - 1);
+    const sum = [...body].reverse().reduce((s, d, i) => s + Number(d) * (i % 2 ? 1 : 3), 0);
+    const check = (10 - sum % 10) % 10;
+    if (text.length === size && Number(text[size - 1]) !== check) {
+      throw new Error(`Неверная контрольная цифра: последней должна быть ${check}`);
+    }
+    const code = body + check;
+    const half = size === 8 ? 4 : 6;
+    const digits = code.slice(-half * 2);
+    const parity = size === 13 ? EAN_PARITY[code[0]] : EAN_PARITY[0];
+    let pattern = '101';
+    for (let k = 0; k < half; k++) pattern += (parity[k] === 'L' ? EAN_L : EAN_G)[digits[k]];
+    const mid = pattern.length;
+    pattern += '01010';
+    for (let k = half; k < digits.length; k++) pattern += EAN_R[digits[k]];
+    pattern += '101';
+    const result = binaryBars(code, pattern, k => k < 3 || (k >= mid && k < mid + 5) || k >= pattern.length - 3);
+    result.ean = size === 13;
+    return result;
+  }
+
+  // Code 39: девять элементов, три широких. Звёздочка — только начало и конец.
+  const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%*';
+  const wide = [
+    0x034,0x121,0x061,0x160,0x031,0x130,0x070,0x025,0x124,0x064,
+    0x109,0x049,0x148,0x019,0x118,0x058,0x00d,0x10c,0x04c,0x01c,
+    0x103,0x043,0x142,0x013,0x112,0x052,0x007,0x106,0x046,0x016,
+    0x181,0x0c1,0x1c0,0x091,0x190,0x0d0,0x085,0x184,0x0c4,
+    0x0a8,0x0a2,0x08a,0x02a,0x094,
+  ];
+  function code39(text) {
+    if (/[^0-9A-Z. $/+%\-]/.test(text)) throw new Error('Code 39 — заглавные A–Z, цифры, пробел и знаки - . $ / + %');
+    const pattern = [...'*' + text + '*'].map(ch => {
+      const mask = wide[alphabet.indexOf(ch)];
+      let bits = '';
+      for (let k = 8; k >= 0; k--) bits += (k % 2 ? '0' : '1').repeat(mask & (1 << k) ? 3 : 1);
+      return bits;
+    }).join('0');
+    return binaryBars(text, pattern);
+  }
+
+  const FORMATS = {
+    code128, code39,
+    ean13: text => retail(text, 13, 'EAN-13'),
+    ean8: text => retail(text, 8, 'EAN-8'),
+    upca: text => retail(text, 12, 'UPC-A'),
+  };
 
   // ---------- SVG ----------
   const escapeXml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
   const path = (list, height) => list.map(([x, w]) => `M${x} 0h${w}v${height}h-${w}z`).join('');
+
+  function qrSvg(text, opts) {
+    if (new TextEncoder().encode(text).length > 1024) throw new Error('Сократите содержимое QR до 1024 байт UTF-8.');
+    const qr = window.qrcode(0, 'M');
+    window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs['UTF-8'];
+    qr.addData(text, 'Byte');
+    qr.make();
+    const n = qr.getModuleCount();
+    const size = n + 8; // белая рамка в четыре модуля с каждой стороны
+    const px = size * Math.max(4, Math.ceil(216 / size));
+    let d = '';
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        if (!qr.isDark(y, x)) continue;
+        const start = x;
+        while (x + 1 < n && qr.isDark(y, x + 1)) x++;
+        d += `M${start + 4} ${y + 4}h${x - start + 1}v1H${start + 4}z`;
+      }
+    }
+    const label = [...text].length > 24 ? [...text].slice(0, 23).join('') + '…' : text;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${px} ${px + (opts.label ? 22 : 0)}" width="${px}" height="${px + (opts.label ? 22 : 0)}" role="img" aria-label="QR-код ${escapeXml(text)}">
+      <rect width="100%" height="100%" fill="white"/>
+      <path d="${d}" transform="scale(${px / size})" shape-rendering="crispEdges" fill="black"/>
+      ${opts.label ? `<text x="${px / 2}" y="${px + 14}" text-anchor="middle" fill="black" font-family="monospace" font-size="12">${escapeXml(label)}</text>` : ''}
+    </svg>`;
+  }
 
   function svg(code, opts) {
     const h = HEIGHTS[opts.height] || HEIGHTS.normal;
@@ -153,6 +210,10 @@
   const hint = tool.querySelector('[data-barcode-hint]');
   const HINTS = {
     code128: 'Цифры, латинские буквы и знаки. Например: номер отправления, ячейки или тарника.',
+    qr: 'Ссылка или текст на любом языке. До 1024 байт на строку. Длинная подпись сокращается, сам код содержит всю строку.',
+    code39: 'Заглавные A–Z, цифры, пробел и знаки - . $ / + %. Звёздочки добавлять не нужно.',
+    ean8: '7 или 8 цифр. Последняя цифра рассчитывается или проверяется.',
+    upca: '11 или 12 цифр. Последняя цифра рассчитывается или проверяется.',
     ean13: '12 цифр — контрольная цифра допишется сама. Или все 13 — тогда она будет проверена.',
   };
   let codes = [];
@@ -180,28 +241,45 @@
 
   const plural = (n, forms) => forms[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2];
 
-  function render() {
+  let revision = 0;
+  async function render() {
+    const current = ++revision;
     const opts = options();
+    tool.querySelector('#barcode-height-label').parentElement.hidden = opts.format === 'qr';
     if (hint) hint.textContent = HINTS[opts.format];
     const lines = input.value.split('\n').map(s => s.trim()).filter(Boolean);
     const extra = Math.max(0, lines.length - MAX_CODES);
 
-    codes = lines.slice(0, MAX_CODES).map(text => {
-      try {
-        const code = FORMATS[opts.format](text);
-        return { text: code.text, svg: svg(code, opts) };
-      } catch (e) {
-        return { text, error: e.message };
+    const batch = [];
+    out.replaceChildren();
+    printBtn.disabled = true;
+    for (const text of lines.slice(0, MAX_CODES)) {
+      if (opts.format === 'qr' && batch.length) {
+        count.textContent = `Готово ${batch.length}…`;
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        if (revision !== current) return;
       }
-    });
+      try {
+        if (opts.format === 'qr') {
+          batch.push({ text, svg: qrSvg(text, opts) });
+          continue;
+        }
+        if (text.length > 120) throw new Error('Слишком длинная строка. Выберите QR-код.');
+        const code = FORMATS[opts.format](text);
+        batch.push({ text: code.text, svg: svg(code, opts) });
+      } catch (e) {
+        batch.push({ text, error: e.message || "Не удалось создать код" });
+      }
+    }
+    codes = batch;
 
     const ok = codes.filter(c => !c.error).length;
-    if (count) count.textContent = lines.length ? `${ok} ${plural(ok, ['штрихкод', 'штрихкода', 'штрихкодов'])}` : '';
+    if (count) count.textContent = lines.length ? `${ok} ${plural(ok, ['код', 'кода', 'кодов'])}` : '';
     if (printBtn) printBtn.disabled = !ok;
     if (clearBtn) clearBtn.disabled = !input.value;
 
     if (!lines.length) {
-      out.innerHTML = `<div class="barcode-empty">${window.Imperial ? window.Imperial.icon('barcode') : ''}<p>Введите код — штрихкод появится здесь.<br>Несколько кодов — каждый с новой строки.</p></div>`;
+      out.innerHTML = `<div class="barcode-empty">${window.Imperial ? window.Imperial.icon('barcode') : ''}<p>Результат появится здесь.<br>Несколько кодов — каждый с новой строки.</p></div>`;
       return;
     }
 
@@ -275,16 +353,22 @@
   // ---------- Управление ----------
   let timer = null;
   input.addEventListener('input', () => {
+    revision++;
+    out.replaceChildren();
+    count.textContent = '';
+    printBtn.disabled = true;
     clearTimeout(timer);
     timer = setTimeout(() => { render(); save(); }, 120);
   });
   tool.addEventListener('change', e => {
     if (e.target === input) return;
+    clearTimeout(timer);
     render();
     save();
   });
   if (printBtn) printBtn.addEventListener('click', () => window.print());
   if (clearBtn) clearBtn.addEventListener('click', () => {
+    clearTimeout(timer);
     input.value = '';
     render();
     save();

@@ -6,13 +6,13 @@
   const items = document.querySelectorAll('[data-reveal], [data-stagger]');
 
   document.querySelectorAll('[data-stagger]').forEach(group => {
-    [...group.children].forEach((child, i) => child.style.setProperty('--i', i));
+    [...group.children].forEach((child, i) => child.style.setProperty('--i', Math.min(i, 4)));
   });
 
   function show(el) {
     el.classList.add('is-visible');
     if (el.hasAttribute('data-stagger')) {
-      const total = el.children.length * STEP_MS + DURATION_MS;
+      const total = Math.min(el.children.length, 5) * STEP_MS + DURATION_MS;
       setTimeout(() => el.classList.add('is-done'), total);
     }
   }
@@ -31,7 +31,7 @@
       observer.unobserve(entry.target);
     });
   // threshold 0: высокие блоки (карточки столбиком на телефоне) не добирали до доли видимости
-  }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
+  }, { threshold: 0, rootMargin: '0px 0px 160px 0px' });
 
   items.forEach(el => observer.observe(el));
 
