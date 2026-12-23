@@ -113,16 +113,25 @@
   });
 })();
 
-// Both the course and the admin panel use login initials as the Avatar fallback.
+// The employee's sign-in ID never supplies their public name or initials.
 (() => {
   const ui = window.ImperialUI;
   const profile = window.accountProfile;
   const historyKey = 'imperial-pages';
+  const role = user => user.is_admin ? 'Администратор' : 'Сотрудник';
+  ui.showIdentity = container => {
+    const {user} = profile;
+    container.querySelector('[data-account-name]').textContent = user.name || role(user);
+    const badge = container.querySelector('[data-account-role]');
+    badge.textContent = role(user);
+    badge.hidden = !user.name;
+  };
   ui.avatar = (user, size = 'default') => {
-    const {login, avatar_url} = user;
-    const words = login.match(/[\p{L}\p{N}]+/gu) || [];
+    const {name, avatar_url} = user;
+    const label = name || (user.user_id === null ? 'Гость' : role(user));
+    const words = label.match(/[\p{L}\p{N}]+/gu) || [];
     const letters = words.length > 1 ? [...words[0]][0] + [...words.at(-1)][0] :
-      [...(words[0] || '')].slice(0, 2).join('');
+      [...(words[0] || '?')][0];
     const avatar = document.createElement('span');
     avatar.dataset.slot = 'avatar';
     avatar.dataset.size = size;
@@ -154,8 +163,12 @@
     if (event.target.matches?.('[data-slot=avatar-image]')) event.target.remove();
   }, true);
 
-  ui.updateAvatar = url => {
-    if (profile.user.avatar_url === url) return;
+  ui.updateAvatar = (url, name = profile.user.name) => {
+    if (profile.user.avatar_url === url && profile.user.name === name) return;
+    if (profile.user.name !== name) {
+      profile.user.name = name;
+      document.querySelectorAll('.profile-identity, .account-info').forEach(ui.showIdentity);
+    }
     profile.user.avatar_url = url;
     for (const avatar of document.querySelectorAll('[data-slot=avatar]')) {
       if (avatar.dataset.user === String(profile.user.id)) {
@@ -172,7 +185,7 @@
       const saved = JSON.parse(sessionStorage.getItem(historyKey));
       if (saved?.user !== profile.user.id) return [];
       return saved.pages.filter(item => typeof item.label === 'string' &&
-        /^\/(?:profile|admin(?:#.*)?|pages\/[\w-]+\.html)?$/.test(item.href) &&
+        /^\/(?:profile|news|admin(?:#.*)?|pages\/[\w-]+\.html)?$/.test(item.href) &&
         (profile.user.is_admin || !item.href.startsWith('/admin')));
     } catch { return visits; }
   }

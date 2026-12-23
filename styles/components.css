@@ -341,8 +341,7 @@ html.js .swap-demo.is-visible .swap-lines-bad { clip-path: inset(-4px -4px -4px 
   .swap-demo { padding: 16px; gap: 0 8px; }
   .swap-item, .swap-cell { padding: 8px 10px; font-size: 14px; }
   /* Алфавит — одной строкой, листается пальцем */
-  .glossary-abc { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-inline: 8px; }
-  .glossary-abc::-webkit-scrollbar { display: none; }
+  .glossary-abc { flex-wrap: nowrap; overflow-x: auto; padding-inline: 8px; }
   .glossary-abc button { flex-shrink: 0; min-width: 38px; height: 38px; }
   .glossary-group { grid-template-columns: 36px minmax(0, 1fr); gap: 0 10px; }
   .glossary-letter { font-size: 26px; }

@@ -1,0 +1,88 @@
+"""Run with python -m tests.news_smoke against an isolated PostgreSQL schema."""
+
+import secrets
+import shutil
+
+from playwright.sync_api import expect, sync_playwright
+
+from tests.smoke import check_fields, sign_in, test_server
+
+
+def check_news(browser, base, login, password):
+    admin = browser.new_page(reduced_motion="reduce")
+    member = browser.new_page(viewport={"width": 320, "height": 780}, reduced_motion="reduce")
+    errors = []
+    for page in (admin, member):
+        page.set_default_timeout(10000)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("response", lambda r: errors.append((r.url, r.status)) if r.status >= 400 else None)
+    member.goto(base + "news")
+    expect(member).to_have_url(base + "login")
+    sign_in(admin, base, login, password, "")
+    credentials = {"login": "member", "password": secrets.token_urlsafe(16)}
+    assert admin.request.post(
+        base + "api/admin/users",
+        headers={"X-Requested-With": "fetch"},
+        data={**credentials, "name": "Алексей"},
+    ).ok
+    sign_in(member, base, credentials["login"], credentials["password"], "")
+    member.locator('.course-nav a[href="/news"]').click()
+    expect(member.locator("#news-feed")).to_contain_text("Новостей пока нет")
+    assert not member.locator('a[href="/admin#news"]').count()
+
+    admin.goto(base + "admin")
+    admin.locator('nav a[href="#news"]').click()
+    admin.locator('a[href="#news/new"]').click()
+    admin.locator('#news-editor [name="title"]').fill("График выдачи в выходные")
+    body = "В субботу открываемся в 10:00.\nПодробности на https://example.org/.\n<b>Без HTML</b>"
+    admin.locator('#news-editor [name="body"]').fill(body)
+    admin.locator('#news-editor [name="pinned"]').check()
+    expect(admin.locator("#news-sample")).to_contain_text("Закреплено")
+    expect(admin.locator("#news-sample .news-copy")).to_have_text(body)
+    check_fields(admin)
+    admin.get_by_role("button", name="Сохранить черновик").click()
+    expect(admin.locator(".news-item")).to_contain_text("Черновик")
+    member.reload()
+    expect(member.locator("#news-feed")).to_contain_text("Новостей пока нет")
+    admin.locator(".news-item").click()
+    admin.get_by_role("button", name="Опубликовать").click()
+    expect(admin.locator(".news-item")).to_contain_text("Опубликовано")
+
+    member.reload()
+    expect(member.locator("#news-feed h2")).to_have_text("График выдачи в выходные")
+    expect(member.locator(".news-copy")).to_have_text(body)
+    expect(member.locator(".news-copy a")).to_have_attribute("href", "https://example.org/")
+    assert not member.locator(".news-copy b").count()
+    assert member.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(member.locator("[data-slot=breadcrumb-page]")).to_have_text("Новости")
+
+    admin.set_viewport_size({"width": 320, "height": 780})
+    assert admin.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    admin.locator(".news-item").click()
+    admin.locator('#news-editor [name="title"]').fill("Новый график")
+    check_fields(admin)
+    assert admin.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    admin.get_by_role("button", name="Сохранить изменения").click()
+    expect(admin.locator(".news-item")).to_contain_text("Новый график")
+    member.reload()
+    expect(member.locator("#news-feed h2")).to_have_text("Новый график")
+    admin.locator(".news-item").click()
+    admin.get_by_role("button", name="Снять с публикации").click()
+    admin.locator('[data-slot="alert-dialog-action"]').click()
+    expect(admin.locator(".news-item")).to_contain_text("Черновик")
+    member.reload()
+    expect(member.locator("#news-feed")).to_contain_text("Новостей пока нет")
+    admin.locator(".news-item").click()
+    admin.locator("#news-delete").click()
+    admin.locator('[data-slot="alert-dialog-action"]').click()
+    expect(admin.locator("#view")).to_contain_text("Новостей пока нет")
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    with test_server() as (base, login, password), sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        try:
+            check_news(browser, base, login, password)
+        finally:
+            browser.close()

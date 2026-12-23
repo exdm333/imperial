@@ -10,10 +10,13 @@ from playwright.sync_api import expect, sync_playwright
 from tests.smoke import sign_in, test_server
 
 
-def check_profile(page, base, login, role, percent):
+def check_profile(page, base, name, role, percent):
     expect(page).to_have_url(base + "profile")
-    expect(page.locator("#profile-login")).to_have_text(login)
+    expect(page.locator("#profile-name")).to_have_text(name or role)
+    expect(page.locator(".account-info strong")).to_have_text(name or role)
+    assert page.evaluate("!('login' in accountProfile.user)")
     expect(page.locator("#profile-role")).to_have_text(role)
+    assert page.locator("#profile-role").is_visible() == bool(name)
     expect(page.locator("#login-count, #session-count")).to_have_count(0)
     expect(page.locator("#member-since")).not_to_have_text("—")
     expect(page.locator("#last-login")).not_to_have_text("—")
@@ -124,7 +127,7 @@ def check_photo(page, admin, base):
     dialog.locator("[data-slot=alert-dialog-action]").click()
     expect(profile.locator("[data-slot=avatar-image]")).to_have_count(0)
     expect(header.locator("[data-slot=avatar-image]")).to_have_count(0)
-    expect(header.locator("[data-slot=avatar-fallback]")).to_have_text("WO")
+    expect(header.locator("[data-slot=avatar-fallback]")).to_have_text("МП")
     page.reload()
     expect(profile.locator("[data-slot=avatar-image]")).to_have_count(0)
     expect(profile.locator("[data-slot=avatar-fallback]")).to_be_visible()
@@ -149,11 +152,11 @@ def run(browser, base, login, password):
     created = admin.request.post(
         base + "api/admin/users",
         headers={"X-Requested-With": "fetch"},
-        data={"login": "worker", "password": worker_password},
+        data={"name": "Мария Петрова", "login": "worker", "password": worker_password},
     )
     assert created.status == 201
     admin.locator(".cabinet-link").click()
-    check_profile(admin, base, login, "Администратор", 0)
+    check_profile(admin, base, None, "Администратор", 0)
     check_camera(admin)
 
     sign_in(worker, base, "worker", worker_password, "")
@@ -173,7 +176,7 @@ def run(browser, base, login, password):
     assert percent > 0
     worker.locator(".account summary").click()
     worker.locator(".account").get_by_role("link", name="Личный кабинет").click()
-    check_profile(worker, base, "worker", "Сотрудник", percent)
+    check_profile(worker, base, "Мария Петрова", "Сотрудник", percent)
     expect(worker.locator("#module-results .complete")).to_contain_text(["9 / 9"])
     expect(worker.locator(".study-days .studied").first).to_be_visible()
     assert worker.locator("#next-link").evaluate("a => a.href") == next_url

@@ -70,8 +70,8 @@
 }
 .course-overview {
   --pad:clamp(18px,2.1vw,30px);
-  display:grid; grid-template-columns:1.22fr 1.2fr 1fr;
-  align-items:center; padding:24px 0;
+  display:grid; grid-template-columns:1.2fr 1.35fr 1fr;
+  align-items:center; padding:22px 0;
 }
 .course-overview > * { min-width:0; padding-inline:var(--pad); }
 .course-overview > * + * { border-left:1px solid var(--line); }
@@ -86,11 +86,52 @@
 }
 .home :is(.progress-label,.resource-list,.shift-card) h2, .tip-label { letter-spacing:-.02em; font-weight:580; font-size:16px; }
 .progress-label h2 { overflow-wrap:anywhere; }
-.progress-label b { font-size:19px; font-weight:620; letter-spacing:-.03em; font-variant-numeric:tabular-nums; line-height:1.2; color:var(--primary-text); }
-.step-meter { display:flex; margin-top:12px; gap:2px; height:13px; }
-.step-meter span { flex:1; background:var(--input); border-radius:2px; }
-.step-meter .done { background:var(--gold); }
-.progress-count { color:var(--muted); font-size:12px; margin-top:8px; gap:4px 8px; flex-wrap:wrap; }
+.progress-label b {
+  font-size:17px; font-weight:570; letter-spacing:-.03em; font-variant-numeric:tabular-nums;
+  white-space:nowrap; line-height:1; color:var(--primary-text);
+}
+.progress-label b span { font-size:28px; letter-spacing:-.055em; font-weight:650; margin-right:2px; }
+.step-meter {
+  --fraction:0; --parcel:28px;
+  position:relative; contain:layout; margin-block:4px; height:36px;
+}
+.meter-track {
+  position:absolute; inset:50% 0 auto; translate:0 -50%; border-radius:6px; height:7px;
+  overflow:hidden; background:color-mix(in srgb,var(--input) 79%,var(--card));
+}
+.meter-fill {
+  display:block; height:100%; transform-origin:left; transform:scaleX(var(--fraction));
+  background:linear-gradient(90deg,color-mix(in srgb,var(--gold),black 14%),var(--gold-light) 75%,var(--gold));
+}
+.meter-tick { position:absolute; inset-block:0; width:2px; margin-left:-1px; background:var(--card); }
+.meter-marker {
+  position:absolute; top:50%; left:calc((100% - var(--parcel)) * var(--fraction)); translate:0 -50%;
+  display:grid; place-items:center; width:var(--parcel); height:var(--parcel); border-radius:50%;
+  color:var(--on-gold); background:linear-gradient(150deg,var(--gold-light),var(--gold) 80%);
+  box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--accent-line),0 0 18px var(--accent-line);
+  font-size:17px;
+}
+.meter-marker .icon { grid-area:1/1; }
+.meter-marker .icon--graduation, .is-complete .meter-marker .icon--package { opacity:0; scale:.6; }
+.is-complete .meter-marker .icon--graduation { opacity:1; scale:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .step-meter:not(.is-visible) { opacity:0; }
+  .meter-marker .icon { transition:opacity var(--dur),scale var(--dur-slow) var(--ease-spring); }
+  .step-meter.is-visible .meter-marker { animation:parcel-in .7s var(--ease-out) backwards; }
+  .step-meter.is-visible .meter-track { animation:track-in .75s var(--ease-out) backwards; }
+  .step-meter.is-visible .meter-track::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(105deg,transparent 30%,color-mix(in srgb,var(--gold-light) 35%,transparent),transparent 70%);
+    animation:route-shine 1.6s .2s ease-out both;
+  }
+  @keyframes parcel-in {
+    from { opacity:0; scale:.55; rotate:-24deg; }
+    65% { opacity:1; scale:1.06; rotate:3deg; }
+  }
+  @keyframes track-in { from { opacity:0; clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+  @keyframes route-shine { from { translate:-80% 0; } to { translate:80% 0; } }
+}
+.progress-count { color:var(--muted); font-size:12px; gap:4px 8px; flex-wrap:wrap; font-variant-numeric:tabular-nums; }
 .course-stats { display:grid; grid-template-columns:repeat(3,1fr); align-self:stretch; align-items:center; gap:12px; }
 .course-stats div { display:flex; flex-direction:column-reverse; gap:5px; }
 .course-stats dt { font-size:13px; font-weight:450; color:var(--muted); }
@@ -202,7 +243,6 @@
   .course-overview > * + * { border-left:0; border-top:1px solid var(--line); }
   .lesson-type { margin-bottom:4px; }
   .next-info { font-size:12px; margin-top:4px; }
-  .step-meter { margin-top:9px; height:11px; }
   #dashboard { padding-top:24px; }
 }
 @media(max-width:580px) {

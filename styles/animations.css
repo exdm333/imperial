@@ -95,11 +95,6 @@ html.js .steps[data-stagger].is-visible > li::after { transform: scaleY(1); }
   .curriculum, .course-aside > * { animation-delay:75ms; }
   .course-aside > :nth-child(n+2) { animation-delay:100ms; }
 
-  .step-meter span.done {
-    transform-origin:bottom;
-    animation:meter-in var(--dur-slow) var(--ease-out) calc(var(--step) * 8ms) backwards;
-  }
-  @keyframes meter-in { from { opacity:.15; scale:1 .5; } }
   .progress-fill { transition:width var(--dur-slow) var(--ease-out); }
   @starting-style { .progress-fill { width:0 !important; } }
 

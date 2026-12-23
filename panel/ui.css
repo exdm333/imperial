@@ -52,6 +52,9 @@
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
+/* Keep native wheel, touch and keyboard scrolling, including inside dialogs. */
+* { scrollbar-width:none; }
+::-webkit-scrollbar { display:none; }
 body {
   margin: 0;
   background: var(--background);
@@ -143,18 +146,16 @@ body {
 :root {
   --field-height:32px;
   --field-font-size:14px;
-  --field-bg:color-mix(in srgb,var(--input) 12%,transparent);
-  --field-border:color-mix(in srgb,var(--primary-text) 42%,transparent);
+  --field-bg:color-mix(in srgb,var(--foreground) 6%,transparent);
   --field-focus:var(--primary-text);
 }
-:root[data-theme=light] { --field-bg:transparent; }
 @media (max-width:767px) {
   :root { --field-height:36px; --field-font-size:16px; }
 }
 :where(form, fieldset, label, [data-slot=field], [data-slot=field-group]) { min-width:0; }
 :is([data-slot=input], [data-slot=textarea], [data-slot=input-group], select) {
   display:block; min-width:0; max-width:100%; margin:0;
-  padding:4px 10px; border:.75px solid var(--field-border); border-radius:var(--control-radius);
+  padding:4px 10px; border:.75px solid transparent; border-radius:var(--control-radius);
   background:var(--field-bg); color:var(--foreground);
   font:400 var(--field-font-size)/1.4 var(--font);
   transition:border-color var(--motion-fast), background-color var(--motion-fast);
@@ -180,16 +181,17 @@ select option { background:var(--popover); color:var(--foreground); }
 }
 @media (hover:hover) {
   :is([data-slot=input], [data-slot=textarea], [data-slot=input-group], select):hover {
-    border-color:color-mix(in srgb,var(--primary-text) 70%,transparent);
+    border-color:color-mix(in srgb,var(--field-focus) 70%,transparent);
   }
 }
-:is([data-slot=input], [data-slot=textarea], select):focus-visible,
-[data-slot=input-group]:has([data-slot=input-group-control]:focus-visible) {
+:is([data-slot=input], [data-slot=textarea], select):focus,
+[data-slot=input-group]:has([data-slot=input-group-control]:focus) {
   outline:0; border-color:var(--field-focus);
 }
 :is([data-slot=input], [data-slot=textarea], select)[aria-invalid=true],
 [data-slot=input-group]:has([data-slot=input-group-control][aria-invalid=true]) {
-  border-color:var(--destructive);
+  --field-focus:var(--destructive);
+  background-color:color-mix(in srgb,var(--destructive) 9%,transparent);
 }
 :is([data-slot=input], [data-slot=textarea], select):disabled,
 [data-slot=input-group]:has([data-slot=input-group-control]:disabled) {

@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from backend import audit, auth, avatars, state
 from backend.db import Base, engine, get_db, settings
@@ -149,6 +149,7 @@ def test_admin_user_list_has_no_login_counts_or_learning_statistics(accounts):
         == set(student)
         == {
             "id",
+            "name",
             "login",
             "is_admin",
             "active",
@@ -158,3 +159,58 @@ def test_admin_user_list_has_no_login_counts_or_learning_statistics(accounts):
             "avatar_url",
         }
     )
+
+
+def test_employee_name_is_independent_of_sign_in(accounts):
+    admin, staff, _, _ = accounts
+    credentials = {"login": "emp102", "password": secrets.token_urlsafe(24)}
+    for invalid in ("", "  ", "Ан\x00на", "а" * 101):
+        response = admin.post("/api/admin/users", json={**credentials, "name": invalid})
+        assert response.status_code == 422
+    created = admin.post(
+        "/api/admin/users", json={**credentials, "name": "  Анна Петрова  "}
+    ).json()
+    assert created["name"] == "Анна Петрова" and created["login"] == "emp102"
+    assert staff.post("/api/login", json=credentials).is_success
+    profile = staff.get("/api/me/profile").json()
+    assert profile["name"] == created["name"] and "login" not in profile
+    path = f"/api/admin/users/{created['id']}"
+    assert staff.patch(path, json={"name": "Проверка"}).status_code == 403
+    assert admin.patch(path, json={"name": " "}).status_code == 422
+    assert admin.patch(path, json={"login": "replacement"}).status_code == 422
+    assert admin.patch(path, json={"name": "Анна Смирнова"}).is_success
+    assert staff.get("/api/me").json()["name"] == "Анна Смирнова"
+    assert admin.get("/api/admin/sessions").json()["items"][0]["name"] == "Анна Смирнова"
+    log = admin.get("/api/admin/logs", params={"action": "name_change"}).json()["items"]
+    assert len(log) == 1 and log[0]["detail"] == "emp102"
+    assert staff.post("/api/login", json=credentials).is_success
+
+
+def test_existing_users_gain_name_without_losing_credentials(monkeypatch):
+    from backend import main
+
+    with engine.connect() as conn, conn.begin() as outer:
+        schema = "test_upgrade_" + secrets.token_hex(8)
+        conn.exec_driver_sql(f"CREATE SCHEMA {schema}")
+        conn.exec_driver_sql(f"SET LOCAL search_path TO {schema}")
+        conn.exec_driver_sql(
+            """CREATE TABLE users (
+                id SERIAL PRIMARY KEY, login TEXT, login_key TEXT UNIQUE,
+                password_hash TEXT, active BOOLEAN, is_admin BOOLEAN, created_at TIMESTAMPTZ
+            )"""
+        )
+        conn.exec_driver_sql(
+            "INSERT INTO users VALUES (DEFAULT, 'legacy', 'legacy', 'old-hash', true, false, now())"
+        )
+        sessions = sessionmaker(bind=conn, join_transaction_mode="create_savepoint")
+        monkeypatch.setattr(main, "SessionLocal", sessions)
+        monkeypatch.setattr(settings, "admin_login", "admin")
+        main.initialize()
+        with sessions.begin() as db:
+            user = db.get(auth.User, 1)
+            assert user.name is None and user.login == "legacy" and user.password_hash == "old-hash"
+            user.name = "Иван"
+        main.initialize()
+        with sessions.begin() as db:
+            assert db.get(auth.User, 1).name == "Иван"
+        outer.rollback()

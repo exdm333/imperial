@@ -73,10 +73,12 @@
 
 /* Вписать ответ */
 .quiz .quiz-input { width: min(100%, 220px); font-variant-numeric: tabular-nums; }
+.quiz-input.is-correct { --field-focus: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+.quiz-input.is-wrong { --field-focus: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
 
 /* Отметки после проверки для новых типов */
-.quiz-order li.is-correct, .quiz-tf.is-correct, .quiz-input.is-correct, .quiz-swipe-log li.is-correct { border-color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
-.quiz-order li.is-wrong, .quiz-tf.is-wrong, .quiz-input.is-wrong, .quiz-swipe-log li.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.quiz-order li.is-correct, .quiz-tf.is-correct, .quiz-swipe-log li.is-correct { border-color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+.quiz-order li.is-wrong, .quiz-tf.is-wrong, .quiz-swipe-log li.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
 
 /* =========================================================
    Мини-игры. Всё движение — transform и opacity (FLIP в scripts/quiz.js)

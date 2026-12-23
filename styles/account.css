@@ -71,6 +71,8 @@ b,strong { font-weight:600; }
   .course-nav a[aria-current] { border-color:var(--primary); }
 }
 @media(max-width:680px) {
+  .course-nav { gap:clamp(8px,2.7vw,16px); overflow-x:auto; }
+  .course-nav a { flex:none; }
   .topbar-inner { padding-inline:12px; gap:7px; }
   .topbar-actions { --action-gap:5px; }
   .topbar-actions .search-trigger[data-slot] { width:34px; padding:0; background:none; border:0; justify-content:center; color:var(--text-soft); }

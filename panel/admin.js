@@ -33,9 +33,10 @@ function date(iso) {
 }
 
 function person(user) {
-  const {login, is_admin:admin} = user;
+  const {name, login, is_admin:admin} = user;
   return `<div class="person">${ImperialUI.avatar(user)}
-    <span><b>${esc(login)}</b>${admin ? '<span data-slot="badge" data-variant="secondary">Администратор</span>' : ''}</span></div>`;
+    <span><b>${esc(name || login)}</b>${name ? `<small>${esc(login)}</small>` : ''}
+    ${admin ? '<span data-slot="badge" data-variant="secondary">Администратор</span>' : ''}</span></div>`;
 }
 
 function notice(title, type = 'success', text = '') {
@@ -121,10 +122,21 @@ function modal(title, content, submitLabel, onSubmit) {
   form.querySelector('input')?.focus();
 }
 
+function nameField(user) {
+  return `<label>Имя<input data-slot="input" name="name" value="${esc(user?.name)}" required title="" maxlength="100" placeholder="Например, Анна Иванова" autocomplete="off"></label>`;
+}
+
+function renameUser(user) {
+  modal('Изменить имя', person(user) + nameField(user), 'Сохранить', async fields => {
+    await request(ADMIN + 'users/' + user.id, 'PATCH', {name: fields.get('name')});
+    notice('Имя изменено');
+  });
+}
+
 function userForm(user) {
   const edit = Boolean(user);
   modal(edit ? 'Сменить пароль' : 'Создать пользователя', `<div class="stack">
-    ${edit ? person(user) : `<label>Логин<input data-slot="input" name="login" required title="" maxlength="64" pattern="\\S+" autocomplete="off">
+    ${edit ? person(user) : `${nameField()}<label>Логин<input data-slot="input" name="login" required title="" maxlength="64" pattern="\\S+" autocomplete="off">
       <small>Без пробелов, регистр не учитывается</small></label>`}
     <label>${edit ? 'Новый пароль' : 'Пароль'}<input data-slot="input" type="password" name="password" required title="" minlength="8" maxlength="256" autocomplete="new-password">
       <small>От 8 до 256 символов</small></label>
@@ -183,10 +195,12 @@ function showUser(user) {
       ${userLogs(user.id)}
       <a ${buttonAttrs()} href="#sessions/${user.id}">${icon('monitor-smartphone')}Все сессии пользователя</a>
       ${user.is_admin ? '<p class="hint">Данные администратора задаются в .env на сервере.</p>' :
-        `<button ${buttonAttrs()} id="password" type="button">${icon('key-round')}Сменить пароль</button>
+        `<button ${buttonAttrs()} id="rename" type="button">${icon('pencil')}Изменить имя</button>
+         <button ${buttonAttrs()} id="password" type="button">${icon('key-round')}Сменить пароль</button>
          <button ${buttonAttrs(user.active ? 'destructive' : 'outline')} id="access" type="button">${user.active ? icon('user-x') + 'Отключить доступ' : icon('user-check') + 'Вернуть доступ'}</button>`}
     </div>`);
   if (!user.is_admin) {
+    $('#rename').onclick = () => renameUser(user);
     $('#password').onclick = () => userForm(user);
     $('#access').onclick = () => toggleAccess(user);
   }
@@ -234,7 +248,7 @@ function table(container, headers, rows, cells, open) {
 
 const sessionStatus = s => s.active ? tag('Активна', true) : tag(s.revoked_at ? 'Завершена' : 'Истекла');
 function sessionsTable(items) {
-  table($('#records'), ['Логин', 'Устройство и IP', 'Вход', 'Активность', 'Сессия'], items, s => [
+  table($('#records'), ['Пользователь', 'Устройство и IP', 'Вход', 'Активность', 'Сессия'], items, s => [
     person(s),
     `<div class="row">${icon(/iPhone|iOS|Android|mobile|телефон/i.test(s.device) ? 'smartphone' : 'monitor')}
       <span>${esc(s.device)}<small>${esc(s.ip)}</small></span></div>`,
@@ -259,11 +273,11 @@ function wrapSelect(select) {
 
 function users(list) {
   view.innerHTML = `<section data-slot="card" class="panel"><div class="bar">
-    <label class="search" data-slot="input-group">${icon('search')}<input data-slot="input-group-control" type="search" placeholder="Поиск по логину" aria-label="Поиск по логину"></label>
+    <label class="search" data-slot="input-group">${icon('search')}<input data-slot="input-group-control" type="search" placeholder="Поиск по имени или логину" aria-label="Поиск по имени или логину"></label>
     <small>Часовой пояс — ${esc(zone)}</small></div><div id="records"></div></section>`;
   function show(query) {
-    table($('#records'), ['Логин', 'Доступ', 'Вход', 'Активность'],
-      list.filter(u => u.login.toLowerCase().includes(query)), u => [
+    table($('#records'), ['Пользователь', 'Доступ', 'Вход', 'Активность'],
+      list.filter(u => u.login.toLowerCase().includes(query) || u.name?.toLowerCase().includes(query)), u => [
         person(u), u.active ? tag('Открыт', true) : tag('Отключён'),
         date(u.last_login), date(u.last_activity)
       ], showUser);
@@ -292,6 +306,7 @@ function logCaption({action, path, detail, source}, titles) {
   if (path === '/' || path === '/index.html') return 'Главная';
   if (path === '/admin') return 'Управление';
   if (path === '/profile') return 'Личный кабинет';
+  if (path === '/news') return 'Новости';
   return page;
 }
 
@@ -323,7 +338,9 @@ function records(key, [list, data, materials], filter, start, params) {
   const logs = key === 'logs';
   const next = start + items.length;
   const category = params.get('category');
-  const controls = selectFilter('filter', 'Пользователь', 'Все пользователи', list.map(u => [u.id, u.login]), filter);
+  const controls = selectFilter('filter', 'Пользователь', 'Все пользователи', list.map(u => [
+    u.id, u.name ? `${u.name} · ${u.login}` : u.login
+  ]), filter);
   const eventFilters = logs ? selectFilter('category', 'Категория', 'Все категории', Object.entries(categories), category)
     + selectFilter('action', 'Действие', 'Все действия', Object.entries(actions)
       .filter(([id]) => !category || action_categories[id] === category)
@@ -359,7 +376,7 @@ function records(key, [list, data, materials], filter, start, params) {
   }
   if (!logs) return sessionsTable(items);
   const titles = new Map(materials.map(p => [p.slug, p.title]));
-  table($('#records'), ['Логин', 'Действие', 'Время', 'Адрес IP'], items, e => [
+  table($('#records'), ['Пользователь', 'Действие', 'Время', 'Адрес IP'], items, e => [
     person(e),
     `<div class="log-action">${esc(e.label)}${e.status === 'failed' ? tag('Отказ', false) : ''}
       <small>${esc(logCaption(e, titles))}</small></div>`,
@@ -580,10 +597,12 @@ async function render() {
   currentHash = location.hash;
   const [route, query] = currentHash.slice(1).split('?');
   const [section, param = ''] = route.split('/');
-  const tabs = {logs:'Логи', users:'Пользователи', sessions:'Сессии', pages:'Материалы', settings:'Настройки сайта', catalog:'Данные сайта'};
+  const tabs = {logs:'Логи', users:'Пользователи', sessions:'Сессии', pages:'Материалы', news:'Новости', settings:'Настройки сайта', catalog:'Данные сайта'};
   const key = Object.hasOwn(tabs, section) ? section : 'users';
   const page = ++pageNumber;
-  const heading = key === 'pages' && param ? 'Редактор страницы' : tabs[key];
+  const editingNews = key === 'news' && /^(new|[1-9]\d*)$/.test(param);
+  const heading = editingNews ? (param === 'new' ? 'Новая новость' : 'Редактирование новости')
+    : key === 'pages' && param ? 'Редактор страницы' : tabs[key];
   const activeSection = key === 'catalog' ? 'settings' : key;
   for (const link of document.querySelectorAll('#sidebar nav a')) {
     if (link.hash === '#' + activeSection) {
@@ -600,7 +619,7 @@ async function render() {
   view.setAttribute('aria-busy', 'true');
   function openPage(title, login) {
     window.scrollTo(0,0);
-    document.title = title ? title + ' · Материалы' : heading + ' · Панель управления';
+    document.title = (title || heading) + ' · ' + (title ? tabs[key] : 'Панель управления');
     $('h1').textContent = heading;
     actions.replaceChildren();
     updateTrail(key, tabs, title, login);
@@ -618,13 +637,22 @@ async function render() {
       }
     }
     const paged = key === 'sessions' || key === 'logs';
-    const resource = key === 'pages' && param ? 'pages/' + encodeURIComponent(param) : key;
-    const data = paged ? await Promise.all([
-      request(ADMIN + 'users'), request(ADMIN + key + '?' + params),
-      key === 'logs' ? request(ADMIN + 'pages') : null
-    ]) : await request(ADMIN + resource);
+    const status = ['draft', 'published'].includes(queryParams.get('status')) ? queryParams.get('status') : 'all';
+    let data;
+    if (paged) {
+      data = await Promise.all([
+        request(ADMIN + 'users'), request(ADMIN + key + '?' + params),
+        key === 'logs' ? request(ADMIN + 'pages') : null
+      ]);
+    } else if (key === 'news') {
+      if (!editingNews) data = await request(ADMIN + `news?status=${status}&offset=${start}`);
+      else if (param !== 'new') data = await request(ADMIN + 'news/' + param);
+    } else {
+      const resource = key === 'pages' && param ? 'pages/' + encodeURIComponent(param) : key;
+      data = await request(ADMIN + resource);
+    }
     if (page !== pageNumber) return;
-    const title = key === 'pages' && param ? data.title : '';
+    const title = editingNews ? data?.title || heading : key === 'pages' && param ? data.title : '';
     const login = paged && filter ? data[0].find(user => String(user.id) === filter)?.login : '';
     openPage(title, login);
     if (key === 'users') {
@@ -641,6 +669,10 @@ async function render() {
     if (key === 'users') users(data);
     if (paged) records(key, data, filter, start, params);
     if (key === 'pages') param ? window.renderArticle(data) : pages(data);
+    if (key === 'news') {
+      if (editingNews) renderNewsEditor(data);
+      else renderNewsList(data, status, start);
+    }
     if (key === 'settings') settings(data);
     if (key === 'catalog') catalog(data, param);
     const sectionName = key === 'catalog' ? 'settings' : key === 'pages' && param ? 'editor' : key;

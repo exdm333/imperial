@@ -20,7 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteError
 from starlette.staticfiles import StaticFiles
 
-from . import audit, auth, avatars, cms, state
+from . import audit, auth, avatars, cms, news, state
 from .db import ROOT, Base, SessionLocal, cache, engine, get_db
 
 
@@ -29,6 +29,8 @@ def initialize():
         # Serialize first boot and .env rotation across application workers.
         db.execute(text("select pg_advisory_xact_lock(86648239)"))
         Base.metadata.create_all(db.connection())
+        # PostgreSQL create_all leaves tables from earlier versions intact.
+        db.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS name VARCHAR(100)"))
         auth.seed_admin(db)
         cms.seed_content(db)
 
@@ -46,6 +48,7 @@ app.include_router(auth.router)
 app.include_router(audit.router)
 app.include_router(avatars.router)
 app.include_router(cms.router)
+app.include_router(news.router)
 app.include_router(state.router)
 DB = Annotated[Session, Depends(get_db)]
 Member = Annotated[auth.User, Depends(auth.current_user)]
@@ -92,7 +95,7 @@ async def validation_error(request, exc):
 async def error(request, exc):
     path = request.url.path
     if exc.status_code == 401 and (
-        path in ("/", "/admin", "/profile", "/index.html") or path.startswith("/pages/")
+        path in ("/", "/admin", "/profile", "/news", "/index.html") or path.startswith("/pages/")
     ):
         return RedirectResponse("/login", status_code=303)
     if exc.status_code == 403 and path == "/admin":
@@ -138,7 +141,7 @@ def account_tag(data: dict) -> str:
 def profile_tag(db: Session, user: auth.User, config: dict, slug: str) -> str:
     return account_tag(
         {
-            "user": auth.identity(user),
+            "user": auth.identity(user, include_login=slug == "admin"),
             "state": state.read_state(db, user, slug),
             "site": config,
             "page": slug,
@@ -173,19 +176,28 @@ def course_page(db: Session, user: auth.User, slug: str):
 
 @app.get("/profile")
 def profile_page(db: DB, user: Member):
+    return account_page(db, user, "profile")
+
+
+@app.get("/news")
+def news_page(db: DB, user: Member):
+    return account_page(db, user, "news")
+
+
+def account_page(db: Session, user: auth.User, page: str):
     config = cms.get_settings(db)
-    html = (ROOT / "panel/profile.html").read_text(encoding="utf-8")
+    html = (ROOT / "panel" / f"{page}.html").read_text(encoding="utf-8")
     values = {
         "brand": escape(config["brand"]),
         "logo": cms.logo_html(config["brand"], "span"),
         "search": escape(config["search_label"]),
     }
     html = re.sub(r"{{(\w+)}}", lambda match: values[match[1]], html)
-    return member_page(db, user, config, "profile", html)
+    return member_page(db, user, config, page, html)
 
 
 SESSION_SCRIPTS = (
-    '<script src="/scripts/session.js?v=preview" defer></script>'
+    '<script src="/scripts/session.js?v=name" defer></script>'
     '<script src="/scripts/events.js" defer></script>'
 )
 
@@ -203,8 +215,8 @@ def course_html(html: str, profile: str, scripts: str) -> str:
         '<script src="/panel/motion.js" defer></script>'
         '<script src="/panel/feedback.js" defer></script>'
         + scripts
-        + '<script src="/scripts/account.js" defer></script>'
-        '<link rel="stylesheet" href="/styles/account.css?v=cabinet">'
+        + '<script src="/scripts/account.js?v=name" defer></script>'
+        '<link rel="stylesheet" href="/styles/account.css?v=news">'
         '<link rel="stylesheet" href="/panel/motion.css">'
     )
     # Load the shared UI before the deferred course entry point.
@@ -221,7 +233,7 @@ def preview(slug: str, draft: cms.PageEdit, db: DB, user: Admin):
             "page": slug,
             "site": config,
             "catalog": catalog,
-            "user": {"id": 0, "login": "Сотрудник", "is_admin": False, "avatar_url": None},
+            "user": {"id": 0, "name": None, "is_admin": False, "avatar_url": None},
             "state": {},
         }
     )
@@ -253,7 +265,7 @@ def panel_file(filename: str, request: Request, db: DB):
             media_type="image/webp",
             headers={"Cache-Control": "public, max-age=300"},
         )
-    if filename in {"admin.css", "admin.js", "editor.css", "editor.js", "preview.js"}:
+    if filename in {"admin.css", "admin.js", "editor.css", "editor.js", "preview.js", "news.js"}:
         auth.require_admin(auth.current_user(request, db), db)
     elif filename not in {
         "feedback.css",

@@ -29,12 +29,65 @@
     if (page) card.querySelector('h3').textContent = page.title;
   }
 
+  const meter = $('.step-meter');
+  const track = $('.meter-track');
+  const digits = $('[data-hub-progress-text] span');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // Divisions mark actual module boundaries, even when lengths differ.
+  let lessons = 0;
+  for (const module of I.site.modules.slice(0, -1)) {
+    lessons += module.lessons.length;
+    const tick = document.createElement('span');
+    tick.className = 'meter-tick';
+    tick.style.left = lessons / I.lessons.length * 100 + '%';
+    track.append(tick);
+  }
+
+  let shown = 0, target = 0, frame;
+  function paint(value) {
+    shown = value;
+    meter.style.setProperty('--fraction', value);
+    meter.classList.toggle('is-complete', value === 1);
+    const text = String(Math.round(value * 100));
+    if (digits.textContent !== text) digits.textContent = text;
+  }
+
+  // Start at the current position if progress changes while the parcel is moving.
+  function animate() {
+    cancelAnimationFrame(frame);
+    if (reduced.matches || document.hidden || target === shown) return paint(target);
+    if (!meter.classList.contains('is-visible')) return;
+    const start = performance.now(), from = shown;
+    const duration = 580 + 920 * Math.sqrt(Math.abs(target - from));
+    function advance(now) {
+      const t = Math.max(0, (now - start) / duration);
+      if (t >= 1) return paint(target);
+      const eased = 1 - (1 + 3 * t) * (1 - t) ** 3;
+      paint(from + (target - from) * eased);
+      frame = requestAnimationFrame(advance);
+    }
+    frame = requestAnimationFrame(advance);
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      meter.classList.add('is-visible');
+      animate();
+    });
+    observer.observe(meter);
+  } else meter.classList.add('is-visible');
+  reduced.addEventListener('change', animate);
+
   function renderProgress(next) {
     const {done, total, percent} = I.progress.overall();
-    const meter = $('.step-meter');
     meter.setAttribute('aria-valuenow', percent);
-    meter.innerHTML = I.lessons.map((_, i) => '<span' + (i < done ? ' class="done" style="--step:' + i + '"' : '') + '></span>').join('');
-    $('[data-hub-progress-text]').textContent = percent + '%';
+    meter.setAttribute('aria-valuetext', percent + '%, пройдено ' + done + ' из ' + total);
+    const ratio = total ? done / total : 0;
+    if (ratio !== target) {
+      target = ratio;
+      animate();
+    }
     $('[data-hub-count]').textContent = 'Пройдено ' + done + ' из ' + total;
     $('[data-hub-time-left]').textContent = next ?
       (done ? 'Осталось ' : 'Весь курс · ') + duration(I.lessons.slice(done)) : 'Курс завершён';

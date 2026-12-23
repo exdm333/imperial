@@ -11,7 +11,7 @@ from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, SecretStr, StrictBool
 from redis.exceptions import RedisError
-from sqlalchemy import DateTime, ForeignKey, Index, func, select, update
+from sqlalchemy import DateTime, ForeignKey, Index, String, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship, selectinload
 from user_agents import parse
@@ -45,6 +45,7 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str | None] = mapped_column(String(100))
     login: Mapped[str]
     login_key: Mapped[str] = mapped_column(unique=True)
     password_hash: Mapped[str]
@@ -72,7 +73,7 @@ class LoginSession(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
-page_paths = {"/", "/index.html", "/profile", "/admin"} | {
+page_paths = {"/", "/index.html", "/profile", "/news", "/admin"} | {
     "/pages/" + path.name for path in (ROOT / "pages").glob("*.html")
 }
 
@@ -137,8 +138,14 @@ class Credentials(BaseModel):
     password: SecretStr
 
 
+class UserCreate(Credentials):
+    # Older API clients create accounts with only the sign-in credentials.
+    name: str | None = None
+
+
 class UserUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    name: str | None = None
     active: StrictBool | None = None
     password: SecretStr | None = None
 
@@ -151,6 +158,13 @@ def normalize(login: str) -> str:
     value = unicodedata.normalize("NFKC", login.strip())
     if not 1 <= len(value) <= 64 or not value.isprintable() or " " in value:
         raise HTTPException(422, "Логин должен содержать от 1 до 64 символов без пробелов.")
+    return value
+
+
+def display_name(name: str) -> str:
+    value = unicodedata.normalize("NFC", name.strip())
+    if not 1 <= len(value) <= 100 or not value.isprintable():
+        raise HTTPException(422, "Введите имя длиной от 1 до 100 символов.")
     return value
 
 
@@ -249,10 +263,11 @@ def avatar_url(user_id: int, version: str | None):
     return f"/api/avatars/{user_id}?v={version}" if version else None
 
 
-def identity(user: User):
+def identity(user: User, *, include_login: bool = False):
     return {
         "id": user.id,
-        "login": user.login,
+        "name": user.name,
+        **({"login": user.login} if include_login else {}),
         "is_admin": user.is_admin,
         "avatar_url": avatar_url(user.id, user.avatar.version if user.avatar else None),
     }
@@ -408,7 +423,7 @@ def me(user: Annotated[User, Depends(current_user)]):
 
 @router.get("/me/profile")
 def profile(user: Annotated[User, Depends(current_user)], db: DB):
-    return user_info(db, user.id)[0]
+    return user_info(db, user.id, include_login=False)[0]
 
 
 @router.post("/activity")
@@ -427,7 +442,7 @@ admin = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
 
 def sessions(db: Session, limit: int, offset: int = 0, user_id: int | None = None):
     stmt = (
-        select(LoginSession, User.login, User.active, Avatar.version)
+        select(LoginSession, User.login, User.name, User.is_admin, User.active, Avatar.version)
         .select_from(LoginSession)
         .join(User)
         .outerjoin(User.avatar)
@@ -440,7 +455,9 @@ def sessions(db: Session, limit: int, offset: int = 0, user_id: int | None = Non
         {
             "id": s.id,
             "user_id": s.user_id,
-            "login": name,
+            "login": login,
+            "name": name,
+            "is_admin": is_admin,
             "avatar_url": avatar_url(s.user_id, version),
             "ip": s.ip,
             "device": s.device,
@@ -452,7 +469,9 @@ def sessions(db: Session, limit: int, offset: int = 0, user_id: int | None = Non
             "revoked_at": s.revoked_at,
             "active": enabled and s.revoked_at is None and s.expires_at > at,
         }
-        for s, name, enabled, version in db.execute(stmt.offset(offset).limit(limit))
+        for s, login, name, is_admin, enabled, version in db.execute(
+            stmt.offset(offset).limit(limit)
+        )
     ]
 
 
@@ -479,7 +498,7 @@ def revoke_session(session_id: int, db: DB):
     return {"ok": True}
 
 
-def user_info(db: Session, user_id: int | None = None):
+def user_info(db: Session, user_id: int | None = None, *, include_login: bool = True):
     stmt = (
         select(
             User,
@@ -495,7 +514,7 @@ def user_info(db: Session, user_id: int | None = None):
         stmt = stmt.where(User.id == user_id)
     return [
         {
-            **identity(user),
+            **identity(user, include_login=include_login),
             "active": user.active,
             "created_at": user.created_at,
             "last_login": latest,
@@ -511,11 +530,12 @@ def users(db: DB):
 
 
 @admin.post("/users", status_code=201)
-def create_user(data: Credentials, db: DB):
-    name = normalize(data.login)
+def create_user(data: UserCreate, db: DB):
+    login = normalize(data.login)
     user = User(
-        login=name,
-        login_key=name.casefold(),
+        name=display_name(data.name) if data.name is not None else None,
+        login=login,
+        login_key=login.casefold(),
         password_hash=staff_password(data.password),
     )
     db.add(user)
@@ -537,8 +557,13 @@ def change_user(user_id: int, data: UserUpdate, db: DB):
         raise HTTPException(404, "Пользователь не найден.")
     if user.is_admin:
         raise HTTPException(403, "Учётная запись администратора задаётся в .env.")
-    if data.password is None and data.active is None:
-        raise HTTPException(422, "Укажите пароль или статус пользователя.")
+    if data.password is None and data.active is None and data.name is None:
+        raise HTTPException(422, "Укажите имя, пароль или статус пользователя.")
+    if data.name is not None:
+        name = display_name(data.name)
+        if name != user.name:
+            user.name = name
+            record(db, "name_change", user.login)
     if data.password is not None:
         user.password_hash = staff_password(data.password)
         record(db, "password_change", user.login)

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#09090b">
+  <title>Новости — {{brand}}</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/news.css">
+  <script src="/scripts/main.js?v=news" defer></script>
+  <script src="/scripts/news.js" defer></script>
+</head>
+<body class="news-page">
+  <a class="skip-link" href="#main">К содержимому</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="logo">{{logo}}</a>
+      <div class="topbar-actions">
+        <button class="search-trigger" data-search-open aria-label="Поиск">
+          <i data-lucide="search"></i><span class="label">{{search}}</span><kbd>Ctrl K</kbd>
+        </button>
+        <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Сменить тему">
+          <i data-lucide="sun" class="icon-sun"></i><i data-lucide="moon" class="icon-moon"></i>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress"></div>
+  </header>
+  <main class="container" id="main">
+    <div class="news-heading"><h1>Новости</h1></div>
+    <div id="news-feed" aria-busy="true">
+      <div class="news-loading" role="status">Загрузка новостей…</div>
+    </div>
+    <div id="news-error" hidden></div>
+    <button id="news-more" type="button" data-slot="button" data-variant="outline" hidden>Показать ещё</button>
+  </main>
+  <button class="to-top" aria-label="Наверх"><i data-lucide="arrow-up"></i></button>
+</body>
+</html>

@@ -22,7 +22,7 @@
       if (!response.ok) return;
       const current = await response.json();
       if (current.id !== account) return leave();
-      ImperialUI.updateAvatar(current.avatar_url);
+      ImperialUI.updateAvatar(current.avatar_url, current.name);
       root.style.visibility = '';
     } catch { /* Retry at the next check. */ }
   }

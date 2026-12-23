@@ -10,12 +10,13 @@
     menu.className = 'account';
     menu.innerHTML = `<summary aria-label="Профиль" title="Профиль">${ImperialUI.avatar(user)}</summary>
       <div class="account-panel">
-        <div class="account-info">${ImperialUI.avatar(user, 'lg')}<div><strong></strong><span data-slot="badge" data-variant="secondary">${user.is_admin ? 'Администратор' : 'Сотрудник'}</span></div></div>
+        <div class="account-info">${ImperialUI.avatar(user, 'lg')}<div><strong data-account-name></strong><span data-account-role data-slot="badge" data-variant="secondary"></span></div></div>
+        <a href="/news"><i data-lucide="bell"></i>Новости</a>
         <a href="/profile"><i data-lucide="circle-user-round"></i>Личный кабинет</a>
         ${user.is_admin ? '<a href="/admin"><i data-lucide="sliders-horizontal"></i>Управление</a>' : ''}
         <button type="button" data-slot="button" data-variant="ghost"><i data-lucide="log-out"></i>Выйти</button>
       </div>`;
-    menu.querySelector('strong').textContent = user.login;
+    ImperialUI.showIdentity(menu);
     if (profile.page !== 'profile') {
       const cabinet = ImperialUI.slot('a', 'button', 'Личный кабинет');
       cabinet.dataset.variant = 'ghost';
@@ -35,6 +36,10 @@
         link.textContent = label;
         nav.append(link);
       }
+      const news = document.createElement('a');
+      news.href = '/news';
+      news.textContent = 'Новости';
+      nav.append(news);
       logo.after(nav);
       function currentLink() {
         for (const link of nav.children) {

@@ -94,6 +94,7 @@ CLIENT = {
         "admin_users": "Просмотр пользователей",
         "admin_logs": "Просмотр журнала",
         "admin_sessions": "Просмотр сессий",
+        "admin_news": "Управление новостями",
         "admin_pages": "Просмотр материалов",
         "admin_settings": "Просмотр настроек",
         "admin_editor": "Открытие редактора",
@@ -130,10 +131,16 @@ SERVER = {
     },
     "admin": {
         "user_create": "Создание пользователя",
+        "name_change": "Изменено имя сотрудника",
         "password_change": "Смена пароля сотрудника",
         "user_enable": "Открыт доступ сотруднику",
         "user_disable": "Закрыт доступ сотруднику",
         "session_revoke": "Завершение сессии",
+        "news_create": "Создан черновик новости",
+        "news_publish": "Новость опубликована",
+        "news_edit": "Новость изменена",
+        "news_withdraw": "Новость снята с публикации",
+        "news_delete": "Новость удалена",
         "page_edit": "Сохранён материал",
         "settings_edit": "Обновлены настройки сайта",
         "catalog_edit": "Обновлены данные сайта",
@@ -201,7 +208,7 @@ def logs(
             raise HTTPException(422, "Неизвестное действие.")
         filters.append(Action.action == action)
     rows = db.execute(
-        select(Action, User.login, Avatar.version, LoginSession.device)
+        select(Action, User.login, User.name, User.is_admin, Avatar.version, LoginSession.device)
         .select_from(Action)
         .outerjoin(User, User.id == Action.user_id)
         .outerjoin(Avatar, Avatar.user_id == Action.user_id)
@@ -217,6 +224,8 @@ def logs(
             "at": entry.at.astimezone(UTC),
             "user_id": entry.user_id,
             "login": login or "Гость",
+            "name": name,
+            "is_admin": is_admin,
             "avatar_url": avatar_url(entry.user_id, version),
             "session_id": entry.session_id,
             "ip": entry.ip,
@@ -229,7 +238,7 @@ def logs(
             "source": entry.source,
             "status": entry.status,
         }
-        for entry, login, version, device in rows[:limit]
+        for entry, login, name, is_admin, version, device in rows[:limit]
     ]
     return {
         "has_more": len(rows) > limit,

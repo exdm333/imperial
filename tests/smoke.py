@@ -84,6 +84,28 @@ def check_fields(page):
     assert not overflow, (page.url, overflow)
 
 
+def check_controls(page):
+    transparent = "rgba(0, 0, 0, 0)"
+    for selector in ("#editor [name=title]", "#fragments textarea", "#fragments select"):
+        field = page.locator(selector).first
+        page.mouse.move(0, 0)
+        expect(field).to_have_css("border-color", transparent)
+        field.hover()
+        expect(field).not_to_have_css("border-color", transparent)
+        page.mouse.move(0, 0)
+        expect(field).to_have_css("border-color", transparent)
+        field.focus()
+        expect(field).not_to_have_css("border-color", transparent)
+        field.blur()
+        expect(field).to_have_css("border-color", transparent)
+    expect(page.locator("html")).to_have_css("scrollbar-width", "none")
+    menu = page.locator(".ed-menu")
+    expect(menu).to_have_css("scrollbar-width", "none")
+    menu.hover()
+    page.mouse.wheel(0, 150)
+    expect(menu).not_to_have_js_property("scrollTop", 0)
+
+
 def sign_in(page, base, login, password, destination):
     page.goto(base)
     assert page.url == base + "login"
@@ -145,14 +167,23 @@ def setup_admin(browser, base, admin, password, worker_password):
     sign_in(page, base, admin, password, "")
     check_admin_entry(page, base)
     page.locator("#create").click()
+    page.locator("dialog#account-dialog input[name=name]").fill("Мария Соколова")
     page.locator("dialog#account-dialog input[name=login]").fill("worker")
     page.locator("dialog#account-dialog input[name=password]").fill(worker_password)
     check_fields(page)
     with page.expect_response(base + "api/admin/users") as created:
         page.locator("dialog#account-dialog button[type=submit]").click()
     assert created.value.status == 201
+    page.locator('#records tr:has-text("Мария Соколова")').click()
+    page.locator("#rename").click()
+    field = page.locator("dialog#account-dialog input[name=name]")
+    expect(field).to_have_value("Мария Соколова")
+    field.fill("Мария Петрова")
+    page.locator("dialog#account-dialog button[type=submit]").click()
+    expect(page.locator("#records")).to_contain_text("Мария Петрова")
     page.locator('#sidebar nav [href="#pages"]').click()
     page.locator('[href="#pages/intro"]').click()
+    check_controls(page)
     page.locator("#fragments textarea").first.fill("Урок для проверки")
     check_fields(page)
     with page.expect_response(
@@ -234,7 +265,8 @@ def check_site(browser, base, password):
     assert context.request.post(base + "api/login", data={}).status == 403
     sign_in(page, base, "worker", password, "")
     assert page.title() == "Учебный центр"
-    assert page.locator(".account summary [data-slot=avatar-fallback]").inner_text() == "WO"
+    assert page.locator(".account summary [data-slot=avatar-fallback]").inner_text() == "МП"
+    expect(page.locator(".account-info strong")).to_have_text("Мария Петрова")
     assert page.locator(".course-module [data-slot=badge]").first.is_visible()
     check_workbench(page)
     reset = page.locator("[data-progress-reset]")
@@ -280,7 +312,9 @@ def check_site(browser, base, password):
     # Long queries must leave enough room for typing alongside the match controls.
     field = page.locator(".find-input")
     group = page.locator(".find-field")
-    idle_border = group.evaluate("el => getComputedStyle(el).borderColor")
+    page.mouse.move(0, 0)
+    idle_border = "rgba(0, 0, 0, 0)"
+    expect(group).to_have_css("border-color", idle_border)
     field.fill("6" * 60)
     page.wait_for_selector(".find.is-empty")
     check_fields(page)

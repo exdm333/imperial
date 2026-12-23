@@ -16,7 +16,7 @@
   position: sticky; top: calc(var(--topbar-h) + env(safe-area-inset-top));
   height: calc(100vh - var(--topbar-h) - env(safe-area-inset-top));
   height: calc(100dvh - var(--topbar-h) - env(safe-area-inset-top));
-  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  overflow-y: auto; overscroll-behavior: contain;
   padding: 24px 14px 48px max(14px, env(safe-area-inset-left));
   border-right: 1px solid var(--line);
   view-transition-name: sidebar; /* остаётся на месте при переходе между уроками */
@@ -93,7 +93,7 @@
 .toc {
   position: sticky; top: calc(var(--topbar-h) + env(safe-area-inset-top));
   align-self: start; max-height: calc(100vh - var(--topbar-h));
-  overflow-y: auto; scrollbar-width: thin;
+  overflow-y: auto;
   padding: 48px 24px 48px 8px; font-size: 14px;
 }
 .toc-title { margin-bottom: 12px; color: var(--muted); font-size: 12px; font-weight: 550; }

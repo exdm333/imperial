@@ -173,6 +173,45 @@ def check_motion(page, base, reduced):
     )
 
 
+def check_meter(page, base):
+    page.set_viewport_size({"width": 320, "height": 780})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base)
+    meter = page.locator(".step-meter")
+    meter.scroll_into_view_if_needed()
+    expect(page.locator(".meter-tick")).to_have_count(page.evaluate("SITE.modules.length - 1"))
+    # Simulate another tab updating progress, without writing the test data to the server.
+    page.evaluate("""() => {
+        window.updateCourse = n => {
+            const key = 'imperial-progress';
+            const done = Object.fromEntries(Imperial.lessons.slice(0, n).map(l => [l.slug, 1]));
+            accountProfile.state[key] = JSON.stringify({done, quiz:{}});
+            window.dispatchEvent(Object.assign(new Event('account-change'), {key}));
+        };
+        window.filled = () => new DOMMatrix(getComputedStyle(document.querySelector('.meter-fill')).transform).a;
+        updateCourse(0);
+    }""")
+    assert page.evaluate("filled()") == 0
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_selector(".step-meter.is-visible")
+    page.evaluate("updateCourse(Imperial.lessons.length)")
+    expect(meter).to_have_attribute("aria-valuenow", "100")
+    page.wait_for_function("() => filled() > 0.1")
+    # Interrupt the fill. A reset should reverse from the current point without a jump.
+    before, after = page.evaluate("""() => {
+        const before = filled();
+        updateCourse(0);
+        return [before, filled()];
+    }""")
+    assert 0 < before == after < 1
+    page.wait_for_function("() => filled() === 0")
+    page.emulate_media(reduced_motion="reduce")
+    assert page.evaluate("updateCourse(Imperial.lessons.length), filled()") == 1
+    expect(page.locator("[data-hub-progress-text]")).to_have_text("100%")
+    expect(meter.locator(".icon--graduation")).to_have_css("opacity", "1")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 if __name__ == "__main__":
     with test_server() as (base, login, password), sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
@@ -184,6 +223,7 @@ if __name__ == "__main__":
         sign_in(page, base, login, password, "")
         for reduced in (False, True):
             check_motion(page, base, reduced)
+        check_meter(page, base)
         assert not errors, errors
         browser.close()
         print("Переходы, повторные действия и режим уменьшенного движения проверены.")

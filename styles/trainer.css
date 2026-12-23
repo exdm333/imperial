@@ -61,7 +61,7 @@
 .trainer-log {
   display: flex; flex-direction: column; gap: 8px; height: 0; min-height: 100%; padding: 12px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
-  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  overflow-y: auto; overscroll-behavior: contain;
 }
 .trainer-line {
   align-self: flex-start; max-width: 92%; margin: 0; padding: 9px 13px;

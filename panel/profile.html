@@ -9,7 +9,7 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/styles/main.css">
   <link rel="stylesheet" href="/styles/profile.css?v=photo">
-  <script src="/scripts/main.js?v=photo" defer></script>
+  <script src="/scripts/main.js?v=name" defer></script>
 </head>
 <body class="profile-page">
   <a class="skip-link" href="#main">К содержимому</a>
@@ -37,7 +37,7 @@
                     aria-label="Изменить фото профиля" aria-haspopup="dialog" aria-controls="photo-editor">
               <span class="photo-overlay" aria-hidden="true"></span>
             </button>
-            <div><h2 id="profile-login"></h2><span id="profile-role" data-slot="badge" data-variant="secondary"></span></div>
+            <div><h2 id="profile-name" data-account-name></h2><span id="profile-role" data-account-role data-slot="badge" data-variant="secondary"></span></div>
           </div>
           <dl class="profile-details">
             <div><dt>На сайте с</dt><dd id="member-since">—</dd></div>

@@ -96,7 +96,7 @@ td .row svg, .material svg { color: var(--muted-foreground); }
 .bar.bottom { padding-block: 10px; border-top: 1px solid var(--border); }
 .status-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
 .person span:last-child, .account span:last-of-type { min-width: 0; }
-.person b { display: block; max-width: 230px; overflow-wrap: anywhere; }
+.person :is(b, small) { display: block; max-width: 230px; overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
 th, td { padding: 10px 8px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
 th { height: 40px; font-weight: 500; color: var(--muted-foreground); }
@@ -207,7 +207,7 @@ input[type=range] {
 @media (max-width: 1220px) {
   body { --expanded: 212px; }
   body { --gap: 12px; }
-  .person b { max-width: 140px; }
+  .person :is(b, small) { max-width: 140px; }
   td, th { padding-inline: 8px; }
 }
 @media (max-width: 1000px) {
@@ -238,7 +238,7 @@ input[type=range] {
   tr[data-row] td .row svg { display: none; }
   tr[data-row]:hover td { background: transparent; }
   tr[data-row]:hover { background: var(--muted); }
-  .person b { max-width: none; }
+  .person :is(b, small) { max-width: none; }
   td time small { font-size: inherit; color: inherit; }
 }
 @media (max-width: 660px) {

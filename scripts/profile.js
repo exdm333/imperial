@@ -7,8 +7,7 @@
     day:'numeric', month:'short', year:'numeric', ...(time && {hour:'2-digit', minute:'2-digit'}),
   }) : '—';
 
-  text('#profile-login', user.login);
-  text('#profile-role', user.is_admin ? 'Администратор' : 'Сотрудник');
+  ImperialUI.showIdentity($('.profile-identity'));
   const avatar = $('#profile-photo');
   avatar.insertAdjacentHTML('afterbegin', ImperialUI.avatar(user, 'xl'));
   $('.photo-overlay').append($('#photo-camera svg').cloneNode(true));
@@ -19,6 +18,7 @@
       if (!response.ok) throw new Error();
       const data = await response.json();
       if (data.id !== user.id) return location.reload();
+      ImperialUI.updateAvatar(data.avatar_url, data.name);
       text('#member-since', date(data.created_at));
       text('#last-login', date(data.last_login, true));
     } catch {

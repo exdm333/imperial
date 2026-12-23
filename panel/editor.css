@@ -51,7 +51,6 @@
   padding-top: 8px;
   max-height: clamp(210px,calc(100dvh - 270px),640px);
   overflow: auto;
-  scrollbar-width: thin;
 }
 .ed-menu [data-slot=button].ed-item {
   text-align: left;
@@ -83,7 +82,6 @@
   padding: 0; width: 16px; height: 16px; flex: none;
   cursor: pointer; margin: 40px 0 0;
 }
-.ed-active .ed-row:has(> input:checked) :is(textarea,.ed-copy):not(:focus) { border-color: var(--ring); }
 .ed-active > [data-slot=button], .ed-active .ed-stack > [data-slot=button] { width: fit-content; }
 .ed-rich > .ed-row { justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .ed-caption { font-size: 14px; line-height: 20px; font-weight: 500; }
