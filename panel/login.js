@@ -7,6 +7,15 @@ const form = document.querySelector('form');
 const submit = form.querySelector('.submit');
 const error = form.querySelector('[role=alert]');
 
+document.querySelector('#forgot-password').addEventListener('click', () => {
+  ImperialUI.alertDialog({
+    icon:'key-round', size:'sm',
+    title:'Свяжитесь с администратором',
+    text:'Назовите свой логин и попросите выдать новый пароль.',
+    button:'Понятно',
+  });
+});
+
 toggle.addEventListener('click', () => {
   const show = password.type === 'password';
   password.type = show ? 'text' : 'password';

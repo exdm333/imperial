@@ -78,9 +78,7 @@
   }
 
   .login header, .admin > .top, .admin > #sidebar { animation:ui-fade var(--motion) var(--motion-ease); }
-  .auth > h1, .auth > form, .auth > .info { animation:ui-enter var(--motion-slow) var(--motion-ease) backwards; }
-  .auth > form { animation-delay:35ms; }
-  .auth > .info { animation-delay:65ms; }
+  .auth > form { animation:ui-enter var(--motion-slow) 35ms var(--motion-ease) backwards; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation-duration:var(--motion);
     animation-timing-function:var(--motion-ease);

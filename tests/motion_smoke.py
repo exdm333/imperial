@@ -38,6 +38,23 @@ def check_loop(model, reduced, sheet):
     expect(canvas).to_have_js_property("repeated", True, timeout=15000)
 
 
+def check_password_help(page, dismiss, password=""):
+    page.locator("#login").fill("demo")
+    page.locator("#password").fill(password)
+    help_button = page.get_by_role("button", name="Забыл(-а) пароль?")
+    help_button.press("Enter")
+    dialog = page.get_by_role("alertdialog", name="Свяжитесь с администратором")
+    expect(dialog).to_have_css("opacity", "1")
+    expect(dialog.get_by_role("button", name="Понятно")).to_be_focused()
+    page.keyboard.press(dismiss)
+    expect(page.locator("dialog[role=alertdialog]")).to_have_count(0)
+    expect(help_button).to_be_focused()
+    expect(page.locator("#login")).to_have_value("demo")
+    expect(page.locator("#password")).to_have_value(password)
+    expect(page.locator("form [role=alert]")).to_be_hidden()
+    assert not page.evaluate('performance.getEntriesByName(location.origin + "/api/login").length')
+
+
 def check_login(page, base):
     page.emulate_media(reduced_motion="reduce")
     page.goto(base + "login")
@@ -47,9 +64,11 @@ def check_login(page, base):
         'performance.getEntriesByName(location.origin + "/panel/shackle.webp").length'
     )
     expect(page.locator(".submit")).to_be_in_viewport()
+    check_password_help(page, "Escape")
     position = page.locator("form").bounding_box()
     page.emulate_media(reduced_motion="no-preference")
     check_loop(model, False, "shackle.webp")
+    check_password_help(page, "Enter", "sample")
     assert position == page.locator("form").bounding_box()
     page.emulate_media(reduced_motion="reduce")
     check_loop(model, True, "shackle.webp")

@@ -38,21 +38,38 @@
       <h1>{{academy}}</h1>
     </div>
     <div class="auth">
-      <form method="post" action="/api/login">
-        <h2>{{login_heading}}</h2>
-        <p>{{login_hint}}</p>
-        <label for="login">Логин</label>
-        <input data-slot="input" id="login" name="login" placeholder="Ваш логин" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false">
-        <label id="password-label" for="password">Пароль</label>
-        <div class="password-field" data-slot="input-group" role="group" aria-labelledby="password-label">
-          <input data-slot="input-group-control" id="password" name="password" type="password" placeholder="Ваш пароль" required maxlength="256" autocomplete="current-password">
-          <button id="toggle" data-slot="button" data-size="icon-sm" data-variant="ghost" type="button" aria-label="Показать пароль" aria-pressed="false"><i data-lucide="eye"></i></button>
+      <form data-slot="card" method="post" action="/api/login" aria-labelledby="login-title" aria-describedby="login-hint">
+        <div data-slot="card-header">
+          <h2 data-slot="card-title" id="login-title">{{login_heading}}</h2>
+          <p data-slot="card-description" id="login-hint">{{login_hint}}</p>
         </div>
-        <div role="alert" hidden></div>
-        <button class="submit" data-slot="button" data-size="lg" type="submit">{{login_button}}<i data-lucide="arrow-right" data-icon="inline-end"></i></button>
-        <noscript>Для входа включите JavaScript.</noscript>
+        <div data-slot="card-content">
+          <div data-slot="field">
+            <label data-slot="field-label" for="login">Логин</label>
+            <input data-slot="input" id="login" name="login" placeholder="Ваш логин" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false">
+          </div>
+          <div data-slot="field">
+            <div class="password-caption">
+              <label data-slot="field-label" id="password-label" for="password">Пароль</label>
+              <button id="forgot-password" data-slot="button" data-variant="link" type="button" aria-haspopup="dialog">Забыл(-а) пароль?</button>
+            </div>
+            <div class="password-field" data-slot="input-group" role="group" aria-labelledby="password-label">
+              <input data-slot="input-group-control" id="password" name="password" type="password" placeholder="Ваш пароль" required maxlength="256" autocomplete="current-password">
+              <button id="toggle" data-slot="button" data-size="icon-sm" data-variant="ghost" type="button" aria-label="Показать пароль" aria-pressed="false"><i data-lucide="eye"></i></button>
+            </div>
+          </div>
+          <div role="alert" hidden></div>
+          <button class="submit" data-slot="button" data-size="lg" type="submit">{{login_button}}<i data-lucide="arrow-right" data-icon="inline-end"></i></button>
+          <noscript>Для входа включите JavaScript.</noscript>
+        </div>
+        <div data-slot="card-footer">
+          <div data-slot="alert">
+            <i data-lucide="shield-check"></i>
+            <div data-slot="alert-title">Данные входа</div>
+            <div data-slot="alert-description">Мы сохраняем IP-адрес, устройство, время входа и последней активности.</div>
+          </div>
+        </div>
       </form>
-      <div class="info" data-slot="alert"><i data-lucide="shield-check"></i><div data-slot="alert-title">Данные входа</div><div data-slot="alert-description">Мы сохраняем IP-адрес, устройство, время входа и последней активности.</div></div>
     </div>
   </main>
 </body>
