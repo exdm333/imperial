@@ -69,6 +69,8 @@ def test_server():
 
 
 def check_fields(page):
+    # An explicit empty title suppresses the browser's hover hint without disabling validation.
+    assert not page.locator(':is(input,textarea):required:not([title=""])').count(), page.url
     # A card can clip an oversized field even when the page itself fits.
     overflow = page.locator(
         "[data-slot=input], [data-slot=input-group], [data-slot=input-group-control], textarea, select"

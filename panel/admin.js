@@ -123,9 +123,9 @@ function modal(title, content, submitLabel, onSubmit) {
 function userForm(user) {
   const edit = Boolean(user);
   modal(edit ? 'Сменить пароль' : 'Создать пользователя', `<div class="stack">
-    ${edit ? person(user.login) : `<label>Логин<input data-slot="input" name="login" required maxlength="64" pattern="\\S+" autocomplete="off">
+    ${edit ? person(user.login) : `<label>Логин<input data-slot="input" name="login" required title="" maxlength="64" pattern="\\S+" autocomplete="off">
       <small>Без пробелов, регистр не учитывается</small></label>`}
-    <label>${edit ? 'Новый пароль' : 'Пароль'}<input data-slot="input" type="password" name="password" required minlength="8" maxlength="256" autocomplete="new-password">
+    <label>${edit ? 'Новый пароль' : 'Пароль'}<input data-slot="input" type="password" name="password" required title="" minlength="8" maxlength="256" autocomplete="new-password">
       <small>От 8 до 256 символов</small></label>
     ${edit ? '<p class="hint">После смены пароля пользователю придётся авторизоваться заново на всех устройствах.</p>' : ''}
     </div>`, edit ? 'Сохранить пароль' : 'Создать', async fields => {
@@ -552,30 +552,30 @@ function settings(s) {
     <div data-slot="card" class="panel padded stack">
       <h2>О сайте</h2>
       <div class="columns">
-        <label>Название сайта<input data-slot="input" name="name" maxlength="100" required></label>
-        <label>Бренд в шапке<input data-slot="input" name="brand" maxlength="100" required></label>
+        <label>Название сайта<input data-slot="input" name="name" maxlength="100" required title=""></label>
+        <label>Бренд в шапке<input data-slot="input" name="brand" maxlength="100" required title=""></label>
       </div>
-      <label>Описание на главной<textarea data-slot="textarea" name="description" rows="3" maxlength="500" required></textarea></label>
+      <label>Описание на главной<textarea data-slot="textarea" name="description" rows="3" maxlength="500" required title=""></textarea></label>
     </div>
     <div data-slot="card" class="panel padded stack">
       <h2>Страница входа</h2>
       <div class="columns">
-        <label>Заголовок<input data-slot="input" name="login_heading" maxlength="100" required></label>
-        <label>Кнопка входа<input data-slot="input" name="login_button" maxlength="100" required></label>
+        <label>Заголовок<input data-slot="input" name="login_heading" maxlength="100" required title=""></label>
+        <label>Кнопка входа<input data-slot="input" name="login_button" maxlength="100" required title=""></label>
       </div>
-      <label>Подсказка сотруднику<textarea data-slot="textarea" name="login_hint" rows="2" maxlength="200" required></textarea></label>
+      <label>Подсказка сотруднику<textarea data-slot="textarea" name="login_hint" rows="2" maxlength="200" required title=""></textarea></label>
     </div>
     <div data-slot="card" class="panel padded stack">
       <h2>Подписи и нижняя часть сайта</h2>
       <div class="columns">
-        <label>Пункт меню модулей<input data-slot="input" name="nav_modules" maxlength="100" required></label>
-        <label>Пункт меню справочника<input data-slot="input" name="nav_reference" maxlength="100" required></label>
-        <label>Пункт меню инструментов<input data-slot="input" name="nav_tools" maxlength="100" required></label>
-        <label>Подпись над текущим занятием<input data-slot="input" name="site_badge" maxlength="100" required></label>
-        <label>Поиск на главной<input data-slot="input" name="search_label" maxlength="100" required></label>
-        <label>Заголовок прогресса<input data-slot="input" name="progress_label" maxlength="100" required></label>
-        <label>Кнопка первого урока<input data-slot="input" name="start_label" maxlength="100" required></label>
-        <label>Кнопка продолжения<input data-slot="input" name="continue_label" maxlength="100" required></label>
+        <label>Пункт меню модулей<input data-slot="input" name="nav_modules" maxlength="100" required title=""></label>
+        <label>Пункт меню справочника<input data-slot="input" name="nav_reference" maxlength="100" required title=""></label>
+        <label>Пункт меню инструментов<input data-slot="input" name="nav_tools" maxlength="100" required title=""></label>
+        <label>Подпись над текущим занятием<input data-slot="input" name="site_badge" maxlength="100" required title=""></label>
+        <label>Поиск на главной<input data-slot="input" name="search_label" maxlength="100" required title=""></label>
+        <label>Заголовок прогресса<input data-slot="input" name="progress_label" maxlength="100" required title=""></label>
+        <label>Кнопка первого урока<input data-slot="input" name="start_label" maxlength="100" required title=""></label>
+        <label>Кнопка продолжения<input data-slot="input" name="continue_label" maxlength="100" required title=""></label>
         <label>Подпись рядом с брендом<input data-slot="input" name="footer_note" maxlength="200"></label>
       </div>
       <label>Описание внизу страницы<textarea data-slot="textarea" name="footer_text" rows="2" maxlength="500"></textarea></label>

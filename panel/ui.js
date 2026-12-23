@@ -30,24 +30,60 @@
     apply();
   }
 
+  function selectedTheme() {
+    return choice || (site.theme === 'auto' ? (system.matches ? 'light' : 'dark') : site.theme);
+  }
   function apply() {
-    const fallback = site.theme === 'auto' ? (system.matches ? 'light' : 'dark') : site.theme;
-    const light = (choice || fallback) === 'light';
-    root.dataset.theme = light ? 'light' : 'dark';
+    root.dataset.theme = selectedTheme();
+    const light = root.dataset.theme === 'light';
     if (colorMeta) colorMeta.content = light ? site.light_background : site.background;
     document.querySelectorAll('[data-theme-toggle]').forEach(button => {
       button.title = light ? 'Включить тёмную тему' : 'Включить светлую тему';
       button.setAttribute('aria-label', button.title);
     });
   }
-  function changeTheme() {
-    if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let transition;
+  function changeTheme(button = document.querySelector('[data-theme-toggle]')) {
+    if (document.hidden || reduced.matches || !document.startViewTransition || !button) {
+      transition?.skipTransition();
       apply();
       return;
     }
-    // A single crossfade also covers SVG charts, third-party lesson markup and open menus.
-    document.startViewTransition(apply);
+    if (transition) {
+      // A second click may arrive while the browser is still capturing the snapshots.
+      transition.ready.then(() => {
+        const wave = document.getAnimations().find(a => a.animationName === 'theme-reveal');
+        const forward = root.dataset.theme === selectedTheme();
+        // Reversing at time zero would start at the far end of the animation.
+        if (!forward && !wave?.currentTime) transition.skipTransition();
+        else if (wave && (wave.playbackRate > 0) !== forward) wave.reverse();
+      }, () => {}); // A skipped transition has no snapshots to reverse.
+      return;
+    }
+    if (root.dataset.theme === selectedTheme()) return;
+
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    style.setProperty('--theme-x', x + 'px');
+    style.setProperty('--theme-y', y + 'px');
+    // The mask becomes fully opaque at 90% of its radius.
+    style.setProperty('--theme-radius', Math.ceil(radius / .9) + 'px');
+    root.classList.add('theme-switching');
+    transition = document.startViewTransition(() => {
+      if (root.dataset.theme === selectedTheme()) transition.skipTransition();
+      else apply();
+    });
+    transition.finished.then(() => {
+      transition = null;
+      root.classList.remove('theme-switching');
+      for (const prop of ['--theme-x', '--theme-y', '--theme-radius']) style.removeProperty(prop);
+      if (root.dataset.theme !== selectedTheme()) apply();
+    });
   }
+  reduced.addEventListener('change', () => { if (reduced.matches) transition?.skipTransition(); });
   configure();
   if (profile?.page === 'admin') window.addEventListener('site-settings', event => {
     Object.assign(site, event.detail);
@@ -55,9 +91,10 @@
   });
   document.addEventListener('DOMContentLoaded', apply);
   document.addEventListener('click', event => {
-    if (!event.target.closest('[data-theme-toggle]')) return;
-    choice = (choice || root.dataset.theme) === 'dark' ? 'light' : 'dark';
-    changeTheme();
+    const button = event.target.closest('[data-theme-toggle]');
+    if (!button) return;
+    choice = selectedTheme() === 'dark' ? 'light' : 'dark';
+    changeTheme(button);
     if (profile) {
       accountStorage.setItem(key, choice);
       accountStorage.flush();

@@ -144,8 +144,8 @@ body {
   --field-height:32px;
   --field-font-size:14px;
   --field-bg:color-mix(in srgb,var(--input) 12%,transparent);
-  --field-border:color-mix(in srgb,var(--input),var(--border) 40%);
-  --field-focus:color-mix(in srgb,var(--muted-foreground) 80%,var(--input));
+  --field-border:color-mix(in srgb,var(--primary-text) 42%,transparent);
+  --field-focus:var(--primary-text);
 }
 :root[data-theme=light] { --field-bg:transparent; }
 @media (max-width:767px) {
@@ -177,6 +177,11 @@ select option { background:var(--popover); color:var(--foreground); }
 [data-slot=input-group-control]:focus { outline:0; box-shadow:none; }
 :is([data-slot=input], [data-slot=input-group-control], [data-slot=textarea])::placeholder {
   color:var(--muted-foreground); opacity:1;
+}
+@media (hover:hover) {
+  :is([data-slot=input], [data-slot=textarea], [data-slot=input-group], select):hover {
+    border-color:color-mix(in srgb,var(--primary-text) 70%,transparent);
+  }
 }
 :is([data-slot=input], [data-slot=textarea], select):focus-visible,
 [data-slot=input-group]:has([data-slot=input-group-control]:focus-visible) {

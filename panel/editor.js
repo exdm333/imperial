@@ -224,7 +224,7 @@
         dialog.innerHTML = `<form novalidate>
           <div class="stack">
             <h2 data-slot="dialog-title" id="modal-heading">Ссылка</h2>
-            <label>Адрес ссылки<input data-slot="input" name="url" required placeholder="https://"></label>
+            <label>Адрес ссылки<input data-slot="input" name="url" required title="" placeholder="https://"></label>
           </div>
           <div class="error" hidden></div>
           <div class="actions" data-slot="dialog-footer">
@@ -313,7 +313,7 @@
     view.innerHTML = `<form id="editor" class="article-editor">
       <div class="ed-top panel">
         <label class="ed-field">${page.slug==='index'?'Название сайта':'Название в меню'}
-          <input data-slot="input" name="title" value="${esc(page.title)}" maxlength="${page.slug==='index'?100:200}" required>
+          <input data-slot="input" name="title" value="${esc(page.title)}" maxlength="${page.slug==='index'?100:200}" required title="">
         </label>
         <div class="ed-row ed-space">
           <div class="ed-tabs" data-slot="button-group" role="group" aria-label="Режим редактора">

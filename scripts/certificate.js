@@ -318,7 +318,7 @@
         <form class="cert-form" novalidate data-reveal>
           <label class="cert-field" data-slot="field">
             <span>Фамилия Имя Отчество</span>
-            <input data-slot="input" type="text" name="name" required aria-describedby="cert-name-error" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60"
+            <input data-slot="input" type="text" name="name" required title="" aria-describedby="cert-name-error" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60"
               placeholder="Иванов Иван Иванович" enterkeyhint="done" value="${esc(name)}">
           </label>
           <button class="btn btn--gold" data-slot="button" data-variant="default" data-size="default" type="submit">${I.icon('printer')} Распечатать / PDF</button>

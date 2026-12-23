@@ -23,8 +23,16 @@
     transition-duration:90ms;
   }
   :where([data-slot=button][data-size^=icon], .account summary):active:not(:disabled) { scale:.94; }
-  [data-theme-toggle] :is(.icon-sun,.icon-moon), #toggle svg { animation:ui-icon var(--motion) var(--motion-ease); }
+  #toggle svg { animation:ui-icon var(--motion) var(--motion-ease); }
   @keyframes ui-icon { from { opacity:0; rotate:-24deg; scale:.8; } }
+  [data-theme-toggle] :is(.icon-sun,.icon-moon) {
+    animation:theme-icon 560ms cubic-bezier(.2,.8,.25,1) both;
+  }
+  @keyframes theme-icon {
+    from { opacity:0; rotate:-90deg; scale:.55; }
+    62% { opacity:1; scale:1.08; }
+    to { rotate:0deg; scale:1; }
+  }
 
   /* Keep the browser's native popover focus management and Escape handling. */
   [data-slot=history-content] {
@@ -84,6 +92,30 @@
     animation-timing-function:var(--motion-ease);
   }
   ::view-transition { pointer-events:none; }
+
+  /* A single, soft-edged reveal across the header, lesson and navigation. */
+  .theme-switching :is(.topbar,.sidebar,.bottombar) { view-transition-name:none; }
+  .theme-switching::view-transition-old(root),
+  .theme-switching::view-transition-new(root) {
+    animation:none;
+    mix-blend-mode:normal;
+  }
+  .theme-switching::view-transition-new(root) {
+    mask-image:radial-gradient(closest-side, #000 90%, #000e 92%, #0001 98%, transparent);
+    mask-repeat:no-repeat;
+    mask-size:calc(2 * var(--theme-radius)) calc(2 * var(--theme-radius));
+    mask-position:calc(var(--theme-x) - var(--theme-radius)) calc(var(--theme-y) - var(--theme-radius));
+    animation:theme-reveal 820ms cubic-bezier(.4,.05,.32,1) both;
+  }
+  @keyframes theme-reveal {
+    from { mask-size:0px 0px; mask-position:var(--theme-x) var(--theme-y); }
+  }
+
+  @supports not selector(::view-transition-new(root)) {
+    :where(body, header, main, aside, footer, [data-slot], .topbar, .card, .panel) {
+      transition:color .45s ease, background-color .45s ease, border-color .45s ease;
+    }
+  }
 }
 
 @media (prefers-reduced-motion:reduce) {

@@ -69,6 +69,20 @@ def check_login(page, base):
     page.emulate_media(reduced_motion="no-preference")
     check_loop(model, False, "shackle.webp")
     check_password_help(page, "Enter", "sample")
+    # Reverse halfway through the reveal without relying on real-time frame delivery.
+    page.evaluate("""async () => {
+        const button = document.querySelector('[data-theme-toggle]');
+        button.click();
+        const transition = document.activeViewTransition;
+        await transition.ready;
+        const wave = document.getAnimations().find(a => a.animationName === 'theme-reveal');
+        wave.currentTime = wave.effect.getTiming().duration / 2;
+        button.click();
+        await transition.finished;
+    }""")
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    assert page.evaluate("localStorage.getItem('imperial-login-theme')") == "dark"
+    expect(page.locator("#password")).to_have_value("sample")
     assert position == page.locator("form").bounding_box()
     page.emulate_media(reduced_motion="reduce")
     check_loop(model, True, "shackle.webp")
@@ -143,10 +157,17 @@ def check_motion(page, base, reduced):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
     # Theme changes must not restart the arrival animation of the article.
-    page.evaluate("""async () => {
+    animated = page.evaluate("""async () => {
         document.querySelector('[data-theme-toggle]').click();
-        await document.activeViewTransition?.finished;
+        const transition = document.activeViewTransition;
+        if (!transition) return false;
+        await transition.ready;
+        const wave = document.getAnimations().some(a => a.animationName === 'theme-reveal');
+        await transition.finished;
+        return wave;
     }""")
+    assert animated == (not reduced)
+    assert not page.locator("html.theme-switching").count()
     assert page.locator(".doc-main").evaluate(
         "el => !el.getAnimations().length && getComputedStyle(el).opacity === '1'"
     )
