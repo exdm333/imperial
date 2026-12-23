@@ -140,6 +140,6 @@
   // Ссылка «…#menu» («Меню курса» на главной и в сертификате) — на телефоне меню сразу открыто
   if (location.hash === '#menu') {
     history.replaceState(null, '', location.pathname + location.search);
-    if (document.body.hasAttribute('data-mission') || !matchMedia('(min-width: 1024px)').matches) setOpen(true);
+    if (!matchMedia('(min-width: 1024px)').matches) setOpen(true);
   }
 })();

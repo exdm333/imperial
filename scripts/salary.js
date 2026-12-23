@@ -10,7 +10,7 @@
 
   const KEY = 'imperial-salary';
   const CFG = Object.assign(
-    { rate: 2500, points: [], shiftHours: 12, shiftStart: I.site.shift.opening, tax: 13, duties: [], schedules: [] },
+    { rate: 2500, points: [], shiftHours: 12, shiftStart: '09:00', tax: 13, duties: [], schedules: [] },
     I.site.salary
   );
   const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
@@ -35,6 +35,7 @@
     monthShifts: { min: 1, max: 31, step: 1, int: true },
     goal: { min: 0, max: 9999999, step: 1000, int: true },
   };
+  const TAX_LIMIT = 2400000; // годовой доход, выше которого НДФЛ уже не 13%
   const NBSP = '\u00a0'; // неразрывный пробел: число не отрывается от «₽» и «ч»
   const esc = I.escapeHtml;
 
@@ -185,7 +186,7 @@
           <div class="salary-chips">${chips}</div>
         </div>
         <div class="salary-field">
-          <span class="salary-label">Расчёт</span>${pills('job', [{ id: 'official', title: 'С налогом' }, { id: 'unofficial', title: 'Без налога' }], 'Расчёт налога')}
+          <span class="salary-label">Оформление</span>${pills('job', [{ id: 'official', title: 'Официальное' }, { id: 'unofficial', title: 'Неофициальное' }], 'Оформление')}
           <small class="salary-hint" data-out="job-hint"></small>
         </div>
       </div>`;
@@ -299,11 +300,11 @@
     const notes = [];
     if (CFG.duties.length) {
       notes.push(r.percent === 100
-        ? `<p class="is-ok">${I.icon('check')}<span>В расчёте учтены все обязанности.</span></p>`
-        : `<p class="is-warn">${I.icon('alert')}<span>В этой модели невыполненные обязанности вычитают <b>${money(P.shift.lost)}</b> со смены. Если так работать каждую смену — это <b>${money(P.month.lost)}</b> в месяц и <b>${money(P.year.lost)}</b> в год.</span></p>`);
+        ? `<p class="is-ok">${I.icon('check')}<span>Все обязанности выполнены — смена оплачивается полностью.</span></p>`
+        : `<p class="is-warn">${I.icon('alert')}<span>Невыполненные обязанности снимают <b>${money(P.shift.lost)}</b> со смены. Если так работать каждую смену — это <b>${money(P.month.lost)}</b> в месяц и <b>${money(P.year.lost)}</b> в год.</span></p>`);
     }
-    if (state.official) {
-      notes.push(`<p>${I.icon('alert')}<span>Расчёт за год приблизительный. Прогрессивная шкала НДФЛ, другие доходы и вычеты здесь не учитываются.</span></p>`);
+    if (state.official && P.year.gross > TAX_LIMIT) {
+      notes.push(`<p>${I.icon('alert')}<span>Доход за год выше ${money(TAX_LIMIT)}: сверх этой суммы НДФЛ больше ${num(CFG.tax)}%, поэтому расчёт за год приблизительный.</span></p>`);
     }
     return notes.join('');
   }
@@ -327,8 +328,8 @@
     out('head-month', money(P.month.net));
     out('hourly', `${num(r.hourly, 2)} ₽ в час`);
     out('job-hint', state.official
-      ? `Для примера вычитаем ${num(CFG.tax)}% из начисленной суммы.`
-      : 'Расчёт без вычета налога. Итоговая выплата может отличаться.');
+      ? `С начисленной суммы удерживается НДФЛ ${num(CFG.tax)}% — на руки приходит остальное.`
+      : 'Налог не удерживается: сколько начислено, столько и на руки.');
     each('[data-hours]', btn => btn.classList.toggle('is-active', +btn.dataset.hours === state.hours));
     each('[data-rate]', btn => btn.classList.toggle('is-active', +btn.dataset.rate === state.rate));
 
@@ -372,7 +373,7 @@
       const missed = r.missed.map(d => `${d.title} −${num(d.percent)}%`).join('; ');
       lines.push(`Обязанности: выполнено ${num(r.percent)}%${missed ? ` (не выполнено: ${missed})` : ''}`);
     }
-    lines.push(`Пример расчёта ${state.official ? `с вычетом ${num(CFG.tax)}%` : 'без вычета налога'}`);
+    lines.push(`Оформление: ${state.official ? `официальное, НДФЛ ${num(CFG.tax)}%` : 'неофициальное'}`);
     lines.push(`График: ${scheduleTitle()}`, '');
     PERIODS.forEach(({ id, title }) => {
       const p = r.periods[id];

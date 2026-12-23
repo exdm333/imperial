@@ -10,7 +10,6 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
-<link rel="stylesheet" href="../styles/quiz.css">
 <script>
   (function () {
     var t = null;
@@ -53,10 +52,10 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Тест: скорость и качество</h1>
-<p class="lead">Практика по урокам модуля: приёмка, выдача, возвраты с отправкой и порядок на складе. <span data-quiz-goal></span></p>
+<p class="lead">Десять заданий по урокам модуля: приёмка, выдача, возвраты с отправкой и порядок на складе. Для зачёта нужно выполнить правильно восемь из десяти.</p>
 
 <!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
-<div class="quiz">
+<div class="quiz" data-pass="80">
 
   <div class="quiz-q" data-answer="2">
     <p class="quiz-question">Курьер привёз поставку и торопится. Одна коробка помята. Что вы делаете?</p>
@@ -64,10 +63,10 @@
       <div class="quiz-chat-who">Курьер</div>
       <p>«Давай быстрее, у меня ещё шесть точек. Там всё нормально, потом посчитаешь»</p>
     </div>
-    <label class="quiz-option"><input> <span>Сверяю число мест, помятую коробку фотографирую после разборки</span></label>
-    <label class="quiz-option"><input> <span>Сразу проверяю места и тару при курьере, делаю фото и пишу в ТПС</span></label>
-    <label class="quiz-option"><input> <span>Фотографирую коробку и подтверждаю число мест по накладной без пересчёта</span></label>
-    <label class="quiz-option"><input> <span>Сначала проверяю содержимое помятой коробки, после этого снимаю упаковку</span></label>
+    <label class="quiz-option"><input> <span>Отпускаю курьера — пересчитаю и осмотрю, когда буду раскладывать</span></label>
+    <label class="quiz-option"><input> <span>Пересчитываю места и осматриваю тары при курьере, помятую коробку фотографирую и пишу в ТПС</span></label>
+    <label class="quiz-option"><input> <span>Отказываюсь принимать всю поставку</span></label>
+    <label class="quiz-option"><input> <span>Вскрываю помятую коробку и проверяю каждый товар, пока курьер ждёт</span></label>
     <p class="quiz-explain">Пока курьер на пункте, вопросы решаются за минуту. Места пересчитываем сами, повреждение <b>фотографируем при курьере</b> и сразу сообщаем в ТПС.</p>
   </div>
 
@@ -108,10 +107,10 @@
       <div class="quiz-chat-who">Клиент</div>
       <p>«Я примерю куртку, а вы пока закройте заказ, чтобы мне потом не ждать»</p>
     </div>
-    <label class="quiz-option"><input> <span>Закрываю выдачу с согласия клиента, отказ оформлю после примерки</span></label>
-    <label class="quiz-option"><input> <span>Отмечаю примеряемый товар как отказ, чтобы освободить экран</span></label>
-    <label class="quiz-option"><input> <span>Жду решения по примерке, следующего клиента прошу приготовить код</span></label>
-    <label class="quiz-option"><input> <span>Оставляю выдачу открытой на экране и ухожу разбирать поставку</span></label>
+    <label class="quiz-option"><input> <span>Завершаю выдачу — клиент сам попросил</span></label>
+    <label class="quiz-option"><input> <span>Прошу клиента не примерять: за ним очередь</span></label>
+    <label class="quiz-option"><input> <span>Выдачу не завершаю до решения клиента, а пока здороваюсь со следующим и прошу приготовить код</span></label>
+    <label class="quiz-option"><input> <span>Ухожу на склад разбирать приёмку, пока клиент не вернётся</span></label>
     <p class="quiz-explain">Примерка — право клиента, и после неё он может отказаться от товара. Поэтому выдачу завершаем <b>только после его решения</b>. Паузу используем у стойки: готовим следующего клиента.</p>
   </div>
 
@@ -136,10 +135,10 @@
     <p class="quiz-explain">Товар без скана по системе остаётся на пункте и становится потеряшкой.</p>
   </div>
 
-  <div class="quiz-q" data-type="input" data-format="time" data-answer-shift="returns">
+  <div class="quiz-q" data-type="input" data-format="time" data-answer="10:00">
     <p class="quiz-question">До какого времени нужно собрать ночные возвраты?</p>
     <input class="quiz-input" type="text" placeholder="чч:мм" autocomplete="off" aria-label="Время сбора ночных возвратов">
-    <p class="quiz-explain">Ночные возвраты собираем <b>до <span data-shift="returns"></span></b>. Остальную отправку удобнее готовить в спокойное окно, а не под приезд курьера.</p>
+    <p class="quiz-explain">Ночные возвраты собираем <b>до 10:00</b>. Остальную отправку удобнее готовить в спокойное окно, а не под приезд курьера.</p>
   </div>
 
   <div class="quiz-q" data-type="match">
@@ -156,16 +155,11 @@
 
   <div class="quiz-q" data-answer="4">
     <p class="quiz-question">На столе лежит пакет, и никто не помнит, откуда он. Что сделаете в первую очередь?</p>
-    <label class="quiz-option"><input> <span>Сверю номер ячейки на этикетке и сразу отнесу пакет туда</span></label>
-    <label class="quiz-option"><input> <span>Спрошу в чате, чей пакет, и оставлю до ответа коллег</span></label>
-    <label class="quiz-option"><input> <span>Найду такую же упаковку на складе и положу пакет рядом</span></label>
-    <label class="quiz-option"><input> <span>Проверю статус и ячейку пакета в «Поиске предметов»</span></label>
+    <label class="quiz-option"><input> <span>Положу в ближайшую свободную ячейку, чтобы не валялся</span></label>
+    <label class="quiz-option"><input> <span>Оставлю на столе — за ним придёт клиент, тогда и разберёмся</span></label>
+    <label class="quiz-option"><input> <span>Уберу в коробку с отправкой: скорее всего, это возврат</span></label>
+    <label class="quiz-option"><input> <span>Отсканирую его в «Поиске предметов» и верну туда, где он числится</span></label>
     <p class="quiz-explain">Товар без места — потеряшка, которую ещё не начали искать. «Поиск предметов» покажет, где он должен лежать. Класть «куда-нибудь» нельзя: так товар оказывается спрятан.</p>
-  </div>
-
-  <div class="quiz-q" data-type="game" data-game="shelf">
-    <p class="quiz-question">Поиск на стеллаже</p>
-    <p class="quiz-explain"></p>
   </div>
 
   <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>

@@ -10,7 +10,6 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
-<link rel="stylesheet" href="../styles/quiz.css">
 <script>
   (function () {
     var t = null;
@@ -53,10 +52,10 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Тест: смена от и до</h1>
-<p class="lead">Практика по урокам модуля: открытие смены, ритм дня и закрытие. <span data-quiz-goal></span></p>
+<p class="lead">Восемь заданий по урокам модуля: открытие смены, ритм дня и закрытие. Есть мини-игры — вставить слова, соединить пары, смахнуть карточки, найти ошибки. Для зачёта нужно выполнить правильно семь из восьми.</p>
 
 <!-- Типы вопросов и формат data-answer описаны в начале scripts/quiz.js -->
-<div class="quiz">
+<div class="quiz" data-pass="80">
 
   <div class="quiz-q" data-answer="2">
     <p class="quiz-question">Утро, коллега только что пришёл на пункт. Что ему посоветуете?</p>
@@ -64,9 +63,9 @@
       <div class="quiz-chat-who">Коллега</div>
       <p>«Вчерашняя смена оставила на столе три товара без ячейки, и коробки не порезаны. Ладно, разложу по свободным ячейкам и никому не скажу — зачем подставлять человека».</p>
     </div>
-    <label class="quiz-option"><input> <span>Сверить товары в «Поиске предметов», разложить их и вечером написать, что всё готово</span></label>
-    <label class="quiz-option"><input> <span>Сделать фото, написать в ТПС и проверить каждый товар через «Поиск предметов»</span></label>
-    <label class="quiz-option"><input> <span>Сфотографировать стол, разложить товары в свободные ячейки, потом сверить в системе</span></label>
+    <label class="quiz-option"><input> <span>Так и сделать: главное, чтобы стол был пустой к открытию</span></label>
+    <label class="quiz-option"><input> <span>Сфотографировать, написать в ТПС, потом проверить товары через «Поиск предметов» и доделать остальное</span></label>
+    <label class="quiz-option"><input> <span>Ничего не трогать, пока не придёт вчерашняя смена</span></label>
     <p class="quiz-explain">Хвосты прошлой смены: <b>фото → ТПС → доделать</b>. Сообщение — не жалоба, а запись о том, что и когда нашли. А товар, положенный «в свободную ячейку» руками, — новая потеряшка: сначала «Поиск предметов», потом — через сканер.</p>
   </div>
 
@@ -76,10 +75,10 @@
     <p class="quiz-explain">Порядок утра: осмотр → <b>техника</b> → вход под <b>своей</b> учётной записью → новости и <b>ТПС</b> → ночные возвраты из «<b>Отправки</b>».</p>
   </div>
 
-  <div class="quiz-q" data-type="input" data-format="time" data-answer-shift="returns">
+  <div class="quiz-q" data-type="input" data-format="time" data-answer="10:00">
     <p class="quiz-question">До какого времени должны быть собраны ночные возвраты?</p>
     <input class="quiz-input" type="text" placeholder="чч:мм" autocomplete="off" aria-label="Время сбора возвратов">
-    <p class="quiz-explain">Правильный ответ — <b><span data-shift="returns"></span></b>. Три точки утра: <span data-shift="arrival"></span> — вы на месте, <span data-shift="opening"></span> — пункт открыт, <span data-shift="returns"></span> — ночные возвраты собраны.</p>
+    <p class="quiz-explain">Правильный ответ — <b>10:00</b>. Три точки утра: 8:50 — вы на месте, 9:00 — пункт открыт, 10:00 — ночные возвраты собраны.</p>
   </div>
 
   <div class="quiz-q" data-type="match">
@@ -131,11 +130,6 @@
     <p class="quiz-question">Коллега рассказывает, как закрывал смену. Найдите в рассказе три ошибки</p>
     <p class="quiz-pick"><span>Закрытие я начал заранее: в спокойное окно порезал и вынес коробки.</span> <span data-wrong>«Отправку» вечером открывать не стал — возвраты я собрал ещё утром.</span> <span>Пустые тары добавил системно в перевозку.</span> <span data-wrong>Минут за десять до закрытия запер дверь, чтобы спокойно домыть пол.</span> <span>Потом проверил примерочную и вынес мусор.</span> <span data-wrong>В ТПС писать не стал: потеряшка всего одна, завтра сама найдётся.</span> <span>Вышел из Турбо ПВЗ и выключил свет.</span></p>
     <p class="quiz-explain">«Возвраты собраны» проверяют <b>по экрану вечером</b>: за день в «Отправке» могли появиться новые товары. Пункт <b>не закрывают раньше времени</b>. А о потеряшке пишут в ТПС всегда — даже об одной и даже если «завтра найдётся».</p>
-  </div>
-
-  <div class="quiz-q" data-type="game" data-game="audit">
-    <p class="quiz-question">Контроль отправки</p>
-    <p class="quiz-explain"></p>
   </div>
 
   <div class="quiz-actions"><button class="btn btn--gold quiz-submit" type="button">Проверить ответы</button></div>

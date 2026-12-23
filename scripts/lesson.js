@@ -120,7 +120,7 @@
     const options = document.createElement('div');
     options.className = 'quick-check-options';
     buttons[0].before(options);
-    options.append(...I.shuffle(buttons));
+    options.append(...buttons);
     buttons.forEach(btn => {
       btn.type = 'button';
       btn.className = 'quick-check-option';
@@ -164,7 +164,7 @@
   });
 
   // ---------- «Урок пройден» ----------
-  if (document.body.hasAttribute('data-mission') || !I || !page || page.reference || I.progress.isDone(page.slug)) return;
+  if (!I || !page || page.reference || I.progress.isDone(page.slug)) return;
   function celebrate() {
     if (!I.progress.isDone(page.slug)) return;
     document.removeEventListener('imperial:progress', celebrate);

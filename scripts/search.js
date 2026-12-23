@@ -11,8 +11,8 @@
 
   const canFetch = /^https?:$/.test(location.protocol);
   const MAX_RESULTS = 20;
-  const index = new Map(); // slug → разделы статьи. Названия доступны сразу.
-  let indexing = false;
+  let index = null;        // [{ url, path, group, title, heading, text }]
+  let indexing = null;     // Promise загрузки
   let results = [];
   let selected = 0;
   let opener = null;
@@ -65,7 +65,7 @@
     if (typeof query === 'string') input.value = query;
     if (modal.classList.contains('is-open')) {
       setScope(scopeId || '');
-      return render(input.value);
+      return index && render(input.value);
     }
     opener = document.activeElement;
     modal.classList.add('is-open');
@@ -73,7 +73,7 @@
     document.documentElement.style.overflow = 'hidden';
     input.focus(); // синхронно в обработчике нажатия — иначе на iPhone не откроется клавиатура
     input.select();
-    render(input.value);
+    buildIndex().then(() => render(input.value));
   }
   I.openSearch = open;
 
@@ -97,7 +97,7 @@
     if (!btn) return;
     setScope(btn.dataset.scope);
     input.focus();
-    render(input.value);
+    if (index) render(input.value);
   });
   // «Искать везде» под пустым результатом
   list.addEventListener('click', e => {
@@ -162,11 +162,9 @@
   function sectionsOf(page, doc) {
     const article = doc.querySelector('.doc-content');
     if (!article) return [basicEntry(page)];
-    I.applySettings(article);
     I.assignHeadingIds(article);
 
     let current = basicEntry(page);
-    if (doc.body.hasAttribute('data-mission')) current.url += '#notes';
     const sections = [current];
 
     [...article.children].forEach(el => {
@@ -180,27 +178,24 @@
     return sections;
   }
 
-  // Три очереди с общим списком. При смене раздела берём только нужные страницы.
-  async function buildIndex() {
-    indexing = true;
-    const parser = new DOMParser();
-    async function worker() {
-      while (modal.classList.contains('is-open') && input.value.trim()) {
-        const page = I.all.find(p => (!scope || groupOf(p) === scope) && !index.has(p.slug));
-        if (!page) break;
-        index.set(page.slug, [basicEntry(page)]);
-        try {
-          const response = await fetch(I.url(page.slug));
-          if (response.ok) {
-            const doc = parser.parseFromString(await response.text(), 'text/html');
-            index.set(page.slug, sectionsOf(page, doc));
-          }
-        } catch { /* Если сеть недоступна, остаётся поиск по описанию. */ }
-      }
+  function buildIndex() {
+    if (index) return Promise.resolve();
+    if (indexing) return indexing;
+
+    if (!canFetch) {
+      index = I.all.map(basicEntry);
+      return Promise.resolve();
     }
-    await Promise.all([worker(), worker(), worker()]);
-    indexing = false;
-    if (modal.classList.contains('is-open')) render(input.value);
+
+    list.innerHTML = '<li class="search-empty">Загружаю страницы…</li>';
+    const parser = new DOMParser();
+    indexing = Promise.all(I.all.map(page =>
+      fetch(I.url(page.slug))
+        .then(r => (r.ok ? r.text() : Promise.reject()))
+        .then(html => sectionsOf(page, parser.parseFromString(html, 'text/html')))
+        .catch(() => [basicEntry(page)])
+    )).then(parts => { index = parts.flat(); });
+    return indexing;
   }
 
   // ---------- Поиск ----------
@@ -252,8 +247,8 @@
     const words = stems(query);
     if (!words.length) return [];
     const found = [];
-    I.all.filter(p => !scope || groupOf(p) === scope)
-      .flatMap(p => index.get(p.slug) || [basicEntry(p)]).forEach(entry => {
+    index.forEach(entry => {
+      if (scope && entry.group !== scope) return;
       const title = normalize(entry.title);
       const heading = normalize(entry.heading);
       const text = normalize(entry.text);
@@ -269,6 +264,7 @@
   }
 
   function render(query) {
+    if (!index) return;
     const q = query.trim();
 
     if (!q) {
@@ -285,9 +281,6 @@
         snippetHtml: I.escapeHtml(page.description || ''),
       }));
     } else {
-      if (canFetch && !indexing && I.all.some(p => (!scope || groupOf(p) === scope) && !index.has(p.slug))) {
-        buildIndex();
-      }
       results = search(q).map(({ entry, words }) => ({
         url: entry.url,
         path: entry.path,
@@ -298,10 +291,6 @@
     }
 
     if (!results.length) {
-      if (indexing && q) {
-        list.innerHTML = '<li class="search-empty" role="status">Ищу по тексту страниц…</li>';
-        return;
-      }
       list.innerHTML = scope
         ? `<li class="search-empty">В разделе «${I.escapeHtml(scopeTitle(scope))}» ничего не нашлось по запросу «${I.escapeHtml(q)}».
             <button class="btn btn--ghost search-all" type="button" data-scope-all>Искать везде</button></li>`
@@ -317,7 +306,6 @@
           ${r.snippetHtml ? `<div class="search-result-snippet">${r.snippetHtml}</div>` : ''}
         </a>
       </li>`).join('');
-    if (indexing && q) list.insertAdjacentHTML('beforeend', '<li class="search-empty" role="status">Ищу по тексту страниц…</li>');
     if (I.decorateLocks) I.decorateLocks(list);
     select(0);
   }

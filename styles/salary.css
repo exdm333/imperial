@@ -283,15 +283,13 @@
   .salary-goal .salary-row { flex-wrap: wrap; }
   .salary-goal .salary-input { flex-basis: 100%; }
   .salary-goal p { flex-basis: 100%; }
-  .salary-actions .btn { flex: 1 1 160px; white-space: normal; }
+  .salary-actions .btn { flex: 1; }
 
   .salary-formula { flex-direction: column; align-items: stretch; gap: 4px; padding: 14px; text-align: center; }
 }
 
-/* Оставляем место и для 12-часового формата с AM/PM. */
-@media (max-width: 430px) {
-  .salary-time { flex-direction: column; align-items: stretch; }
-  .salary-time label { flex: auto; }
+/* Узкие телефоны: время «с… до…» помещается в одну строку */
+@media (max-width: 360px) {
+  .salary-time label { gap: 4px; padding: 0 8px; }
   .salary .salary-time input { font-size: 16px; }
-  .salary-chips button { min-height: 44px; }
 }

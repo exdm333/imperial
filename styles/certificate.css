@@ -10,6 +10,17 @@
 .cert-page { --chart-bar: #B08628; }
 [data-theme="light"] .cert-page { --chart-bar: #A47A1A; }
 
+/* Строка «Сертификат» под прогрессом в боковом меню */
+.sidebar-cert {
+  display: flex; align-items: center; gap: 8px; margin: 10px -6px -4px; padding: 6px; border-radius: var(--radius-sm);
+  color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.3; text-decoration: none;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.sidebar-cert .icon { flex-shrink: 0; font-size: 16px; }
+.sidebar-cert.is-ready { color: var(--accent); }
+.sidebar-cert.is-ready .icon { animation: pop .5s var(--ease-spring); }
+@media (hover: hover) { .sidebar-cert:hover { background: var(--surface-2); color: var(--text); } }
+
 /* ---------- Эмблема-печать ---------- */
 .seal { display: block; width: 100%; height: auto; overflow: visible; }
 .seal-ring { fill: none; stroke: var(--gold); stroke-width: 2.5; }
@@ -295,17 +306,14 @@ html.js .cert-panel[data-reveal].is-visible .cert-bar-fill { transform: none; }
 }
 
 /* ---------- Печать: только сертификат, А4 альбомом ---------- */
-@page { size: A4 landscape; margin: 0; }
+@page cert { size: A4 landscape; margin: 0; }
 @media print {
   .cert-hero, .cert-section-head, .cert-form, .cert-hint, .cert-section--stats, .cert-actions, .cert-locked { display: none !important; }
-  html, body { min-height: 0; height: auto; margin: 0; padding: 0; }
-  body > :not(.cert-page) { display: none !important; }
   .cert-page { padding: 0; }
-  .cert-sheet { margin: 0; container-type: normal; }
   .cert-page .container { max-width: none; padding: 0; }
   .cert-section { margin: 0; }
   .cert {
-    width: 100%; height: 208mm; aspect-ratio: auto; padding: 7mm; font-size: 3.65mm;
+    page: cert; width: 297mm; height: 210mm; aspect-ratio: auto; padding: 7mm; font-size: 4mm;
     border: none; border-radius: 0; box-shadow: none; break-inside: avoid;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }

@@ -25,8 +25,8 @@
 .hero-sub     { --d: 3; }
 .hero-actions { --d: 4; }
 .hero-badge, .hero-title, .hero-sub, .hero-actions {
-  animation: fade-up .55s var(--ease-out) both;
-  animation-delay: calc(var(--d, 0) * 55ms + 30ms);
+  animation: fade-up .9s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 120ms + 80ms);
 }
 .hero .hero-line { animation: line-grow 1s var(--ease-out) .4s both; }
 .hero::before { animation: glow-drift 18s ease-in-out infinite; }

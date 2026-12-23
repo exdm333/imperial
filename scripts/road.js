@@ -11,7 +11,7 @@
   const modules = I.site.modules;
   const n = modules.length;
   if (!n) return;
-  const ROW_MIN = 94; // px на модуль — меньше уже тесно, переходим в столбик
+  const ROW_MIN = 68; // px на модуль — меньше уже тесно, переходим в столбик
 
   route.innerHTML = `<ol class="route-list">${modules.map((module, i) => `
     <li class="route-stop" style="--k:${i}">
@@ -66,11 +66,6 @@
     route.classList.toggle('is-column', route.clientWidth / n < ROW_MIN);
   }
 
-  const details = route.closest('details');
-  if (details) {
-    details.open = details.clientWidth >= ROW_MIN * n;
-    details.addEventListener('toggle', layout);
-  }
   update();
   layout();
   document.addEventListener('imperial:progress', update);
@@ -84,7 +79,7 @@
       if (!entries.some(e => e.isIntersecting)) return;
       io.disconnect();
       start();
-    }, { threshold: 0.01 });
+    }, { threshold: 0.35 });
     io.observe(route);
   } else {
     start();

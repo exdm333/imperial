@@ -6,25 +6,19 @@
    Новая страница:
      1. скопируйте pages/template.html → pages/<slug>.html
      2. добавьте строку { slug: '<slug>', title: '…', description: '…' } в нужный модуль
-     3. для игрового урока добавьте сценарий в scripts/missions/ и подключите его по инструкции в README.md
    Порядок строк = порядок прохождения обучения.
-   type: 'quiz' — страница с тестом (засчитывается после сдачи теста).
+   type: 'quiz' — страница с тестом (засчитывается после сдачи, а не после прочтения).
    icon (справочник) — имя иконки из styles/icons.css, например 'list-checks'.
    ========================================================= */
 (function () {
-  // Локальные настройки IMPERIAL. Время в формате ЧЧ:ММ.
-  const shift = { arrival: '08:50', opening: '09:00', returns: '10:00' };
-
   globalThis.SITE = {
-    shift,
-    passPercent: 80,
     modules: [
       {
         id: 'introduction',
         title: 'Введение',
         description: 'Введение в обучение',
         lessons: [
-          { slug: 'intro', minutes: 3, title: 'Знакомство с платформой', description: 'Как устроено обучение и с чего начать' },
+          { slug: 'intro', title: 'Знакомство с платформой', description: 'Как устроено обучение и с чего начать' },
         ],
       },
       {
@@ -32,9 +26,9 @@
         title: 'Вход в систему',
         description: 'Вход в Турбо ПВЗ',
         lessons: [
-          { slug: 'turbo_auth', minutes: 3, title: 'Авторизация по Ozon ID', description: 'Как войти в Турбо ПВЗ'},
-          { slug: 'turbo_sessions', minutes: 3, title: 'Сессии входа в систему', description: 'Все о сессиях' },
-          { slug: 'auth-test', minutes: 9, title: 'Тест: вход в систему', type: 'quiz' }
+          { slug: 'turbo_auth', title: 'Авторизация по Ozon ID', description: 'Как войти в Турбо ПВЗ'},
+          { slug: 'turbo_sessions', title: 'Сессии входа в систему', description: 'Все о сессиях' },
+          { slug: 'auth-test', title: 'Тест: вход в систему', type: 'quiz' }
         ]
       },
       {
@@ -42,10 +36,10 @@
         title: 'Основы',
         description: 'Основы работы в IMPERIAL PVZ',
         lessons: [
-          { slug: 'turbo_overview', minutes: 9, title: 'Знакомство с Турбо ПВЗ', description: 'Из чего состоит рабочий сайт и для чего нужен каждый раздел' },
-          { slug: 'work_shift', minutes: 3, title: 'Рабочая смена', description: 'Правила нашего пункта: что сделать утром и перед закрытием' },
-          { slug: 'clients', minutes: 6, title: 'Работа с клиентами', description: 'Стандарт обслуживания, сложные ситуации и как не допустить конфликта' },
-          { slug: 'basics-test', minutes: 9, title: 'Тест: основы', type: 'quiz' },
+          { slug: 'turbo_overview', title: 'Знакомство с Турбо ПВЗ', description: 'Из чего состоит рабочий сайт и для чего нужен каждый раздел' },
+          { slug: 'work_shift', title: 'Рабочая смена', description: 'Правила нашего пункта: что сделать утром и перед закрытием' },
+          { slug: 'clients', title: 'Работа с клиентами', description: 'Стандарт обслуживания, сложные ситуации и как не допустить конфликта' },
+          { slug: 'basics-test', title: 'Тест: основы', type: 'quiz' },
         ],
       },
       {
@@ -53,10 +47,10 @@
         title: 'Смена от и до',
         description: 'Как открыть пункт, держать ритм весь день и закрыть смену без хвостов',
         lessons: [
-          { slug: 'shift_open', minutes: 6, title: 'Открытие смены', description: 'Первые минуты на пункте: что проверить до первого клиента' },
-          { slug: 'shift_day', minutes: 5, title: 'Ритм дня', description: 'Приоритеты, пиковые часы и как дожить до вечера с силами' },
-          { slug: 'shift_close', minutes: 5, title: 'Закрытие смены', description: 'Пять пунктов закрытия, отчёт в ТПС и передача смены' },
-          { slug: 'shift-test', minutes: 9, title: 'Тест: смена от и до', type: 'quiz' },
+          { slug: 'shift_open', title: 'Открытие смены', description: 'Первые минуты на пункте: что проверить до первого клиента' },
+          { slug: 'shift_day', title: 'Ритм дня', description: 'Приоритеты, пиковые часы и как дожить до вечера с силами' },
+          { slug: 'shift_close', title: 'Закрытие смены', description: 'Пять пунктов закрытия, отчёт в ТПС и передача смены' },
+          { slug: 'shift-test', title: 'Тест: смена от и до', type: 'quiz' },
         ],
       },
       {
@@ -64,11 +58,11 @@
         title: 'Скорость и качество',
         description: 'Приёмы, которые делают работу быстрой — и при этом без ошибок',
         lessons: [
-          { slug: 'speed_receiving', minutes: 6, title: 'Быстрая приёмка', description: 'Как принять поставку в ритме и ничего не перепутать' },
-          { slug: 'speed_pickup', minutes: 6, title: 'Выдача за минуту', description: 'Где теряется время у стойки и как его вернуть' },
-          { slug: 'speed_returns', minutes: 5, title: 'Возвраты и отправка без ошибок', description: 'Сверка с заявкой, признаки подмены и сбор отправки' },
-          { slug: 'speed_order', minutes: 6, title: 'Порядок на складе', description: 'Склад, на котором любой товар находится с первого раза' },
-          { slug: 'speed-test', minutes: 11, title: 'Тест: скорость и качество', type: 'quiz' },
+          { slug: 'speed_receiving', title: 'Быстрая приёмка', description: 'Как принять поставку в ритме и ничего не перепутать' },
+          { slug: 'speed_pickup', title: 'Выдача за минуту', description: 'Где теряется время у стойки и как его вернуть' },
+          { slug: 'speed_returns', title: 'Возвраты и отправка без ошибок', description: 'Сверка с заявкой, признаки подмены и сбор отправки' },
+          { slug: 'speed_order', title: 'Порядок на складе', description: 'Склад, на котором любой товар находится с первого раза' },
+          { slug: 'speed-test', title: 'Тест: скорость и качество', type: 'quiz' },
         ],
       },
       {
@@ -76,12 +70,12 @@
         title: 'Потеряшки',
         description: 'Где искать потерявшийся товар, как действовать по шагам и как не терять',
         lessons: [
-          { slug: 'lost_where', minutes: 3, title: 'Где искать в первую очередь', description: 'Похожие номера ячеек, соседние ячейки и габарит' },
-          { slug: 'lost_archive', minutes: 2, title: 'Архив перевозок', description: 'Как найти товар, перепутанный при приёмке «в обе руки»' },
-          { slug: 'lost_algorithm', minutes: 3, title: 'Алгоритм поиска', description: 'Пошаговый порядок действий и дополнительные способы' },
-          { slug: 'lost_client', minutes: 7, title: 'Потеряшка при клиенте', description: 'Клиент ждёт, а в ячейке пусто: что делать и что говорить' },
-          { slug: 'lost_prevention', minutes: 6, title: 'Как не терять', description: 'Привычки, после которых потеряшек почти не бывает' },
-          { slug: 'lost-test', minutes: 11, title: 'Тест: поиск потеряшек', type: 'quiz' },
+          { slug: 'lost_where', title: 'Где искать в первую очередь', description: 'Похожие номера ячеек, соседние ячейки и габарит' },
+          { slug: 'lost_archive', title: 'Архив перевозок', description: 'Как найти товар, перепутанный при приёмке «в обе руки»' },
+          { slug: 'lost_algorithm', title: 'Алгоритм поиска', description: 'Пошаговый порядок действий и дополнительные способы' },
+          { slug: 'lost_client', title: 'Потеряшка при клиенте', description: 'Клиент ждёт, а в ячейке пусто: что делать и что говорить' },
+          { slug: 'lost_prevention', title: 'Как не терять', description: 'Привычки, после которых потеряшек почти не бывает' },
+          { slug: 'lost-test', title: 'Тест: поиск потеряшек', type: 'quiz' },
         ],
       },
       {
@@ -89,10 +83,10 @@
         title: 'Диалог с клиентом',
         description: 'Как говорить, чтобы клиент уходил довольным — даже после отказа',
         lessons: [
-          { slug: 'talk_basics', minutes: 7, title: 'Техника разговора', description: 'Слова, тон и структура диалога, которая работает всегда' },
-          { slug: 'talk_types', minutes: 7, title: 'Разные клиенты — разный подход', description: 'Спешащий, сомневающийся, разговорчивый, пожилой и другие' },
-          { slug: 'talk_refusal', minutes: 8, title: 'Как отказать и сохранить отношения', description: 'Формула вежливого отказа и разбор частых случаев' },
-          { slug: 'talk-test', minutes: 9, title: 'Тест: диалог с клиентом', type: 'quiz' },
+          { slug: 'talk_basics', title: 'Техника разговора', description: 'Слова, тон и структура диалога, которая работает всегда' },
+          { slug: 'talk_types', title: 'Разные клиенты — разный подход', description: 'Спешащий, сомневающийся, разговорчивый, пожилой и другие' },
+          { slug: 'talk_refusal', title: 'Как отказать и сохранить отношения', description: 'Формула вежливого отказа и разбор частых случаев' },
+          { slug: 'talk-test', title: 'Тест: диалог с клиентом', type: 'quiz' },
         ],
       },
       {
@@ -100,10 +94,10 @@
         title: 'Конфликты и агрессия',
         description: 'Как погасить конфликт, защитить себя и что сделать после',
         lessons: [
-          { slug: 'conflict_deescalation', minutes: 7, title: 'Недовольный клиент', description: 'Лестница накала и приёмы, которые снижают градус' },
-          { slug: 'conflict_aggression', minutes: 6, title: 'Агрессия и угрозы', description: 'Где заканчивается недовольство и начинается ваша безопасность' },
-          { slug: 'conflict_after', minutes: 6, title: 'После конфликта', description: 'Что зафиксировать, кому сообщить и как прийти в себя' },
-          { slug: 'conflict-test', minutes: 9, title: 'Тест: конфликты и агрессия', type: 'quiz' },
+          { slug: 'conflict_deescalation', title: 'Недовольный клиент', description: 'Лестница накала и приёмы, которые снижают градус' },
+          { slug: 'conflict_aggression', title: 'Агрессия и угрозы', description: 'Где заканчивается недовольство и начинается ваша безопасность' },
+          { slug: 'conflict_after', title: 'После конфликта', description: 'Что зафиксировать, кому сообщить и как прийти в себя' },
+          { slug: 'conflict-test', title: 'Тест: конфликты и агрессия', type: 'quiz' },
         ],
       },
       {
@@ -111,10 +105,10 @@
         title: 'Стрессовые ситуации',
         description: 'Завал, сбой техники, ЧП — как действовать спокойно и по порядку',
         lessons: [
-          { slug: 'stress_calm', minutes: 7, title: 'Спокойствие под давлением', description: 'Очередь, курьер и звонок одновременно: с чего начать' },
-          { slug: 'stress_tech', minutes: 6, title: 'Техника подвела', description: 'Интернет, Турбо ПВЗ, сканер, принтер, свет: первая помощь и план Б' },
-          { slug: 'stress_emergency', minutes: 7, title: 'ЧП на пункте', description: 'Ошибка в выдаче, недостача, кража, пожар — порядок действий' },
-          { slug: 'stress-test', minutes: 9, title: 'Тест: стрессовые ситуации', type: 'quiz' },
+          { slug: 'stress_calm', title: 'Спокойствие под давлением', description: 'Очередь, курьер и звонок одновременно: с чего начать' },
+          { slug: 'stress_tech', title: 'Техника подвела', description: 'Интернет, Турбо ПВЗ, сканер, принтер, свет: первая помощь и план Б' },
+          { slug: 'stress_emergency', title: 'ЧП на пункте', description: 'Ошибка в выдаче, недостача, кража, пожар — порядок действий' },
+          { slug: 'stress-test', title: 'Тест: стрессовые ситуации', type: 'quiz' },
         ],
       },
       {
@@ -122,10 +116,10 @@
         title: 'Ответственность и штрафы',
         description: 'За что отвечает пункт, за что нет и как себя защитить',
         lessons: [
-          { slug: 'fines_how', minutes: 5, title: 'Как устроена ответственность', description: 'Кто отвечает за товар и что служит доказательством' },
-          { slug: 'fines_yes', minutes: 6, title: 'За что штрафуют', description: 'Четыре группы нарушений и как в них не попасть' },
-          { slug: 'fines_no', minutes: 6, title: 'За что не штрафуют — и как себя защитить', description: 'Мифы о штрафах и защитные привычки' },
-          { slug: 'fines-test', minutes: 9, title: 'Тест: ответственность и штрафы', type: 'quiz' },
+          { slug: 'fines_how', title: 'Как устроена ответственность', description: 'Кто отвечает за товар и что служит доказательством' },
+          { slug: 'fines_yes', title: 'За что штрафуют', description: 'Четыре группы нарушений и как в них не попасть' },
+          { slug: 'fines_no', title: 'За что не штрафуют — и как себя защитить', description: 'Мифы о штрафах и защитные привычки' },
+          { slug: 'fines-test', title: 'Тест: ответственность и штрафы', type: 'quiz' },
         ],
       },
       {
@@ -133,9 +127,9 @@
         title: 'Мастерство',
         description: 'Привычки лучших сотрудников, работа в команде и итоговый экзамен',
         lessons: [
-          { slug: 'pro_habits', minutes: 6, title: 'Привычки лучших сотрудников', description: 'Десять привычек, уровни роста и план на первые 30 дней' },
-          { slug: 'pro_team', minutes: 7, title: 'Команда и ТПС', description: 'Как писать сообщения, передавать смену и учить новичков' },
-          { slug: 'final-test', minutes: 18, title: 'Итоговый экзамен', type: 'quiz' },
+          { slug: 'pro_habits', title: 'Привычки лучших сотрудников', description: 'Десять привычек, уровни роста и план на первые 30 дней' },
+          { slug: 'pro_team', title: 'Команда и ТПС', description: 'Как писать сообщения, передавать смену и учить новичков' },
+          { slug: 'final-test', title: 'Итоговый экзамен', type: 'quiz' },
         ],
       },
     ],
@@ -147,8 +141,6 @@
         { slug: 'emergency', title: 'Что делать, если…', icon: 'siren', description: 'Шпаргалка на случай сбоя, ошибки и ЧП: первые действия' },
         { slug: 'phrasebook', title: 'Разговорник', icon: 'users', description: 'Готовые фразы для частых и трудных ситуаций с клиентами' },
         { slug: 'glossary', title: 'Словарь терминов', icon: 'dictionary', description: 'Термины и сокращения, которые встречаются в работе' },
-        { slug: 'checklist', title: 'Чек-лист поиска', icon: 'list-checks', description: 'Где проверить пропавший товар' },
-        { slug: 'shift_checklist', title: 'Чек-лист смены', icon: 'list-checks', description: 'Отметьте задачи на открытие, день и закрытие пункта' },
         { slug: 'faq', title: 'Частые вопросы', icon: 'help', description: 'Короткие ответы на вопросы новых сотрудников' },
       ],
     },
@@ -157,7 +149,7 @@
       title: 'Инструменты',
       pages: [
         { slug: 'pickup_trainer', title: 'Тренажёр выдачи', icon: 'target', description: 'Пошаговая симуляция работы у стойки: клиент, Турбо ПВЗ, ячейки и сканер' },
-        { slug: 'barcode_generator', title: 'Штрихкоды и QR', icon: 'barcode', description: 'Code 128, Code 39, EAN, UPC-A, QR • печать, PNG и SVG' },
+        { slug: 'barcode_generator', title: 'Генератор ШК', icon: 'barcode', description: 'Штрихкоды Code 128 и EAN-13: печать и скачивание в PNG / SVG' },
         { slug: 'salary_calculator', title: 'Калькулятор зарплаты', icon: 'calculator', description: 'Оплата за смену, неделю, месяц и год: часы, обязанности, график и НДФЛ' },
       ]
     },
@@ -172,12 +164,8 @@
             url: 'https://turbo-pvz.ozon.ru'
           },
           {
-            title: 'Ozon Универ',
+            title: 'Ozon универ',
             url: 'https://univer.ozon.ru'
-          },
-          {
-            title: 'Канал ПВЗ в Telegram',
-            url: 'https://t.me/ozonapvz'
           }
         ]
       }
@@ -200,7 +188,7 @@
     messages: {
       resetProgress: {
         title: 'Сбросить прогресс?',
-        text: 'Пройденные уроки, результаты тестов и тренажёра, ФИО для сертификата, данные генератора кодов и расчёт зарплаты удалятся с этого устройства. Обучение начнётся с первого урока — отменить это нельзя.',
+        text: 'Пройденные уроки, результаты тестов и тренажёра, ФИО для сертификата и расчёт зарплаты удалятся с этого устройства. Обучение начнётся с первого урока — отменить это нельзя.',
         confirm: 'Сбросить', cancel: 'Отмена', type: 'danger', icon: 'undo',
       },
       progressReset: { title: 'Прогресс сброшен', text: 'Можно начинать с первого урока.', type: 'success' },
@@ -225,13 +213,13 @@
       // points: [{ title: 'Ленина, 1', rate: 2500 }, { title: 'Мира, 5', rate: 2800 }],
       points: [],
       shiftHours: 12,       // длина полной смены, часов
-      shiftStart: shift.opening,  // начало смены — для расчёта часов «с … до …»
-      tax: 13,              // условная ставка для примера расчёта, %
+      shiftStart: '09:00',  // начало смены — для расчёта часов «с … до …»
+      tax: 13,              // НДФЛ при официальном устройстве, %
       // Обязанности смены. percent — сколько процентов оплаты смены снимается, если пункт не выполнен.
       // id — любое уникальное слово латиницей, hint — пояснение под названием (необязательно)
       duties: [
-        { id: 'arrive',  title: `Приход до ${shift.arrival}`, hint: 'К этому времени вы уже на месте, а не у двери', percent: 10 },
-        { id: 'returns', title: `Сбор возвратов до ${shift.returns}`, hint: 'Ночные возвраты из раздела «Отправка» собраны', percent: 10 },
+        { id: 'arrive',  title: 'Приход до 8:50', hint: 'К этому времени вы уже на месте, а не у двери', percent: 10 },
+        { id: 'returns', title: 'Сбор возвратов до 10:00', hint: 'Ночные возвраты из раздела «Отправка» собраны', percent: 10 },
         { id: 'boxes',   title: 'Коробки порезаны', hint: 'Разрезаны, сложены и вынесены', percent: 5 },
         { id: 'clean',   title: 'Пункт чистый', hint: 'Зона выдачи, стол и склад убраны, мусор вынесен', percent: 5 },
         { id: 'tares',   title: 'Пустые тарники в перевозке не висят', hint: 'Каждая тара заполнена и закрыта либо удалена', percent: 5 },

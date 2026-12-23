@@ -8,11 +8,7 @@
     const y = window.scrollY;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-    if (toTop) {
-      const visible = y > window.innerHeight;
-      toTop.classList.toggle('is-shown', visible);
-      toTop.tabIndex = visible ? 0 : -1;
-    }
+    if (toTop) toTop.classList.toggle('is-shown', y > window.innerHeight);
     ticking = false;
   }
 

@@ -70,7 +70,7 @@
         firstPct: r && r.first ? pct(r.first.score, r.first.total) : null,
         attempts: r ? r.attempts || null : null,
         passedOn: r ? r.passedOn || null : null,
-        pass: (r && r.pass) || I.site.passPercent,
+        pass: (r && r.pass) || 80,
         passedAt: (r && r.passedAt) || h.done[l.slug] || null,
       };
     });

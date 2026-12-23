@@ -10,7 +10,6 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
-<link rel="stylesheet" href="../styles/quiz.css">
 <script>
   (function () {
     var t = null;
@@ -53,11 +52,11 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Тест: поиск</h1>
-<p class="lead">[Проверьте себя по урокам модуля.] <span data-quiz-goal></span></p>
+<p class="lead">[Проверьте себя: несколько вопросов по урокам модуля. Для зачёта нужно 80% правильных ответов.]</p>
 
 <!-- data-pass — процент для зачёта. data-answer у вопроса — номер правильного варианта (с 1).
      Вопросы и варианты можно добавлять копированием. -->
-<div class="quiz">
+<div class="quiz" data-pass="80">
   <div class="quiz-q" data-answer="2">
     <p class="quiz-question">[Вопрос 1?]</p>
     <label class="quiz-option"><input type="radio"> <span>[Вариант А]</span></label>

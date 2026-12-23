@@ -9,7 +9,7 @@
   const h1 = article.querySelector('h1');
   const page = I.current;
   if (h1 && page) {
-    const minutes = page.minutes || I.estimateMinutes(article);
+    const minutes = I.estimateMinutes(article);
     const parts = [];
 
     if (page.reference) {
@@ -37,7 +37,7 @@
     anchor.className = 'heading-anchor';
     anchor.href = '#' + h.id;
     anchor.setAttribute('aria-label', 'Ссылка на этот раздел');
-    anchor.innerHTML = I.icon('link');
+    anchor.textContent = '#';
     h.appendChild(anchor);
   });
 

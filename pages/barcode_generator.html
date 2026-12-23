@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Генератор штрихкодов и QR — IMPERIAL PVZ</title>
+<title>Генератор ШК — IMPERIAL PVZ</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1F2023">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -46,8 +46,8 @@
     <article class="doc-content">
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
-<h1>Генератор штрихкодов и QR</h1>
-<p class="lead">Выберите формат и введите данные. Печатайте этикетки или скачивайте их в PNG и SVG. Ввод сохраняется на этом устройстве. После работы нажмите «Очистить».</p>
+<h1>Генератор ШК</h1>
+<p class="lead">Введите код — штрихкод появится сразу. Его можно распечатать или сохранить картинкой.</p>
 
 <!-- Логика — scripts/barcode.js. Введённые коды и настройки сохраняются в браузере -->
 <div class="barcode-tool" data-barcode>
@@ -57,10 +57,6 @@
       <div class="barcode-pills" role="radiogroup" aria-labelledby="barcode-format-label">
         <label><input type="radio" name="barcode-format" value="code128" checked><span>Code 128</span></label>
         <label><input type="radio" name="barcode-format" value="ean13"><span>EAN-13</span></label>
-        <label><input type="radio" name="barcode-format" value="ean8"><span>EAN-8</span></label>
-        <label><input type="radio" name="barcode-format" value="upca"><span>UPC-A</span></label>
-        <label><input type="radio" name="barcode-format" value="code39"><span>Code 39</span></label>
-        <label><input type="radio" name="barcode-format" value="qr"><span>QR-код</span></label>
       </div>
     </div>
 
@@ -105,14 +101,8 @@
   </div>
   <div class="card">
     <div class="card-icon" aria-hidden="true"><span class="icon icon--package"></span></div>
-    <h4>EAN-13, EAN-8 и UPC-A</h4>
-    <p>Товарные коды из 13, 8 и 12 цифр соответственно. Можно ввести на одну цифру меньше для расчёта контрольной.</p>
-  </div>
-  <div class="card">
-    <h4>Code 39</h4><p>Для оборудования с поддержкой Code 39. Подходит для коротких инвентарных номеров вроде PVZ-042.</p>
-  </div>
-  <div class="card">
-    <h4>QR-код</h4><p>Для ссылок и текста, в том числе на русском. Введите полный адрес с https://. Не вставляйте пароли или коды авторизации.</p>
+    <h4>EAN-13</h4>
+    <p>Товарный штрихкод из 13 цифр. Введите 12 — контрольная цифра допишется сама.</p>
   </div>
 </div>
 

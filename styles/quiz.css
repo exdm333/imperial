@@ -5,7 +5,7 @@
 .quiz-prev { margin-bottom: 20px; }
 
 .quiz-q {
-  overflow-wrap: anywhere; hyphens: auto; margin-bottom: 14px; padding: 20px;
+  margin-bottom: 16px; padding: 24px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
   transition: border-color var(--dur);
 }
@@ -171,7 +171,7 @@
 /* ---------- Пары (match) ---------- */
 .quiz-match { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(44px, 9vw, 96px); }
 .quiz-match-lines { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.quiz-match-col { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
+.quiz-match-col { display: grid; align-content: start; gap: 8px; }
 .quiz-match-item {
   --pair: var(--line);
   position: relative; display: flex; align-items: center; min-height: 52px; padding: 10px 14px;
@@ -352,7 +352,7 @@
 }
 
 @media (max-width: 560px) {
-  .quiz-q { padding: 14px; }
+  .quiz-q { padding: 18px; }
   .quiz-actions .btn { width: 100%; }
   .quiz-bins { grid-template-columns: 1fr; }
   .quiz-bin { min-height: 0; }
@@ -361,57 +361,7 @@
   .quiz-match-item { min-height: 48px; padding: 8px 10px; font-size: 14px; }
   .quiz-card { min-height: 180px; padding: 44px 20px 32px; font-size: 17px; }
   .quiz-deck-done { min-height: 180px; }
-  .quiz-swipe-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .quiz-swipe-mid { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
-  .quiz-swipe-btn { justify-content: center; padding: 6px; gap: 4px; font-size: 14px; }
-  .quiz-order li { gap: 8px; padding: 6px; }
-  .quiz-order-btns { flex-direction: column; gap: 2px; }
-  .quiz-order-btns .icon-btn, .quiz-swipe-undo { width: 44px; height: 44px; }
-  .quiz-option { padding: 10px; gap: 8px; }
-  .quiz-tf-btns span, .quiz-bin-title, .quiz-chip { min-height: 44px; }
-  .quiz-match-item, .quiz-chip, .quiz-card-text { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
-  .quiz-match-item { padding-inline: 8px; }
-  .quiz-option span { min-width: 0; }
+  .quiz-swipe-btn { padding: 0 14px; font-size: 14px; }
   .quiz-swipe-mid { gap: 4px; }
   .quiz-fill { font-size: 17px; }
 }
-
-/* Сканирование и диалоги — обычные кнопки, доступны с клавиатуры и без перетаскивания. */
-.game fieldset { border: 0; min-width: 0; }
-.game fieldset + fieldset { margin-top: 16px; }
-.game legend { color: var(--text-soft); margin-bottom: 10px; }
-.game strong { display: block; color: var(--accent); margin-bottom: 12px; }
-.game small { display: block; margin-top: 8px; color: var(--muted); }
-.game-choices { display: grid; gap: 8px; }
-.game-shelf .game-choices {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 8px;
-}
-.game-shelf button { box-shadow: 0 4px 0 var(--line); }
-.game-shelf button::after {
-  content: ""; display: block; width: 64px; height: 6px; margin: 5px auto 0;
-  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 3px, currentColor 3px 6px, transparent 6px 7px, currentColor 7px 9px, transparent 9px 13px);
-  opacity: .45;
-}
-@media (max-width: 480px) {
-  .game-shelf .game-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.game button {
-  min-height: 48px; padding: 10px; cursor: pointer; border: 1px solid var(--line); border-radius: var(--radius-sm);
-  color: var(--text); background: var(--bg); font: inherit; line-height: 1.4; overflow-wrap: anywhere;
-}
-.game-dialog legend { padding: 12px; background: var(--accent-soft); border-radius: 0 12px 12px; }
-.game-dialog button { text-align: left; border-bottom-right-radius: 0; }
-.game-dialog small:empty { display: none; }
-.game button:focus-visible { outline: 2px solid var(--gold-ui); outline-offset: 3px; }
-@media (hover: hover) {
-  .game button:not(:disabled):hover { border-color: var(--gold-ui); }
-}
-.game:not(.game-dialog) button { font: 700 17px monospace; letter-spacing: .04em; white-space: pre-wrap; }
-.game-shelf strong { font: 700 18px monospace; }
-.game button[aria-pressed="true"] { border-color: var(--gold-ui); background: var(--accent-soft); box-shadow: inset 4px 0 var(--gold-ui); }
-.game button:disabled { cursor: default; opacity: 1; }
-.game button.is-correct { border-color: var(--success); color: var(--success); }
-.game button.is-wrong { border-color: var(--danger); color: var(--danger); }
-.game button.is-correct::before { content: "✓ "; }
-.game button.is-wrong::before { content: "✕ "; }

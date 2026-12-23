@@ -10,7 +10,6 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
-<link rel="stylesheet" href="../styles/salary.css">
 <script>
   (function () {
     var t = null;
@@ -48,7 +47,7 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Калькулятор зарплаты</h1>
-<p class="lead">Оцените оплату за смену, неделю, месяц и год. Коэффициенты — пример внутреннего расчёта IMPERIAL. Фактическую оплату и порядок начисления премии проверьте по своим условиям работы.</p>
+<p class="lead">Посчитайте оплату за смену, неделю, месяц и год&nbsp;— с учётом отработанных часов, обязанностей, графика и налога.</p>
 
 <!-- Логика — scripts/salary.js, оформление — styles/salary.css.
      Ставка, обязанности с процентами, графики и НДФЛ — scripts/site-data.js → salary. Введённое хранится в браузере -->
@@ -56,12 +55,12 @@
 
 <h2>Как считается оплата смены</h2>
 <div class="salary-formula" data-reveal>
-  <span>Ставка пункта</span><i>÷</i><span><span data-salary-value="shiftHours"></span> ч</span><i>×</i><span>Часы по факту</span><i>×</i><span>% выполнения</span>
+  <span>Ставка пункта</span><i>÷</i><span>12 часов</span><i>×</i><span>Часы по факту</span><i>×</i><span>% выполнения</span>
 </div>
 <ol class="steps" data-stagger>
-  <li><b>Ставка делится на <span data-salary-value="shiftHours"></span> ч</b>Получается стоимость одного часа. Ставка&nbsp;— это оплата полной смены на вашем пункте.</li>
+  <li><b>Ставка делится на 12 часов</b>Получается стоимость одного часа. Ставка&nbsp;— это оплата полной смены на вашем пункте.</li>
   <li><b>Час умножается на отработанное время</b>Считаются часы по факту: вышли на полсмены&nbsp;— получаете половину ставки.</li>
-  <li><b>Сумма умножается на процент выполнения</b>Все обязанности выполнены&nbsp;— 100%. В этой модели невыполненный пункт уменьшает расчётную сумму на указанный процент.</li>
+  <li><b>Сумма умножается на процент выполнения</b>Все обязанности выполнены&nbsp;— 100%. Каждый невыполненный пункт снимает свой процент.</li>
 </ol>
 
 <h2>Что влияет на сумму</h2>
@@ -69,7 +68,7 @@
   <div class="card">
     <div class="card-icon" aria-hidden="true"><span class="icon icon--list-checks"></span></div>
     <h4>Обязанности</h4>
-    <p>Приход до <span data-shift="arrival"></span>, сбор возвратов до <span data-shift="returns"></span> и пункты закрытия смены. У каждого свой процент&nbsp;— он виден в калькуляторе.</p>
+    <p>Приход до 8:50, сбор возвратов до 10:00 и пункты закрытия смены. У каждого свой процент&nbsp;— он виден в калькуляторе.</p>
   </div>
   <div class="card">
     <div class="card-icon" aria-hidden="true"><span class="icon icon--clock"></span></div>
@@ -78,8 +77,8 @@
   </div>
   <div class="card">
     <div class="card-icon" aria-hidden="true"><span class="icon icon--shield"></span></div>
-    <h4>Налог</h4>
-    <p>Для оценки использована ставка <span data-salary-value="tax"></span>%. Фактический НДФЛ зависит от налоговой базы, вычетов и применимой ставки.</p>
+    <h4>Оформление</h4>
+    <p>При официальном устройстве с начисленной суммы удерживается НДФЛ 13%. Калькулятор показывает сумму до налога и на руки.</p>
   </div>
   <div class="card">
     <div class="card-icon" aria-hidden="true"><span class="icon icon--calendar"></span></div>
