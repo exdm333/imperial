@@ -9,7 +9,7 @@ from PIL import Image, ImageOps
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 
-from .auth import DB, Avatar, User, avatar_url, current_user
+from .auth import DB, Avatar, User, avatar_url, current_user, record
 
 router = APIRouter(prefix="/api")
 Member = Annotated[User, Depends(current_user)]
@@ -79,13 +79,16 @@ def upload_avatar(
             set_={"version": stmt.excluded.version, "image": stmt.excluded.image},
         )
     )
+    record(db, "avatar_upload", path="/profile")
     db.commit()
     return {"avatar_url": avatar_url(user_id, version)}
 
 
 @router.delete("/me/avatar")
 def delete_avatar(user_id: Owner, db: DB):
-    db.execute(delete(Avatar).where(Avatar.user_id == user_id))
+    removed = db.execute(delete(Avatar).where(Avatar.user_id == user_id))
+    if removed.rowcount:
+        record(db, "avatar_delete", path="/profile")
     db.commit()
     return {"avatar_url": None}
 

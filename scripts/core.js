@@ -45,9 +45,7 @@
   const home = root + 'index.html';
   const certificateUrl = SITE.certificate ? url(SITE.certificate.slug) : null;
 
-  const inPages = /\/pages\/[^/]*$/.test(location.pathname);
-  const currentSlug = inPages ? decodeURIComponent(location.pathname.split('/').pop().replace(/\.html$/, '')) :
-    location.pathname === '/profile' ? 'profile' : null;
+  const currentSlug = window.accountProfile?.page === 'index' ? null : window.accountProfile?.page;
   const current = all.find(p => p.slug === currentSlug) || null;
 
   // ---------- Прогресс ----------

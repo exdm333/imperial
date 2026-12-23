@@ -1,5 +1,6 @@
 import json
 import re
+import secrets
 from contextlib import asynccontextmanager
 from html import escape
 from typing import Annotated
@@ -19,7 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteError
 from starlette.staticfiles import StaticFiles
 
-from . import auth, avatars, cms, state
+from . import audit, auth, avatars, cms, state
 from .db import ROOT, Base, SessionLocal, cache, engine, get_db
 
 
@@ -42,6 +43,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(auth.router)
+app.include_router(audit.router)
 app.include_router(avatars.router)
 app.include_router(cms.router)
 app.include_router(state.router)
@@ -59,6 +61,10 @@ async def security(request: Request, call_next):
     ):
         return JSONResponse({"detail": "Запрос отклонён."}, 403)
     response = await call_next(request)
+    # A sandboxed srcdoc inherits /admin's CSP. Only the authenticated editor
+    # can authorize its offline copies of the course scripts and fonts.
+    nonce = getattr(request.state, "preview_nonce", None)
+    preview_policy = f" 'nonce-{nonce}'; font-src 'self' data:" if nonce else ""
     response.headers.update(
         {
             "Cache-Control": response.headers.get("Cache-Control", "private, no-store"),
@@ -69,7 +75,7 @@ async def security(request: Request, call_next):
             "Content-Security-Policy": (
                 "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; "
                 "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'self'; "
-                "script-src 'self'; connect-src 'self'; worker-src 'none'"
+                f"script-src 'self'{preview_policy}; connect-src 'self'; worker-src 'none'"
             ),
         }
     )
@@ -109,12 +115,12 @@ def retire_worker():
 @app.get("/login")
 def login_page(request: Request, db: DB):
     try:
-        user, _ = auth.authenticate(request, db)
+        auth.authenticate(request, db)
     except HTTPException as exc:
         if exc.status_code != 401:
             raise
     else:
-        return RedirectResponse("/admin" if user.is_admin else "/", status_code=303)
+        return RedirectResponse("/", status_code=303)
     config = cms.get_settings(db)
     html = (ROOT / "panel/login.html").read_text()
     values = {key: escape(str(value)) for key, value in config.items()}
@@ -124,23 +130,28 @@ def login_page(request: Request, db: DB):
     return HTMLResponse(html)
 
 
+def account_tag(data: dict) -> str:
+    profile = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    return f'<script type="application/json" id="account-data">{profile}</script>'
+
+
 def profile_tag(db: Session, user: auth.User, config: dict, slug: str) -> str:
-    profile = json.dumps(
+    return account_tag(
         {
             "user": auth.identity(user),
             "state": state.read_state(db, user, slug),
             "site": config,
             "page": slug,
-        },
-        ensure_ascii=False,
-    ).replace("<", "\\u003c")
-    return f'<script type="application/json" id="account-data">{profile}</script>'
+        }
+    )
 
 
 @app.get("/admin")
-def admin_page(db: DB, user: Admin):
+def admin_page(db: DB, user: Admin, request: Request):
     config = cms.get_settings(db)
     html = (ROOT / "panel/admin.html").read_text()
+    request.state.preview_nonce = secrets.token_urlsafe(24)
+    html = html.replace("{{preview_nonce}}", request.state.preview_nonce, 1)
     return HTMLResponse(
         html.replace("<head>", "<head>" + profile_tag(db, user, config, "admin"), 1)
     )
@@ -173,21 +184,49 @@ def profile_page(db: DB, user: Member):
     return member_page(db, user, config, "profile", html)
 
 
+SESSION_SCRIPTS = (
+    '<script src="/scripts/session.js?v=preview" defer></script>'
+    '<script src="/scripts/events.js" defer></script>'
+)
+
+
 def member_page(db: Session, user: auth.User, config: dict, slug: str, html: str):
+    profile = profile_tag(db, user, config, slug)
+    return HTMLResponse(course_html(html, profile, SESSION_SCRIPTS))
+
+
+def course_html(html: str, profile: str, scripts: str) -> str:
     head = (
-        profile_tag(db, user, config, slug)
-        + '<link rel="stylesheet" href="/panel/ui.css"><script src="/panel/ui.js"></script>'
+        profile + '<link rel="stylesheet" href="/panel/ui.css"><script src="/panel/ui.js"></script>'
         '<link rel="stylesheet" href="/panel/feedback.css">'
         '<script src="/panel/lucide.min.js" defer></script>'
         '<script src="/panel/motion.js" defer></script>'
         '<script src="/panel/feedback.js" defer></script>'
-        '<script src="/scripts/session.js?v=cabinet" defer></script>'
+        + scripts
+        + '<script src="/scripts/account.js" defer></script>'
         '<link rel="stylesheet" href="/styles/account.css?v=cabinet">'
         '<link rel="stylesheet" href="/panel/motion.css">'
     )
     # Load the shared UI before the deferred course entry point.
     entry = '<script src="'
-    return HTMLResponse(html.replace(entry, head + entry, 1))
+    return html.replace(entry, head + entry, 1)
+
+
+@app.post("/api/admin/pages/{slug}/preview")
+def preview(slug: str, draft: cms.PageEdit, db: DB, user: Admin):
+    html, config, catalog = cms.preview_page(db, slug, draft)
+    profile = account_tag(
+        {
+            "preview": True,
+            "page": slug,
+            "site": config,
+            "catalog": catalog,
+            "user": {"id": 0, "login": "Сотрудник", "is_admin": False, "avatar_url": None},
+            "state": {},
+        }
+    )
+    scripts = '<script src="/scripts/preview.js" defer></script>'
+    return {"html": course_html(html, profile, scripts)}
 
 
 @app.get("/")
@@ -214,8 +253,8 @@ def panel_file(filename: str, request: Request, db: DB):
             media_type="image/webp",
             headers={"Cache-Control": "public, max-age=300"},
         )
-    if filename in {"admin.css", "admin.js", "editor.css", "editor.js"}:
-        auth.require_admin(auth.authenticate(request, db)[0])
+    if filename in {"admin.css", "admin.js", "editor.css", "editor.js", "preview.js"}:
+        auth.require_admin(auth.current_user(request, db), db)
     elif filename not in {
         "feedback.css",
         "feedback.js",

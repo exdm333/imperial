@@ -5,7 +5,7 @@ from io import BytesIO
 
 from PIL import Image
 
-from backend import avatars, cms
+from backend import avatars
 
 pytest_plugins = ("tests.test_auth",)
 
@@ -16,9 +16,8 @@ def photo(fmt="PNG", size=(72, 72), **options):
     return output.getvalue()
 
 
-def test_avatar_lifecycle_and_permissions(accounts, monkeypatch):
+def test_avatar_lifecycle_and_permissions(accounts):
     admin, staff, _, _ = accounts
-    monkeypatch.setattr(cms, "get_catalog", lambda db: {"modules": []})
     credentials = {"login": "student", "password": secrets.token_urlsafe(16)}
     created = admin.post("/api/admin/users", json=credentials).json()
     account = created["id"]
@@ -61,6 +60,12 @@ def test_avatar_lifecycle_and_permissions(accounts, monkeypatch):
     assert staff.get("/api/me").json()["avatar_url"] is None
     assert staff.post("/api/logout").is_success
     assert staff.get(url).status_code == 401
+    events = admin.get("/api/admin/logs", params={"user_id": account, "category": "profile"}).json()
+    assert [row["action"] for row in events["items"]] == [
+        "avatar_delete",
+        "avatar_upload",
+        "avatar_upload",
+    ]
 
 
 def test_photo_orientation_cropping_and_metadata():
@@ -111,7 +116,7 @@ def test_invalid_uploads_keep_previous_avatar(accounts):
     assert admin.get("/api/me").json()["avatar_url"] == url
 
 
-def test_profile_counts_only_own_sessions(accounts):
+def test_profile_shows_dates_without_session_counts(accounts):
     admin, staff, _, _ = accounts
     credentials = {"login": "employee", "password": secrets.token_urlsafe(16)}
     created = admin.post("/api/admin/users", json=credentials).json()
@@ -120,6 +125,6 @@ def test_profile_counts_only_own_sessions(accounts):
     assert staff.post("/api/login", json=credentials).is_success
     data = staff.get("/api/me/profile").json()
     assert data["id"] == created["id"] and data["created_at"] == created["created_at"]
-    assert data["session_count"] == 2 and data["active_sessions"] == 1
+    assert "session_count" not in data and "active_sessions" not in data
     assert data["last_login"] == admin.get("/api/admin/sessions").json()["items"][0]["login_at"]
     assert "password_hash" not in data and "token_digest" not in data

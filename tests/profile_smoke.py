@@ -14,8 +14,9 @@ def check_profile(page, base, login, role, percent):
     expect(page).to_have_url(base + "profile")
     expect(page.locator("#profile-login")).to_have_text(login)
     expect(page.locator("#profile-role")).to_have_text(role)
-    expect(page.locator("#login-count")).to_have_text("1")
-    expect(page.locator("#session-count")).to_have_text("1")
+    expect(page.locator("#login-count, #session-count")).to_have_count(0)
+    expect(page.locator("#member-since")).not_to_have_text("—")
+    expect(page.locator("#last-login")).not_to_have_text("—")
     expect(page.locator("#profile-error")).to_be_hidden()
     expect(page.locator(".profile-ring")).to_have_attribute("aria-valuenow", str(percent))
     expect(page.locator(".study-days > li")).to_have_count(14)
@@ -35,17 +36,62 @@ def check_image(container):
     return image.get_attribute("src")
 
 
+def check_camera(page):
+    profile = page.locator("#profile-photo")
+    profile.hover()
+    expect(profile.locator(".photo-overlay")).to_have_css("opacity", "1")
+    editor = page.locator("#photo-editor")
+    capture = editor.locator("#photo-capture")
+    for take_photo in (False, True):
+        profile.click()
+        editor.get_by_role("button", name="Сделать фото").click()
+        expect(capture).to_be_enabled()
+        track = page.locator("#photo-video").evaluate_handle(
+            "video => video.srcObject.getVideoTracks()[0]"
+        )
+        if take_photo:
+            capture.click()
+            expect(editor.locator("#photo-preview")).to_be_visible()
+            editor.get_by_role("button", name="Сохранить").click()
+            check_image(profile)
+        else:
+            page.keyboard.press("Escape")
+        expect(editor).to_be_hidden()
+        expect(profile).to_be_focused()
+        assert track.evaluate("track => track.readyState") == "ended"
+
+    page.evaluate("""() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+            throw new DOMException('Denied', 'NotAllowedError');
+        };
+    }""")
+    profile.click()
+    editor.locator("#photo-camera").click()
+    expect(editor.locator("#photo-error")).to_contain_text("Разрешите доступ")
+    expect(editor.locator("#photo-upload")).to_be_visible()
+    editor.locator("#photo-close").click()
+
+
 def check_photo(page, admin, base):
     profile = page.locator("#profile-photo")
     header = page.locator(".account summary")
-    file = page.locator("#photo-file")
-    file.set_input_files({"name": "invalid.txt", "mimeType": "text/plain", "buffer": b"invalid"})
+    editor = page.get_by_role("dialog", name="Фото профиля")
+    expect(editor).to_be_hidden()
+    profile.click()
+    with page.expect_file_chooser() as camera:
+        editor.get_by_role("button", name="Сделать фото").click()
+    assert camera.value.element.get_attribute("capture") == "user"
+    camera.value.set_files([])
+    with page.expect_file_chooser() as picker:
+        editor.get_by_role("button", name="Загрузить фото").click()
+    assert picker.value.element.get_attribute("capture") is None
+    picker.value.set_files({"name": "invalid.txt", "mimeType": "text/plain", "buffer": b"invalid"})
     expect(page.locator("#photo-error")).to_be_visible()
     expect(page.locator("#photo-save")).to_be_hidden()
 
     photo = BytesIO()
     Image.new("RGB", (160, 120), "#ba983e").save(photo, format="PNG")
-    file.set_input_files(
+    page.locator("#photo-file").set_input_files(
         {
             "name": "portrait" * 8 + ".png",
             "mimeType": "image/png",
@@ -54,6 +100,7 @@ def check_photo(page, admin, base):
     )
     expect(page.locator("#photo-error")).to_be_hidden()
     expect(page.locator("#photo-preview")).to_be_visible()
+    assert editor.evaluate("box => box.scrollWidth <= box.clientWidth")
     expect(profile.locator("[data-slot=avatar-image]")).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth") <= page.viewport_size["width"]
     page.locator("#photo-save").click()
@@ -62,10 +109,12 @@ def check_photo(page, admin, base):
     page.reload()
     assert check_image(header) == check_image(profile) == src
     admin.goto(base + "admin#users")
+    expect(admin.locator('#sidebar a[href="/profile"]')).to_have_count(0)
     worker = admin.locator("#records .person").filter(has_text="worker")
     assert check_image(worker) == src
 
     dialog = page.get_by_role("alertdialog")
+    profile.click()
     page.locator("#photo-remove").click()
     expect(dialog).to_be_visible()
     page.keyboard.press("Escape")
@@ -79,6 +128,7 @@ def check_photo(page, admin, base):
     page.reload()
     expect(profile.locator("[data-slot=avatar-image]")).to_have_count(0)
     expect(profile.locator("[data-slot=avatar-fallback]")).to_be_visible()
+    profile.click()
     expect(page.locator("#photo-remove")).to_be_hidden()
 
 
@@ -91,10 +141,10 @@ def run(browser, base, login, password):
     for page in (admin, worker):
         page.set_default_timeout(10000)
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+        page.on("response", lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None)
     worker.goto(base + "profile")
     expect(worker).to_have_url(base + "login")
-    sign_in(admin, base, login, password, "admin")
+    sign_in(admin, base, login, password, "")
     worker_password = secrets.token_urlsafe(20)
     created = admin.request.post(
         base + "api/admin/users",
@@ -102,8 +152,9 @@ def run(browser, base, login, password):
         data={"login": "worker", "password": worker_password},
     )
     assert created.status == 201
-    admin.locator('#sidebar a[href="/profile"]').click()
+    admin.locator(".cabinet-link").click()
     check_profile(admin, base, login, "Администратор", 0)
+    check_camera(admin)
 
     sign_in(worker, base, "worker", worker_password, "")
     # Complete the first lessons and a quiz in the disposable worker account.
@@ -132,6 +183,9 @@ def run(browser, base, login, password):
 
 if __name__ == "__main__":
     with test_server() as (base, login, password), sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        browser = pw.chromium.launch(
+            executable_path=shutil.which("chromium"),
+            args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+        )
         run(browser, base, login, password)
         browser.close()

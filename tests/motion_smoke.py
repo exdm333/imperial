@@ -181,7 +181,7 @@ if __name__ == "__main__":
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         check_login(page, base)
-        sign_in(page, base, login, password, "admin")
+        sign_in(page, base, login, password, "")
         for reduced in (False, True):
             check_motion(page, base, reduced)
         assert not errors, errors

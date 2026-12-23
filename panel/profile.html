@@ -8,8 +8,8 @@
   <title>Личный кабинет — {{brand}}</title>
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/styles/main.css">
-  <link rel="stylesheet" href="/styles/profile.css">
-  <script src="/scripts/main.js?v=cabinet" defer></script>
+  <link rel="stylesheet" href="/styles/profile.css?v=photo">
+  <script src="/scripts/main.js?v=photo" defer></script>
 </head>
 <body class="profile-page">
   <a class="skip-link" href="#main">К содержимому</a>
@@ -33,37 +33,15 @@
       <div class="profile-column">
         <section class="profile-card" aria-label="Профиль">
           <div class="profile-identity">
-            <div id="profile-photo"></div>
-            <div><h2 id="profile-login"></h2><span id="profile-role" data-slot="badge" data-variant="secondary"></span></div>
-          </div>
-          <div id="photo-editor">
-            <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-            <button type="button" data-slot="button" data-variant="outline" id="photo-drop" aria-describedby="photo-formats">
-              <svg class="lucide lucide-image-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/>
-                <path d="m14 19.5 3-3 3 3M17 22v-5.5"/><circle cx="9" cy="9" r="2"/>
-              </svg>
-              <span><b id="photo-action">Выберите фото</b><span class="drop-extra"> или перетащите сюда</span></span>
-              <small id="photo-formats">JPG, PNG или WebP до 5 МБ</small>
+            <button type="button" id="profile-photo" data-slot="button" data-variant="ghost"
+                    aria-label="Изменить фото профиля" aria-haspopup="dialog" aria-controls="photo-editor">
+              <span class="photo-overlay" aria-hidden="true"></span>
             </button>
-            <div id="photo-review" hidden>
-              <div class="photo-file">
-                <img id="photo-preview" alt="Предпросмотр аватара" width="72" height="72">
-                <div><b id="photo-name"></b><small>Так будет выглядеть ваш аватар</small></div>
-              </div>
-              <div class="photo-buttons">
-                <button id="photo-cancel" data-slot="button" data-variant="outline">Отмена</button>
-                <button id="photo-save" data-slot="button">Сохранить</button>
-              </div>
-            </div>
-            <button id="photo-remove" data-slot="button" data-size="sm" data-variant="ghost" hidden><i data-lucide="trash-2"></i>Удалить фото</button>
-            <div id="photo-error" hidden></div>
+            <div><h2 id="profile-login"></h2><span id="profile-role" data-slot="badge" data-variant="secondary"></span></div>
           </div>
           <dl class="profile-details">
             <div><dt>На сайте с</dt><dd id="member-since">—</dd></div>
             <div><dt>Последний вход</dt><dd id="last-login">—</dd></div>
-            <div><dt>Всего входов</dt><dd id="login-count">—</dd></div>
-            <div><dt>Активных сессий</dt><dd id="session-count">—</dd></div>
           </dl>
           <div id="profile-error" hidden></div>
         </section>
@@ -104,6 +82,48 @@
       </div>
     </div>
   </main>
+  <dialog id="photo-editor" data-slot="alert-dialog-content" data-size="default" aria-labelledby="photo-title">
+    <div class="photo-heading">
+      <h2 id="photo-title" data-slot="alert-dialog-title">Фото профиля</h2>
+      <button id="photo-close" data-slot="button" data-size="icon-sm" data-variant="ghost" aria-label="Закрыть">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div id="photo-options">
+      <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <input id="photo-native" type="file" accept="image/*" capture="user" hidden>
+      <button id="photo-camera" data-slot="button" data-variant="outline" autofocus>
+        <svg class="lucide lucide-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
+        Сделать фото
+      </button>
+      <button id="photo-upload" data-slot="button" data-variant="outline" aria-describedby="photo-formats">
+        <svg class="lucide lucide-image-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/>
+          <path d="m14 19.5 3-3 3 3M17 22v-5.5"/><circle cx="9" cy="9" r="2"/>
+        </svg>
+        Загрузить фото
+      </button>
+      <small id="photo-formats">JPG, PNG или WebP до 5 МБ и 16 Мп</small>
+      <button id="photo-remove" data-slot="button" data-variant="ghost" hidden><i data-lucide="trash-2"></i>Удалить фото</button>
+    </div>
+    <div id="photo-live" hidden>
+      <video id="photo-video" autoplay muted playsinline aria-label="Изображение с камеры"></video>
+      <span role="status">Открываем камеру…</span>
+    </div>
+    <div id="photo-review" hidden>
+      <img id="photo-preview" alt="Предпросмотр аватара" width="172" height="172">
+      <small id="photo-name"></small>
+    </div>
+    <div id="photo-error" hidden></div>
+    <div id="photo-buttons" data-slot="alert-dialog-footer" hidden>
+      <button id="photo-cancel" data-slot="button" data-variant="outline">Назад</button>
+      <button id="photo-capture" data-slot="button" disabled>Снять</button>
+      <button id="photo-save" data-slot="button" hidden>Сохранить</button>
+    </div>
+  </dialog>
   <button class="to-top" aria-label="Наверх"><i data-lucide="arrow-up"></i></button>
 </body>
 </html>

@@ -9,7 +9,9 @@
 
   text('#profile-login', user.login);
   text('#profile-role', user.is_admin ? 'Администратор' : 'Сотрудник');
-  $('#profile-photo').innerHTML = ImperialUI.avatar(user, 'xl');
+  const avatar = $('#profile-photo');
+  avatar.insertAdjacentHTML('afterbegin', ImperialUI.avatar(user, 'xl'));
+  $('.photo-overlay').append($('#photo-camera svg').cloneNode(true));
 
   async function loadDetails() {
     try {
@@ -19,80 +21,175 @@
       if (data.id !== user.id) return location.reload();
       text('#member-since', date(data.created_at));
       text('#last-login', date(data.last_login, true));
-      text('#login-count', data.session_count);
-      text('#session-count', data.active_sessions);
     } catch {
-      ImperialUI.alert($('#profile-error'), {type:'danger', text:'Не удалось загрузить данные входов. Обновите страницу.'});
+      ImperialUI.alert($('#profile-error'), {type:'danger', text:'Не удалось загрузить данные профиля. Обновите страницу.'});
     }
   }
 
-  const input = $('#photo-file');
-  const drop = $('#photo-drop');
   const editor = $('#photo-editor');
+  const options = $('#photo-options');
+  const input = $('#photo-file');
+  const nativeCamera = $('#photo-native');
+  const camera = $('#photo-camera');
+  const live = $('#photo-live');
+  const video = $('#photo-video');
+  const capture = $('#photo-capture');
   const preview = $('#photo-preview');
   const review = $('#photo-review');
-  const remove = $('#photo-remove');
   const save = $('#photo-save');
-  const cancel = $('#photo-cancel');
+  const remove = $('#photo-remove');
   const error = $('#photo-error');
   let file;
+  let revision = 0;
 
-  function showActions() {
-    text('#photo-action', user.avatar_url ? 'Замените фото' : 'Выберите фото');
-    remove.hidden = !user.avatar_url || !review.hidden;
+  function stopCamera() {
+    video.srcObject?.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+  }
+  function show(panel) {
+    const update = () => {
+      options.hidden = panel !== options;
+      live.hidden = capture.hidden = panel !== live;
+      review.hidden = save.hidden = panel !== review;
+      $('#photo-buttons').hidden = panel === options;
+      error.hidden = true;
+    };
+    if (!editor.open) return update();
+    ImperialUI.motion.resize(editor, update);
+    ImperialUI.motion.enter(panel);
+  }
+  function releasePhoto() {
+    // Invalidate pending camera permission requests and canvas callbacks.
+    revision++;
+    stopCamera();
+    input.value = nativeCamera.value = '';
+    if (file) URL.revokeObjectURL(preview.src);
+    file = null;
   }
   function resetPhoto() {
-    file = null;
-    input.value = '';
-    if (preview.src) URL.revokeObjectURL(preview.src);
+    releasePhoto();
     preview.removeAttribute('src');
-    error.hidden = true;
-    review.hidden = true;
-    drop.hidden = false;
-    showActions();
+    remove.hidden = !user.avatar_url;
+    show(options);
   }
   function rejectPhoto(message) {
     resetPhoto();
     ImperialUI.alert(error, {type:'danger', text:message});
-    drop.focus({preventScroll:true});
+    $('#photo-upload').focus({preventScroll:true});
   }
-  function selectPhoto(files) {
-    if (!files.length) return;
-    if (files.length !== 1) return rejectPhoto('Выберите одно фото.');
-    const image = files[0];
+  function selectPhoto(image) {
+    if (!image || !editor.open) return;
     if (!input.accept.split(',').includes(image.type)) return rejectPhoto('Подойдут файлы JPG, PNG или WebP.');
     if (image.size > 5 * 1024 * 1024) return rejectPhoto('Выберите файл размером до 5 МБ.');
-    resetPhoto();
+    releasePhoto();
     file = image;
     preview.src = URL.createObjectURL(image);
   }
   preview.onload = () => {
+    if (!file || !editor.open) return;
     if (preview.naturalWidth * preview.naturalHeight > 16000000) {
       return rejectPhoto('Разрешение фотографии не должно превышать 16 Мп.');
     }
     text('#photo-name', file.name);
-    drop.hidden = true;
-    review.hidden = false;
-    showActions();
-    ImperialUI.motion.enter(review);
+    show(review);
     save.focus({preventScroll:true});
   };
   preview.onerror = () => {
     if (file) rejectPhoto('Не удалось открыть фото. Выберите другой файл.');
   };
-  drop.onclick = () => input.click();
-  input.onchange = () => selectPhoto(input.files);
-  drop.ondragover = event => {
-    event.preventDefault();
-    drop.classList.add('drag-over');
+
+  avatar.onclick = () => {
+    resetPhoto();
+    editor.showModal();
   };
-  drop.ondragleave = () => drop.classList.remove('drag-over');
-  drop.ondrop = event => {
+  avatar.ondragover = event => {
     event.preventDefault();
-    drop.classList.remove('drag-over');
-    if (!drop.disabled) selectPhoto(event.dataTransfer.files);
+    avatar.classList.add('drag-over');
   };
-  cancel.onclick = () => { resetPhoto(); drop.focus({preventScroll:true}); };
+  avatar.ondragleave = () => avatar.classList.remove('drag-over');
+  avatar.ondrop = event => {
+    event.preventDefault();
+    avatar.classList.remove('drag-over');
+    avatar.click();
+    if (event.dataTransfer.files.length !== 1) return rejectPhoto('Выберите одно фото.');
+    selectPhoto(event.dataTransfer.files[0]);
+  };
+  $('#photo-upload').onclick = () => input.click();
+  input.onchange = nativeCamera.onchange = event => selectPhoto(event.target.files[0]);
+  $('#photo-cancel').onclick = () => {
+    resetPhoto();
+    camera.focus({preventScroll:true});
+  };
+  $('#photo-close').onclick = () => editor.close();
+  editor.onkeydown = event => event.stopPropagation();
+  editor.oncancel = event => {
+    if (editor.hasAttribute('aria-busy')) event.preventDefault();
+  };
+  editor.onclose = () => {
+    if (editor.open) return;
+    releasePhoto();
+    avatar.focus({preventScroll:true});
+  };
+
+  camera.onclick = async () => {
+    if (matchMedia('(pointer:coarse)').matches || !navigator.mediaDevices?.getUserMedia) {
+      if (!window.isSecureContext && !('capture' in nativeCamera)) {
+        return rejectPhoto('Для доступа к камере откройте сайт по HTTPS или загрузите готовое фото.');
+      }
+      nativeCamera.click();
+      return;
+    }
+    const current = ++revision;
+    capture.disabled = true;
+    live.querySelector('[role=status]').hidden = false;
+    show(live);
+    $('#photo-cancel').focus({preventScroll:true});
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
+      if (current !== revision || !editor.open || document.hidden) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      stream.getVideoTracks()[0].onended = () => {
+        if (current === revision) rejectPhoto('Камера отключена. Подключите её и попробуйте снова.');
+      };
+      video.srcObject = stream;
+      await video.play();
+      if (current !== revision) return;
+      capture.disabled = false;
+      live.querySelector('[role=status]').hidden = true;
+      capture.focus({preventScroll:true});
+    } catch (reason) {
+      if (current === revision) rejectPhoto(reason.name === 'NotAllowedError'
+        ? 'Разрешите доступ к камере в настройках браузера или загрузите готовое фото.'
+        : 'Не удалось открыть камеру. Проверьте подключение или загрузите готовое фото.');
+    }
+  };
+  capture.onclick = () => {
+    const current = revision;
+    const {videoWidth:w, videoHeight:h} = video;
+    const side = Math.min(w, h);
+    if (!side) return rejectPhoto('Нет изображения с камеры. Попробуйте ещё раз.');
+    const canvas = document.createElement('canvas');
+    const size = Math.min(side, 768);
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    // Keep the square crop and orientation identical to the mirrored live preview.
+    ctx.setTransform(-1, 0, 0, 1, size, 0);
+    ctx.drawImage(video, (w-side)/2, (h-side)/2, side, side, 0, 0, size, size);
+    stopCamera();
+    capture.disabled = true;
+    canvas.toBlob(blob => {
+      if (current !== revision) return;
+      if (!blob) return rejectPhoto('Не удалось сделать снимок. Попробуйте ещё раз.');
+      selectPhoto(new File([blob], 'Снимок.jpg', {type:'image/jpeg'}));
+    }, 'image/jpeg', .94);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !live.hidden) resetPhoto();
+  });
+  window.addEventListener('pagehide', resetPhoto);
+  document.addEventListener('imperial:avatar', () => { remove.hidden = !user.avatar_url; });
 
   async function updatePhoto(method) {
     const uploading = method === 'POST';
@@ -108,7 +205,7 @@
       const data = await response.json();
       if (!response.ok) return rejectPhoto(data.detail);
       accountStorage.setAvatar(data.avatar_url);
-      resetPhoto();
+      editor.close();
       ImperialUI.notify({type:'success', title:uploading ? 'Фото обновлено' : 'Фото удалено'});
     } catch {
       ImperialUI.alert(error, {type:'danger', text:'Не удалось сохранить изменения. Проверьте соединение и повторите попытку.'});
@@ -116,7 +213,7 @@
       editor.removeAttribute('aria-busy');
       for (const button of editor.querySelectorAll('button')) button.disabled = false;
       save.textContent = 'Сохранить';
-      (review.hidden ? drop : save).focus({preventScroll:true});
+      if (editor.open) (review.hidden ? camera : save).focus({preventScroll:true});
     }
   }
   save.onclick = () => updatePhoto('POST');
@@ -126,8 +223,6 @@
       type:'danger', icon:'trash-2', confirm:'Удалить', cancel:'Отмена',
     })) updatePhoto('DELETE');
   };
-  document.addEventListener('imperial:avatar', showActions);
-  showActions();
 
   function renderActivity(history) {
     const seconds = lessons.reduce((sum, item) => {

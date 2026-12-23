@@ -13,14 +13,22 @@
     ['vendor/qrcode.js', '[data-barcode]'], ['barcode.js', '[data-barcode]'],
     ['trainer.js', '[data-trainer]'], ['salary.js', '[data-salary]'],
   ];
+  function resolve(root) {
+    return modules.filter(([,selector,exclude]) =>
+      (!selector || root.querySelector(selector)) && (!exclude || !root.querySelector(exclude))
+    ).map(([name]) => name);
+  }
+  // The editor packages these same modules for an offline, sandboxed iframe.
+  if (document.currentScript.hasAttribute('data-resolver')) {
+    window.resolveCourseScripts = resolve;
+    return;
+  }
   const version = new URL(document.currentScript.src).search;
   const base = document.currentScript.src.replace(/[^/]*$/, '');
   window.IMPERIAL_ROOT = base.replace(/scripts\/$/, '');
 
   // Сохраняем порядок даже при параллельной загрузке.
-  for (const [name, selector, exclude] of modules) {
-    if (selector && !document.querySelector(selector)) continue;
-    if (exclude && document.querySelector(exclude)) continue;
+  for (const name of resolve(document)) {
     const script = document.createElement('script');
     script.src = base + name + version;
     script.async = false;

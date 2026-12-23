@@ -99,16 +99,16 @@ def sign_in(page, base, login, password, destination):
     page.wait_for_load_state("load")
 
 
-def check_overview(page, base):
-    page.wait_for_selector('.plot[aria-valuemax="7"]')
-    page.locator("#period").select_option("30")
-    page.wait_for_selector('.plot[aria-valuemax="30"]')
+def check_admin_entry(page, base):
+    assert page.locator(".course-overview").is_visible()
+    assert page.request.get(base + "login", max_redirects=0).headers["location"] == "/"
+    page.locator(".account summary").click()
+    page.locator('.account-panel a[href="/admin"]').click()
+    page.wait_for_selector("#create")
+    assert page.locator("h1").inner_text() == "Пользователи"
+    assert not page.locator('a[href="/profile"], a[href="#overview"], .metrics').count()
+    assert "Сессий" not in page.locator("#records").inner_text()
     assert page.locator("#admin-avatar [data-slot=avatar-fallback]").is_visible()
-    page.locator('[data-slot=button-group] [data-metric="users"]').click()
-    assert page.locator('[data-metric="users"]').get_attribute("aria-pressed") == "true"
-    page.locator(".plot").press("Home")
-    assert page.locator(".plot").get_attribute("aria-valuenow") == "1"
-    assert page.locator("#devices svg").count()
     theme = page.locator("[data-theme-toggle]")
     assert page.locator("html").get_attribute("data-theme") == "dark"
     with page.expect_response(base + "api/state") as changed:
@@ -134,16 +134,16 @@ def check_overview(page, base):
     assert page.locator("#module-introduction[open]").is_visible()
     page.locator("[data-slot=page-history] > button").click()
     assert page.locator('[data-slot=history-link][href="/pages/intro.html"]').is_visible()
-    page.locator('[data-slot=history-link][href="/admin#overview"]').click()
-    page.wait_for_url(base + "admin#overview")
+    page.locator('[data-slot=history-link][href="/admin#users"]').click()
+    page.wait_for_url(base + "admin#users")
     assert page.locator("html").get_attribute("data-theme") == "dark"
 
 
 def setup_admin(browser, base, admin, password, worker_password):
     page = browser.new_page()
     page.set_default_timeout(12000)
-    sign_in(page, base, admin, password, "admin")
-    check_overview(page, base)
+    sign_in(page, base, admin, password, "")
+    check_admin_entry(page, base)
     page.locator("#create").click()
     page.locator("dialog#account-dialog input[name=login]").fill("worker")
     page.locator("dialog#account-dialog input[name=password]").fill(worker_password)
@@ -259,6 +259,7 @@ def check_site(browser, base, password):
     assert page.locator("[data-hub-continue] [data-label]").text_content() == "Перейти к уроку"
     assert page.evaluate("document.documentElement.dataset.theme") == "dark"
     assert context.request.get(base + "api/admin/users").status == 403
+    assert context.request.get(base + "api/admin/logs").status == 403
     assert context.request.get(base + "panel/admin.js").status == 403
     assert context.request.get(base + ".env").status == 404
     assert context.request.get(base + "backend/catalog.json").status == 404
@@ -353,6 +354,8 @@ def check_site(browser, base, password):
             questions += num
             assert page.locator("[data-type=game]").count() == page.locator(".game").count(), slug
             games += page.locator(".game").count()
+            if slug == "auth-test":
+                page.locator(".quiz-option").first.click()
             page.locator(".quiz-submit").click()
             assert page.locator(".is-missing").count(), slug
         if slug == "barcode_generator":
@@ -399,9 +402,32 @@ if __name__ == "__main__":
         admin = setup_admin(browser, base, login, password, worker_password)
         check_site(browser, base, worker_password)
         users = admin.request.get(base + "api/admin/users").json()
-        assert next(row for row in users if row["login"] == "worker")["completed"] == 42
-        assert next(row for row in users if row["is_admin"])["completed"] == 0
+        worker = next(row for row in users if row["login"] == "worker")
+        assert {"completed", "session_count", "active_sessions"}.isdisjoint(worker)
+        log = base + "api/admin/logs?user_id=" + str(worker["id"])
+        answers = admin.request.get(log + "&action=quiz_answer").json()["items"]
+        assert any(row["detail"] == "question-1" for row in answers)
+        assert admin.request.get(log + "&action=lesson_locked").json()["items"]
         admin.goto(base + "admin#sessions")
         admin.locator('tr:has-text("worker")').first.click()
         assert "127.0.0.1" in admin.locator("dialog#account-dialog").inner_text()
+        admin.get_by_text("Действия пользователя").click()
+        admin.wait_for_url(base + "admin#logs/" + str(worker["id"]))
+        admin.wait_for_selector(".logs tr[data-row]")
+        expect(admin.locator("#filter")).to_have_value(str(worker["id"]))
+        admin.locator('.bar.bottom a:has-text("Далее")').click()
+        admin.wait_for_url("**?offset=50&until=*")
+        admin.locator('.bar.bottom a:has-text("Назад")').click()
+        admin.wait_for_url("**?offset=0&until=*")
+        admin.locator("#category").select_option("learning")
+        admin.wait_for_url("**?category=learning")
+        admin.locator("#action").select_option("practice_answer")
+        admin.wait_for_selector(".logs tr:has-text('Ответ в ситуации')")
+        admin.locator(".logs tr[data-row]").first.click()
+        expect(admin.locator("#account-dialog")).to_contain_text("Браузер")
+        admin.locator("#account-dialog").press("Escape")
+        admin.locator("#category").select_option("auth")
+        admin.wait_for_selector(".logs tr:has-text('Вход в аккаунт')")
+        admin.set_viewport_size({"width": 360, "height": 780})
+        assert admin.evaluate("document.documentElement.scrollWidth <= innerWidth")
         browser.close()

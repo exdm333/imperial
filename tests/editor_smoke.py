@@ -1,5 +1,6 @@
 """Run with python -m tests.editor_smoke. Uses an isolated schema and a real browser."""
 
+import secrets
 import shutil
 
 from bs4 import BeautifulSoup
@@ -8,8 +9,32 @@ from playwright.sync_api import expect, sync_playwright
 from tests.smoke import sign_in, test_server
 
 
+def check_preview_access(browser, page, base):
+    preview = base + "api/admin/pages/intro/preview"
+    headers = {"X-Requested-With": "fetch"}
+    payload = {"version": 1, "title": "Урок", "html": "<p>Черновик</p>"}
+    assert page.request.post(preview, data=payload).status == 403
+    account = {"login": "student", "password": secrets.token_urlsafe(24)}
+    assert page.request.post(base + "api/admin/users", headers=headers, data=account).ok
+    student = browser.new_context(extra_http_headers=headers)
+    try:
+        assert student.request.post(preview, data=payload).status == 401
+        assert student.request.post(base + "api/login", data=account).ok
+        assert student.request.post(preview, data=payload).status == 403
+        assert student.request.get(base + "panel/preview.js").status == 403
+    finally:
+        student.close()
+
+
 def check_editor(page, base):
     errors = []
+    preview_requests = []
+
+    def observe(request):
+        if request.url.startswith("http") and request.frame.parent_frame:
+            preview_requests.append(request.url)
+
+    page.on("request", observe)
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.set_default_timeout(10000)
 
@@ -63,8 +88,20 @@ def check_editor(page, base):
     page.get_by_role("alertdialog").get_by_role("button", name="Вернуться").click()
     expect(page).to_have_url(base + "admin#pages/intro")
     expect(blocks).to_have_count(count + 2)
+    preview = page.frame_locator(".ed-viewport[aria-busy=false] iframe.is-ready")
+    expect(preview.locator("h1")).to_have_text("Обучение сотрудников")
+    expect(preview.locator(".doc-content p b").first).to_have_text("Условия выдачи")
+    expect(preview.locator(".callout").first).to_have_attribute("data-slot", "alert")
+    assert preview.locator("body").evaluate(
+        "() => origin === 'null' && !accountProfile.user.is_admin"
+    )
     click("Просмотр")
-    assert "Обучение сотрудников" in page.locator(".ed-preview").inner_text()
+    click("На телефоне")
+    assert preview.locator("body").evaluate("() => innerWidth === 375")
+    click("По ширине блока")
+    assert preview.locator("body").evaluate("() => innerWidth > 375")
+    preview.get_by_text("Памятка", exact=True).first.click()
+    expect(preview.locator("h1")).to_have_text("Обучение сотрудников")
     lesson = save("intro")
     assert lesson.h1.text == "Обучение сотрудников"
     assert lesson.p.b.text == "Условия выдачи"
@@ -73,6 +110,49 @@ def check_editor(page, base):
 
     open_editor("auth-test")
     count = blocks.count()
+    # This quiz is locked for the administrator. Check it as a learner with
+    # a temporary progress record and verify a draft never gets published.
+    quiz_url = base + "api/admin/pages/auth-test"
+    original = page.request.get(quiz_url).json()
+    expect(preview.locator("[data-game] .game")).to_be_visible()
+    click("HTML")
+    page.get_by_label("Название в меню").fill("Тестовая версия")
+    source = page.locator("#source textarea")
+    source.fill("""
+        <h1>Тест: вход в систему</h1>
+        <script>parent.document.title = "unexpected"</script>
+        <img src="/assets/../pages/intro.html" onerror="alert(1)">
+        <div class="quiz">
+          <div class="quiz-q" data-answer="1">
+            <p class="quiz-question">Черновик вопроса</p>
+            <label class="quiz-option"><input><span>Да</span></label>
+            <label class="quiz-option"><input><span>Нет</span></label>
+          </div>
+          <div class="quiz-q" data-type="input" data-answer="Москва">
+            <p class="quiz-question">Город</p><input class="quiz-input">
+          </div>
+          <button class="quiz-submit">Проверить</button>
+        </div>""")
+    expect(preview.locator(".quiz-question").first).to_have_text("Черновик вопроса")
+    expect(preview.locator("h1")).to_have_text("Тестовая версия")
+    expect(preview.locator("[data-slot=breadcrumb-page]")).to_have_text("Тестовая версия")
+    assert not preview.locator("body script, img[onerror], .doc-content img[src]").count()
+    preview.locator(".quiz-option", has_text="Да").click()
+    preview.locator(".quiz-input").fill("Москва")
+    page.locator("[data-theme-toggle]").click()
+    expect(preview.locator("html")).to_have_attribute("data-theme", "light")
+    expect(preview.locator(".quiz-input")).to_have_value("Москва")
+    preview.locator(".quiz-submit").click()
+    expect(preview.locator(".quiz-score")).to_have_text("2 из 2")
+    assert page.request.get(quiz_url).json() == original
+    assert page.evaluate(
+        "!JSON.parse(accountStorage.getItem('imperial-progress'))?.done?.['auth-test']"
+    )
+    click("Обновить предпросмотр")
+    expect(preview.locator(".quiz-submit")).to_be_visible()
+    page.get_by_label("Название в меню").fill(original["title"])
+    source.fill(original["html"])
+    click("Редактор")
     click("Настройки теста")
     page.get_by_label("Проходной балл, %").fill("75")
     page.locator(".ed-item").first.click()
@@ -87,6 +167,9 @@ def check_editor(page, base):
     page.get_by_label("Вопрос", exact=True).fill("Какие варианты подходят?")
     page.locator(".ed-heading [title='Переместить выше']").click()
     page.set_viewport_size({"width": 360, "height": 780})
+    expect(preview.locator("[data-quiz-goal]")).to_contain_text("75%")
+    expect(preview.locator(".quiz-question").first).to_have_text("Какие варианты подходят?")
+    expect(preview.locator(".quiz-q")).to_have_count(count + 1)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     quiz = save("auth-test")
     assert quiz.select_one(".quiz")["data-pass"] == "75"
@@ -127,6 +210,7 @@ def check_editor(page, base):
     page.locator(".quiz-submit").click()
     assert page.locator(".quiz-q").count() == before + len(types)
     assert page.locator(".is-missing").count()
+    assert not preview_requests, preview_requests
     assert not errors, errors
 
 
@@ -135,7 +219,8 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         try:
             page = browser.new_page()
-            sign_in(page, base, admin, password, "admin")
+            sign_in(page, base, admin, password, "")
+            check_preview_access(browser, page, base)
             check_editor(page, base)
             print("Редактирование уроков и тестов проверено.")
         finally:

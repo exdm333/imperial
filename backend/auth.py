@@ -1,7 +1,6 @@
 """Accounts, revocable PostgreSQL sessions and the administrator's audit log."""
 
 import hashlib
-import json
 import secrets
 import unicodedata
 from datetime import UTC, datetime, timedelta
@@ -12,12 +11,12 @@ from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, SecretStr, StrictBool
 from redis.exceptions import RedisError
-from sqlalchemy import DateTime, ForeignKey, Index, case, func, select, tuple_, update
+from sqlalchemy import DateTime, ForeignKey, Index, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship, selectinload
 from user_agents import parse
 
-from .db import Base, cache, get_db, settings
+from .db import ROOT, Base, cache, get_db, settings
 
 router = APIRouter(prefix="/api")
 DB = Annotated[Session, Depends(get_db)]
@@ -71,6 +70,65 @@ class LoginSession(Base):
     last_activity: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+page_paths = {"/", "/index.html", "/profile", "/admin"} | {
+    "/pages/" + path.name for path in (ROOT / "pages").glob("*.html")
+}
+
+
+class Action(Base):
+    __tablename__ = "action_log"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey(User.id, ondelete="SET NULL"))
+    session_id: Mapped[int | None] = mapped_column(ForeignKey(LoginSession.id, ondelete="SET NULL"))
+    ip: Mapped[str]
+    path: Mapped[str]
+    action: Mapped[str]
+    detail: Mapped[str]
+    source: Mapped[str]
+    status: Mapped[str]
+
+    __table_args__ = (
+        Index("log_user_order", "user_id", "id"),
+        Index("log_action_order", "action", "id"),
+    )
+
+
+def identify(db: Session, request: Request, user_id: int | None, session_id: int | None):
+    # The DB session belongs to this request. Never take the actor or IP from a submitted form.
+    db.info["actor"] = {
+        "user_id": user_id,
+        "session_id": session_id,
+        "ip": request.client.host if request.client else "unknown",
+        "path": request.url.path[:512].replace("\x00", ""),
+    }
+
+
+def record(
+    db: Session,
+    action: str,
+    detail: str = "",
+    *,
+    path: str | None = None,
+    client: bool = False,
+    failed: bool = False,
+):
+    # Use the same transaction as the change so a failed save never appears as successful.
+    actor = db.info["actor"].copy()
+    if path:
+        actor["path"] = path
+    db.add(
+        Action(
+            **actor,
+            action=action,
+            detail=detail,
+            source="client" if client else "server",
+            status="failed" if failed else "success",
+        )
+    )
 
 
 class Credentials(BaseModel):
@@ -204,7 +262,7 @@ def close_cookie_session(request: Request, db: Session):
     token = request.cookies.get(COOKIE)
     if token:
         at = now()
-        db.execute(
+        closed = db.execute(
             update(LoginSession)
             .where(
                 LoginSession.token_digest == digest(token),
@@ -212,7 +270,11 @@ def close_cookie_session(request: Request, db: Session):
                 LoginSession.expires_at > at,
             )
             .values(revoked_at=at, last_activity=at)
-        )
+            .returning(LoginSession.user_id, LoginSession.id)
+        ).one_or_none()
+        if closed:
+            identify(db, request, *closed)
+            record(db, "logout")
 
 
 @router.post("/login")
@@ -229,6 +291,9 @@ def login(data: Credentials, request: Request, response: Response, db: DB):
         or not user
         or not user.active
     ):
+        identify(db, request, None, None)
+        record(db, "login", "Неверные данные или доступ закрыт", failed=True)
+        db.commit()
         raise HTTPException(401, "Неверный логин или пароль.")
     if hasher.check_needs_rehash(user.password_hash):
         user.password_hash = hasher.hash(password)
@@ -236,18 +301,20 @@ def login(data: Credentials, request: Request, response: Response, db: DB):
     token = secrets.token_urlsafe(32)
     agent = request.headers.get("user-agent", "")[:2048]
     at = now()
-    db.add(
-        LoginSession(
-            user_id=user.id,
-            token_digest=digest(token),
-            ip=ip,
-            user_agent=agent,
-            device=device_name(agent),
-            login_at=at,
-            last_activity=at,
-            expires_at=at + timedelta(hours=settings.session_hours),
-        )
+    session = LoginSession(
+        user_id=user.id,
+        token_digest=digest(token),
+        ip=ip,
+        user_agent=agent,
+        device=device_name(agent),
+        login_at=at,
+        last_activity=at,
+        expires_at=at + timedelta(hours=settings.session_hours),
     )
+    db.add(session)
+    db.flush()
+    identify(db, request, user.id, session.id)
+    record(db, "login")
     db.commit()
     response.set_cookie(
         COOKIE,
@@ -304,20 +371,32 @@ def touch(db: Session, session_id: int, path: str):
 
 def current_user(request: Request, db: DB) -> User:
     user, session_id = authenticate(request, db)
+    identify(db, request, user.id, session_id)
     # Prefetching lessons, search indexing and background API polling are not activity.
-    if request.method == "GET" and (
-        request.headers.get("sec-fetch-dest") == "document"
-        or (
-            "sec-fetch-dest" not in request.headers
-            and "text/html" in request.headers.get("accept", "")
+    path = request.url.path
+    if (
+        request.method == "GET"
+        and path in page_paths
+        and (path != "/admin" or user.is_admin)
+        and "prefetch" not in request.headers.get("sec-purpose", "").lower()
+        and "prefetch" not in request.headers.get("purpose", "").lower()
+        and (
+            request.headers.get("sec-fetch-dest") == "document"
+            or (
+                "sec-fetch-dest" not in request.headers
+                and "text/html" in request.headers.get("accept", "")
+            )
         )
     ):
-        touch(db, session_id, request.url.path)
+        record(db, "page_view")
+        touch(db, session_id, path)
     return user
 
 
-def require_admin(user: Annotated[User, Depends(current_user)]) -> User:
+def require_admin(user: Annotated[User, Depends(current_user)], db: DB) -> User:
     if not user.is_admin:
+        record(db, "access_denied", failed=True)
+        db.commit()
         raise HTTPException(403, "Требуются права администратора.")
     return user
 
@@ -334,17 +413,12 @@ def profile(user: Annotated[User, Depends(current_user)], db: DB):
 
 @router.post("/activity")
 def activity(data: Activity, request: Request, db: DB):
-    _, session_id = authenticate(request, db)
-    path = data.path
-    if (
-        not path.startswith("/")
-        or path.startswith("//")
-        or len(path) > 512
-        or not path.isprintable()
-        or any(c in path for c in "?#\\")
-    ):
-        raise HTTPException(422, "Укажите путь страницы без домена, запроса и фрагмента.")
-    touch(db, session_id, path)
+    user, session_id = authenticate(request, db)
+    if data.path not in page_paths:
+        raise HTTPException(422, "Неизвестная страница.")
+    if data.path == "/admin" and not user.is_admin:
+        raise HTTPException(403, "Требуются права администратора.")
+    touch(db, session_id, data.path)
     return {"ok": True}
 
 
@@ -382,95 +456,6 @@ def sessions(db: Session, limit: int, offset: int = 0, user_id: int | None = Non
     ]
 
 
-def login_analytics(db: Session, at: datetime, days: int):
-    """Successful logins only. Last activity does not reconstruct past attendance."""
-    period = timedelta(days=days)
-    start = at.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days - 1)
-    daily = {start.date() + timedelta(days=i): {"logins": 0, "users": 0} for i in range(days)}
-    devices = {"Компьютеры": 0, "Телефоны": 0, "Планшеты": 0, "Другие": 0}
-    agent = LoginSession.user_agent
-    # Tablet agents can also contain "Mobile". Keep unknown devices separate.
-    kind = case(
-        (agent.regexp_match("iPad|Tablet|Kindle|Silk/", flags="i"), "Планшеты"),
-        (agent.regexp_match("Mobi|iPhone|iPod|Windows Phone", flags="i"), "Телефоны"),
-        (agent.regexp_match("Android", flags="i"), "Планшеты"),
-        (
-            agent.regexp_match("Windows NT|Macintosh|Linux|X11|CrOS", flags="i"),
-            "Компьютеры",
-        ),
-        else_="Другие",
-    )
-    day = func.date(func.timezone("UTC", LoginSession.login_at))
-    unique = func.count(LoginSession.user_id.distinct())
-    # One indexed range for the daily, device and whole-period totals. Distinct
-    # users across the period cannot be calculated by summing daily counts.
-    groups = db.execute(
-        select(day, kind, func.count(), unique)
-        .where(LoginSession.login_at.between(start, at))
-        .group_by(func.grouping_sets(day, kind, tuple_()))
-    )
-    for date, device, count, people in groups:
-        if date is not None:
-            daily[date] = {"logins": count, "users": people}
-        elif device is not None:
-            devices[device] = count
-        else:
-            logins, users = count, people
-
-    # Compare today's partial day to the same time of day in the preceding period.
-    previous_logins, previous_users = db.execute(
-        select(func.count(), unique).where(
-            LoginSession.login_at.between(start - period, at - period)
-        )
-    ).one()
-    return {
-        "days": days,
-        "daily": [{"date": date.isoformat(), **values} for date, values in daily.items()],
-        "devices": [{"label": label, "count": n} for label, n in devices.items()],
-        "logins": logins,
-        "users": users,
-        "previous_logins": previous_logins,
-        "previous_users": previous_users,
-    }
-
-
-@admin.get("/stats")
-def stats(db: DB, days: int = 7):
-    if days not in (7, 30, 90):
-        raise HTTPException(422, "Выберите период в 7, 30 или 90 дней.")
-    at = now()
-    analytics = login_analytics(db, at, days)
-    users, active = db.execute(
-        select(
-            func.count(User.id),
-            func.count(User.id).filter(User.active),
-        ).where(~User.is_admin)
-    ).one()
-    total, online = db.execute(
-        select(
-            func.count(LoginSession.id),
-            func.count(User.id.distinct()).filter(
-                ~User.is_admin,
-                User.active,
-                LoginSession.revoked_at.is_(None),
-                LoginSession.expires_at > at,
-                LoginSession.last_activity >= at - timedelta(minutes=5),
-            ),
-        )
-        .select_from(LoginSession)
-        .join(User)
-    ).one()
-    return {
-        "users": users,
-        "active_users": active,
-        "online": online,
-        "sessions": total,
-        "logins_today": analytics["daily"][-1]["logins"],
-        "recent": sessions(db, 8),
-        "analytics": analytics,
-    }
-
-
 @admin.get("/sessions")
 def session_list(
     db: DB,
@@ -478,10 +463,8 @@ def session_list(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
 ):
-    count = select(func.count(LoginSession.id))
-    if user_id is not None:
-        count = count.where(LoginSession.user_id == user_id)
-    return {"total": db.scalar(count), "items": sessions(db, limit, offset, user_id)}
+    items = sessions(db, limit + 1, offset, user_id)
+    return {"has_more": len(items) > limit, "items": items[:limit]}
 
 
 @admin.post("/sessions/{session_id}/revoke")
@@ -491,6 +474,7 @@ def revoke_session(session_id: int, db: DB):
         raise HTTPException(404, "Сессия не найдена.")
     if not item.revoked_at and item.expires_at > now():
         item.revoked_at = now()
+        record(db, "session_revoke", f"Сессия № {item.id}")
     db.commit()
     return {"ok": True}
 
@@ -501,10 +485,6 @@ def user_info(db: Session, user_id: int | None = None):
             User,
             func.max(LoginSession.login_at),
             func.max(LoginSession.last_activity),
-            func.count(LoginSession.id),
-            func.count(LoginSession.id).filter(
-                LoginSession.revoked_at.is_(None), LoginSession.expires_at > now()
-            ),
         )
         .options(selectinload(User.avatar))
         .outerjoin(LoginSession)
@@ -520,46 +500,14 @@ def user_info(db: Session, user_id: int | None = None):
             "created_at": user.created_at,
             "last_login": latest,
             "last_activity": activity_at,
-            "session_count": count,
-            "active_sessions": active,
         }
-        for user, latest, activity_at, count, active in db.execute(stmt)
+        for user, latest, activity_at in db.execute(stmt)
     ]
-
-
-def course_progress(lessons, value):
-    # Match scripts/core.js: only the consecutive prefix of completed steps counts.
-    # A failed retry doesn't erase a previously completed quiz.
-    try:
-        data = json.loads(value)
-    except (ValueError, RecursionError):
-        data = None
-    done = data.get("done") if isinstance(data, dict) else None
-    completed = passed = 0
-    if isinstance(done, dict) and isinstance(data.get("quiz"), dict):
-        for lesson in lessons:
-            if not done.get(lesson["slug"]):
-                break
-            completed += 1
-            if lesson.get("type") == "quiz":
-                passed += 1
-    return {"completed": completed, "total": len(lessons), "quizzes_passed": passed}
 
 
 @admin.get("/users")
 def users(db: DB):
-    from .cms import get_catalog
-    from .state import AccountValue
-
-    lessons = [lesson for module in get_catalog(db)["modules"] for lesson in module["lessons"]]
-    saved = db.execute(
-        select(AccountValue.user_id, AccountValue.value).where(
-            AccountValue.key == "imperial-progress"
-        )
-    )
-    progress = {account: course_progress(lessons, value) for account, value in saved}
-    empty = course_progress(lessons, "{}")
-    return [{**user, **progress.get(user["id"], empty)} for user in user_info(db)]
+    return user_info(db)
 
 
 @admin.post("/users", status_code=201)
@@ -571,10 +519,13 @@ def create_user(data: Credentials, db: DB):
         password_hash=staff_password(data.password),
     )
     db.add(user)
+    record(db, "user_create", user.login)
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
+        record(db, "user_create", "Логин занят", failed=True)
+        db.commit()
         raise HTTPException(409, "Этот логин уже занят.") from None
     return user_info(db, user.id)[0]
 
@@ -590,8 +541,10 @@ def change_user(user_id: int, data: UserUpdate, db: DB):
         raise HTTPException(422, "Укажите пароль или статус пользователя.")
     if data.password is not None:
         user.password_hash = staff_password(data.password)
-    if data.active is not None:
+        record(db, "password_change", user.login)
+    if data.active is not None and data.active != user.active:
         user.active = data.active
+        record(db, "user_enable" if user.active else "user_disable", user.login)
     if data.password is not None or not user.active:
         revoke_all(db, user.id)
     db.commit()

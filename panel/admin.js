@@ -98,7 +98,7 @@ function modal(title, content, submitLabel, onSubmit) {
       ${submitLabel ? `<div class="actions" data-slot="dialog-footer"><button type="button" ${buttonAttrs()} data-close>Отмена</button>
       <button type="submit" ${buttonAttrs('default')}>${submitLabel}</button></div>` : ''}
     </form>`;
-  dialog.querySelectorAll('[data-close]').forEach(btn => btn.onclick = () => dialog.close());
+  dialog.querySelectorAll('[data-close], a[href]').forEach(btn => btn.onclick = () => dialog.close());
   icons();
   if (!dialog.open) dialog.showModal();
   const form = dialog.querySelector('form');
@@ -177,12 +177,10 @@ function showUser(user) {
     ['Доступ', user.active ? tag('Открыт', true) : tag('Отключён')],
     ['Создан', date(user.created_at)],
     ['Последний вход', date(user.last_login)],
-    ['Активность', date(user.last_activity)],
-    ['Пройдено', esc(user.completed) + ' из ' + esc(user.total)],
-    ['Сдано тестов', esc(user.quizzes_passed)],
-    ['Всего сессий', esc(user.session_count)]
+    ['Активность', date(user.last_activity)]
   ]) + `<small>Часовой пояс — ${esc(zone)}</small>
     <div class="stack profile-actions">
+      ${userLogs(user.id)}
       <a ${buttonAttrs()} href="#sessions/${user.id}">${icon('monitor-smartphone')}Все сессии пользователя</a>
       ${user.is_admin ? '<p class="hint">Данные администратора задаются в .env на сервере.</p>' :
         `<button ${buttonAttrs()} id="password" type="button">${icon('key-round')}Сменить пароль</button>
@@ -207,10 +205,10 @@ function showSession(s) {
     ['Часовой пояс', esc(zone)],
     ['User-Agent', `<small>${esc(s.user_agent)}</small>`]
   ]) + `<div class="stack profile-actions">
+    ${userLogs(s.user_id)}
     <a ${buttonAttrs()} href="#sessions/${s.user_id}">${icon('history')}Все сессии пользователя</a>
     ${s.active ? `<button ${buttonAttrs('destructive')} id="revoke" type="button">${icon('log-out')}Завершить сессию</button>` : ''}
     </div>`);
-  dialog.querySelector('a').onclick = () => dialog.close();
   if (s.active) $('#revoke').onclick = () => confirmAction($('#revoke'), {
     title: 'Завершить сессию?', confirm: 'Завершить',
     text: `На устройстве ${s.device} пользователю ${s.login} потребуется войти заново.`,
@@ -244,202 +242,6 @@ function sessionsTable(items) {
   ], showSession);
 }
 
-let days = 7;
-let metric = 'logins';
-const displayNumber = n => n.toLocaleString('ru-RU');
-const dayLabel = (iso, month = 'short') =>
-  new Date(iso + 'T00:00:00Z').toLocaleDateString('ru-RU', {day:'numeric', month, timeZone:'UTC'}).replace('.', '');
-
-function activityChart(data) {
-  const box = $('#activity');
-  const records = data.daily;
-  const max = Math.max(...records.map(d => d[metric]), 1);
-  // Whole-number grid ticks remain meaningful even for a single login.
-  const intervals = Math.min(max, 4);
-  const ceiling = Math.ceil(max / intervals) * intervals;
-  const daysCount = records.length;
-  const x = i => i / (daysCount - 1) * 100;
-  const y = i => 100 - records[i][metric] * 100 / ceiling;
-  const points = records.map((_, i) => {
-    if (!i) return `M0 ${y(i)}`;
-    const mid = (x(i) + x(i - 1)) / 2;
-    return `C${mid} ${y(i - 1)},${mid} ${y(i)},${x(i)} ${y(i)}`;
-  }).join(' ');
-  const labels = Array.from({length:7}, (_, i) => Math.round(i * (daysCount - 1) / 6));
-  const diff = data[metric] - data['previous_' + metric];
-  if (!box.firstElementChild) {
-    box.innerHTML = `<div class="bar"><h2>Активность</h2>
-      <div data-slot="button-group" aria-label="Метрика" role="group">
-        <button type="button" ${buttonAttrs('outline','sm')} data-metric="logins">Входы</button>
-        <button type="button" ${buttonAttrs('outline','sm')} data-metric="users">Пользователи</button>
-      </div>
-    </div><div class="series"></div>`;
-    box.querySelectorAll('[data-metric]').forEach(button => button.onclick = () => {
-      if (metric === button.dataset.metric) return;
-      metric = button.dataset.metric;
-      activityChart(data);
-    });
-  }
-  for (const button of box.querySelectorAll('[data-metric]')) {
-    button.setAttribute('aria-pressed', String(metric === button.dataset.metric));
-  }
-  // Both metrics have the same number of Bézier segments. Interpolate
-  // from the displayed curve, even if a previous transition is mid-flight.
-  const previous = Array.from(box.querySelectorAll('.plot path'), path => getComputedStyle(path).d);
-  const previousY = box.querySelector('.end-point')?.style.top;
-  box.querySelector('.series').innerHTML = `
-    <div class="chart-total"><strong>${displayNumber(data[metric])}</strong>
-      <small><b>${diff > 0 ? '+' : ''}${displayNumber(diff)}</b> к предыдущему периоду</small>
-    </div>
-    <div class="plot" role="slider" aria-label="Данные по дням, UTC" aria-valuemin="1" aria-valuemax="${daysCount}" tabindex="0">
-      ${Array.from({length:intervals + 1}, (_, i) => `<div class="grid-line" style="bottom:${i * 100 / intervals}%">
-        <span>${displayNumber(i * ceiling / intervals)}</span></div>`).join('')}
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="gold-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stop-color="currentColor" stop-opacity=".38"/>
-          <stop offset="1" stop-color="currentColor" stop-opacity=".025"/>
-        </linearGradient></defs>
-        <path fill="url(#gold-fill)" d="${points} L100 100 L0 100 Z"/>
-        <path d="${points}" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="2.25" fill="none"/>
-      </svg>
-      <div class="axis">${labels.map(i => `<span style="left:${x(i)}%">${dayLabel(records[i].date)}</span>`).join('')}</div>
-      <span class="end-point" style="top:${y(daysCount - 1)}%"></span>
-      <div class="guide" aria-hidden="true"><span></span></div>
-      <div class="tooltip" aria-hidden="true"></div>
-    </div>`;
-  const plot = box.querySelector('.plot');
-  if (previous.length && previous.every(Boolean)) {
-    plot.dataset.morph = '';
-    plot.querySelectorAll('path').forEach((path, i) => path.style.setProperty('--previous-path', previous[i]));
-    plot.style.setProperty('--previous-y', previousY);
-  }
-  const guide = plot.querySelector('.guide');
-  const tooltip = plot.querySelector('.tooltip');
-  let index = -1;
-  function show(i, visible = true) {
-    const next = Math.max(0, Math.min(i, daysCount - 1));
-    if (next === index && tooltip.ariaHidden === String(!visible)) return;
-    index = next;
-    const point = records[index];
-    plot.setAttribute('aria-valuenow', index + 1);
-    plot.setAttribute('aria-valuetext', `${dayLabel(point.date,'long')}. Входов — ${point.logins}. Пользователей — ${point.users}`);
-    guide.ariaHidden = tooltip.ariaHidden = String(!visible);
-    guide.style.left = x(index) + '%';
-    guide.firstElementChild.style.top = y(index) + '%';
-    tooltip.style.left = x(index) + '%';
-    tooltip.classList.toggle('left', x(index) > 50);
-    tooltip.innerHTML = `<strong>${dayLabel(point.date,'long')} · UTC</strong>
-      <span>Входы <b>${displayNumber(point.logins)}</b></span>
-      <span>Пользователи <b>${displayNumber(point.users)}</b></span>`;
-  }
-  show(daysCount - 1, false);
-  plot.onfocus = () => show(index);
-  plot.onblur = plot.onpointerleave = () => show(index, false);
-  plot.onpointerdown = plot.onpointermove = event => {
-    const rect = plot.getBoundingClientRect();
-    show(Math.round((event.clientX - rect.left) / rect.width * (daysCount - 1)));
-  };
-  plot.onkeydown = event => {
-    const keys = {ArrowLeft:index - 1, ArrowRight:index + 1, Home:0, End:daysCount - 1};
-    if (event.key === 'Escape') show(index, false);
-    if (!Object.hasOwn(keys, event.key)) return;
-    event.preventDefault();
-    show(keys[event.key]);
-  };
-}
-
-function deviceChart({devices, logins}) {
-  const box = $('#devices');
-  let offset = 0;
-  const arcs = devices.map(({count}, i) => {
-    if (!count) return '';
-    const share = count / logins * 100;
-    const length = share === 100 ? 100 : share - Math.min(1, share / 8);
-    const arc = `<circle cx="60" cy="60" r="52" pathLength="100" stroke="var(--series${i})"
-      stroke-dasharray="${length} 100" stroke-dashoffset="-${offset}" data-slice="${i}"/>`;
-    offset += share;
-    return arc;
-  });
-  box.innerHTML = `<h2>Устройства</h2>
-    <div class="breakdown">
-      <div class="donut">
-        <svg viewBox="0 0 120 120" aria-hidden="true">${arcs.join('')}</svg>
-        <div><strong></strong><small></small></div>
-      </div>
-      <div class="legend">${devices.map(({label,count},i) => `<button type="button" ${buttonAttrs('ghost','sm')} data-device="${i}">
-        <span style="background:var(--series${i})"></span>${esc(label)}<b>${displayNumber(count)}</b></button>`).join('')}
-      </div>
-    </div>`;
-  const arcsList = box.querySelectorAll('[data-slice]');
-  const total = box.querySelector('strong');
-  const label = box.querySelector('small');
-  function highlight(index) {
-    const item = devices[index];
-    const next = item?.label ?? 'Всего входов';
-    if (label.textContent === next) return;
-    ImperialUI.motion.swap(total.parentElement, () => {
-      total.textContent = item ? (item.count / logins).toLocaleString('ru-RU',{style:'percent',maximumFractionDigits:1}) : displayNumber(logins);
-      label.textContent = next;
-    });
-    for (const arc of arcsList) arc.style.opacity = !item || arc.dataset.slice === index ? '1' : '.22';
-  }
-  highlight();
-  for (const control of box.querySelectorAll('[data-slice], [data-device]')) {
-    control.onpointerenter = control.onfocus = () => highlight(control.dataset.slice ?? control.dataset.device);
-    control.onpointerleave = control.onblur = () => highlight();
-  }
-}
-
-function overview(stats) {
-  const metrics = [
-    ['Сотрудники', stats.users, 'users', `С доступом — ${stats.active_users}`],
-    ['Онлайн', stats.online, 'activity', 'За 5 минут'],
-    ['Входы сегодня', stats.logins_today, 'log-in', 'С 00:00 по UTC'],
-    ['Сессии', stats.sessions, 'history', 'За всё время']
-  ];
-  view.innerHTML = `<section aria-label="Статистика" class="metrics">
-    ${metrics.map(([label, count, symbol, note]) => `<div class="metric panel" data-slot="card">
-      <div class="row">${label}${icon(symbol)}</div>
-      <strong>${displayNumber(count)}</strong><small>${esc(note)}</small></div>`).join('')}
-    </section>
-    <div class="bar period-row">
-      <span>${icon('calendar-days')}<span id="dates"></span></span>
-      <select aria-label="Период графиков" id="period">
-        ${[7,30,90].map(n => `<option value="${n}" ${n === days ? 'selected' : ''}>За ${n} дней</option>`).join('')}
-      </select>
-    </div>
-    <div id="charts"></div>
-    <section data-slot="card" class="panel"><div class="bar" data-slot="card-header"><div><h2>Последние входы</h2><small>Часовой пояс — ${esc(zone)}</small></div>
-      <a href="#sessions" ${buttonAttrs('link','sm')}>Все сессии ${icon('arrow-right')}</a></div>
-      <div id="records"></div></section>`;
-  const period = $('#period');
-  function draw(data) {
-    const {daily,logins} = data;
-    $('#dates').textContent = `${dayLabel(daily[0].date)} – ${dayLabel(daily.at(-1).date)} · UTC`;
-    $('#charts').innerHTML = logins ? '<div class="plots"><section id="activity" data-slot="card" class="panel"></section><section id="devices" data-slot="card" class="panel"></section></div>'
-      : `<div data-slot="card" class="panel">${empty('В этот период входов не было')}</div>`;
-    if (logins) {
-      activityChart(data);
-      deviceChart(data);
-    }
-    icons();
-  }
-  period.onchange = async () => {
-    period.disabled = true;
-    try {
-      const result = await request(ADMIN + 'stats?days=' + period.value);
-      if (!period.isConnected) return;
-      days = Number(period.value);
-      ImperialUI.motion.swap($('#charts'), () => draw(result.analytics));
-      ImperialUI.motion.enter($('#dates'));
-    } catch (error) {
-      period.value = days;
-      if (period.isConnected) notice('Не удалось обновить графики', 'danger', error.message);
-    } finally { period.disabled = false; }
-  };
-  if (stats.analytics) draw(stats.analytics);
-  sessionsTable(stats.recent);
-}
 // A native select only displays one line. Keep its menu, focus and keyboard
 // handling, and let long user-defined names wrap in the visible value.
 function wrapSelect(select) {
@@ -460,32 +262,109 @@ function users(list) {
     <label class="search" data-slot="input-group">${icon('search')}<input data-slot="input-group-control" type="search" placeholder="Поиск по логину" aria-label="Поиск по логину"></label>
     <small>Часовой пояс — ${esc(zone)}</small></div><div id="records"></div></section>`;
   function show(query) {
-    table($('#records'), ['Логин', 'Доступ', 'Вход', 'Активность', 'Сессий'],
+    table($('#records'), ['Логин', 'Доступ', 'Вход', 'Активность'],
       list.filter(u => u.login.toLowerCase().includes(query)), u => [
         person(u), u.active ? tag('Открыт', true) : tag('Отключён'),
-        date(u.last_login), date(u.last_activity), esc(u.session_count)
+        date(u.last_login), date(u.last_activity)
       ], showUser);
   }
   show('');
   $('.search input').oninput = e => ImperialUI.motion.swap($('#records'), () => show(e.target.value.trim().toLowerCase()));
 }
 
-function sessions(list, data, filter, start) {
-  const base = '#sessions' + (filter ? '/' + filter : '');
-  const next = start + data.items.length;
-  view.innerHTML = `<section data-slot="card" class="panel"><div class="bar">
-    <select aria-label="Пользователь" id="filter"><option value="">Все пользователи</option>
-      ${list.map(u => `<option value="${u.id}" ${String(u.id) === filter ? 'selected' : ''}>${esc(u.login)}</option>`).join('')}
-    </select><small>Часовой пояс — ${esc(zone)}</small>
-    </div><div id="records"></div><div class="bar bottom">
-      <span class="hint">${data.total ? `${start + 1}–${next} из ${data.total}` : 'Сессий пока нет'}</span>
-      <div data-slot="button-group" role="group" aria-label="Страницы сессий">
-      ${start ? `<a ${buttonAttrs()} href="${base}?offset=${Math.max(start - 50, 0)}">${icon('chevron-left')}Назад</a>` : ''}
-      ${next < data.total ? `<a ${buttonAttrs()} href="${base}?offset=${next}">Далее${icon('chevron-right')}</a>` : ''}
-      </div></div></section>`;
-  wrapSelect($('#filter'));
-  $('#filter').onchange = e => { location.hash = 'sessions' + (e.target.value ? '/' + e.target.value : ''); };
-  sessionsTable(data.items);
+const perPage = 50;
+const userLogs = id => `<a ${buttonAttrs()} href="#logs/${id}">${icon('scroll-text')}Действия пользователя</a>`;
+
+function logCaption({action, path, detail, source}, titles) {
+  const slug = path.match(/^\/pages\/([^/]+)\.html$/)?.[1];
+  const page = titles.get(slug) || path;
+  if (source === 'client') {
+    if (detail.startsWith('page-')) return titles.get(detail.slice(5)) || page;
+    const question = detail.match(/^question-(\d+)$/);
+    if (question) return `${page} · Вопрос ${question[1]}`;
+    const module = detail.match(/^module-(\d+)$/);
+    if (module) return 'Модуль ' + module[1];
+  }
+  if (['lesson_complete', 'quiz_result', 'checklist', 'page_edit'].includes(action)) {
+    return titles.get(detail) || detail || page;
+  }
+  if (detail) return detail;
+  if (path === '/' || path === '/index.html') return 'Главная';
+  if (path === '/admin') return 'Управление';
+  if (path === '/profile') return 'Личный кабинет';
+  return page;
+}
+
+function showLog(entry, categories, caption) {
+  const {label, at, category, path, ip, device, session_id, user_id, source, status} = entry;
+  modal('Запись журнала', person(entry) + info([
+    ['Действие', esc(label)],
+    ...(caption && caption !== path ? [['Подробности', esc(caption)]] : []),
+    ['Раздел', esc(categories[category])],
+    ['Время', date(at) + ` <small>${esc(zone)}</small>`],
+    ['Источник', source === 'server' ? 'Сервер' : 'Браузер'],
+    ['Статус', status === 'failed' ? 'Отказ' : 'Выполнено'],
+    ['Путь', esc(path)],
+    ['Адрес IP', esc(ip)],
+    ...(device ? [['Устройство', esc(device)]] : []),
+    ...(session_id ? [['Сессия', esc(session_id)]] : [])
+  ]) + (user_id ? `<div class="stack profile-actions">${userLogs(user_id)}</div>` : ''));
+}
+
+function selectFilter(id, title, placeholder, options, value) {
+  return `<select id="${id}" aria-label="${title}"><option value="">${placeholder}</option>
+    ${options.map(([key, label]) => `<option value="${esc(key)}" ${String(key) === value ? 'selected' : ''}>${esc(label)}</option>`).join('')}
+  </select>`;
+}
+
+// Preserve the first log page's highest ID while paging through a live journal.
+function records(key, [list, data, materials], filter, start, params) {
+  const {items, has_more, categories, actions, action_categories} = data;
+  const logs = key === 'logs';
+  const next = start + items.length;
+  const category = params.get('category');
+  const controls = selectFilter('filter', 'Пользователь', 'Все пользователи', list.map(u => [u.id, u.login]), filter);
+  const eventFilters = logs ? selectFilter('category', 'Категория', 'Все категории', Object.entries(categories), category)
+    + selectFilter('action', 'Действие', 'Все действия', Object.entries(actions)
+      .filter(([id]) => !category || action_categories[id] === category)
+      .sort((a, b) => a[1].localeCompare(b[1], 'ru')), params.get('action')) : '';
+
+  function link(offset) {
+    const query = new URLSearchParams(params);
+    query.delete('limit');
+    query.delete('user_id');
+    query.set('offset', offset);
+    if (logs && items.length && !query.has('until')) query.set('until', items[0].id);
+    return esc('#' + key + (filter ? '/' + filter : '') + '?' + query);
+  }
+
+  view.innerHTML = `<section data-slot="card" class="panel ${key}">
+    <div class="record-filters">${controls}${eventFilters}</div>
+    <div id="records"></div><div class="bar bottom">
+      <small>Часовой пояс — ${esc(zone)}</small>
+      ${start || has_more ? `<div data-slot="button-group" role="group" aria-label="Страницы">
+        ${start ? `<a ${buttonAttrs()} href="${link(Math.max(start - perPage, 0))}">${icon('chevron-left')}Назад</a>` : ''}
+        ${has_more ? `<a ${buttonAttrs()} href="${link(next)}">Далее${icon('chevron-right')}</a>` : ''}
+      </div>` : ''}
+    </div></section>`;
+  for (const select of view.querySelectorAll('select')) {
+    wrapSelect(select);
+    select.onchange = () => {
+      const query = new URLSearchParams();
+      const id = $('#filter').value;
+      if (logs && $('#category').value) query.set('category', $('#category').value);
+      if (logs && select.id !== 'category' && $('#action').value) query.set('action', $('#action').value);
+      location.hash = key + (id ? '/' + id : '') + (query.size ? '?' + query : '');
+    };
+  }
+  if (!logs) return sessionsTable(items);
+  const titles = new Map(materials.map(p => [p.slug, p.title]));
+  table($('#records'), ['Логин', 'Действие', 'Время', 'Адрес IP'], items, e => [
+    person(e),
+    `<div class="log-action">${esc(e.label)}${e.status === 'failed' ? tag('Отказ', false) : ''}
+      <small>${esc(logCaption(e, titles))}</small></div>`,
+    date(e.at), esc(e.ip)
+  ], entry => showLog(entry, categories, logCaption(entry, titles)));
 }
 
 function pages(list) {
@@ -685,7 +564,6 @@ function leaveEditor(title) {
 
 function updateTrail(key, tabs, pageTitle, filterLogin) {
   const items = [];
-  if (key !== 'overview') items.push({label: tabs.overview, href: '#overview'});
   if (key === 'catalog') items.push({label: tabs.settings, href: '#settings'});
   const detail = pageTitle || filterLogin;
   if (detail) items.push({label: tabs[key], href: '#' + key});
@@ -702,8 +580,8 @@ async function render() {
   currentHash = location.hash;
   const [route, query] = currentHash.slice(1).split('?');
   const [section, param = ''] = route.split('/');
-  const tabs = {overview:'Обзор', users:'Пользователи', sessions:'Сессии', pages:'Материалы', settings:'Настройки сайта', catalog:'Данные сайта'};
-  const key = Object.hasOwn(tabs, section) ? section : 'overview';
+  const tabs = {logs:'Логи', users:'Пользователи', sessions:'Сессии', pages:'Материалы', settings:'Настройки сайта', catalog:'Данные сайта'};
+  const key = Object.hasOwn(tabs, section) ? section : 'users';
   const page = ++pageNumber;
   const heading = key === 'pages' && param ? 'Редактор страницы' : tabs[key];
   const activeSection = key === 'catalog' ? 'settings' : key;
@@ -724,38 +602,50 @@ async function render() {
     window.scrollTo(0,0);
     document.title = title ? title + ' · Материалы' : heading + ' · Панель управления';
     $('h1').textContent = heading;
-    $('#eyebrow').hidden = key !== 'overview';
-    $('#eyebrow').textContent = new Date().toLocaleDateString('ru-RU', {
-      weekday:'long', day:'numeric', month:'long', year:'numeric'
-    });
     actions.replaceChildren();
     updateTrail(key, tabs, title, login);
   }
   try {
     const filter = /^\d+$/.test(param) ? param : '';
-    const offset = Number(new URLSearchParams(query).get('offset')) || 0;
+    const queryParams = new URLSearchParams(query);
+    const offset = Number(queryParams.get('offset'));
     const start = Number.isSafeInteger(offset) && offset > 0 ? offset : 0;
-    const resource = key === 'overview' ? 'stats?days=' + days : key === 'pages' && param
-      ? 'pages/' + encodeURIComponent(param) : key;
-    const data = key === 'sessions' ? await Promise.all([
-      request(ADMIN + 'users'),
-      request(ADMIN + `sessions?limit=50&offset=${start}` + (filter ? '&user_id=' + filter : ''))
+    const params = new URLSearchParams({limit: perPage, offset: start});
+    if (filter) params.set('user_id', filter);
+    if (key === 'logs') {
+      for (const name of ['category', 'action', 'until']) {
+        if (queryParams.get(name)) params.set(name, queryParams.get(name));
+      }
+    }
+    const paged = key === 'sessions' || key === 'logs';
+    const resource = key === 'pages' && param ? 'pages/' + encodeURIComponent(param) : key;
+    const data = paged ? await Promise.all([
+      request(ADMIN + 'users'), request(ADMIN + key + '?' + params),
+      key === 'logs' ? request(ADMIN + 'pages') : null
     ]) : await request(ADMIN + resource);
     if (page !== pageNumber) return;
     const title = key === 'pages' && param ? data.title : '';
-    const login = key === 'sessions' && filter ? data[0].find(user => String(user.id) === filter)?.login : '';
+    const login = paged && filter ? data[0].find(user => String(user.id) === filter)?.login : '';
     openPage(title, login);
-    if (key === 'overview' || key === 'users') {
+    if (key === 'users') {
       actions.innerHTML = refresh + create;
       $('#create').onclick = () => userForm();
-    } else if (key === 'sessions') actions.innerHTML = refresh;
-    if ($('#refresh')) $('#refresh').onclick = render;
-    if (key === 'overview') overview(data);
+    } else if (paged) actions.innerHTML = refresh;
+    if ($('#refresh')) $('#refresh').onclick = () => {
+      if (key === 'logs' && (start || params.has('until'))) {
+        queryParams.delete('offset');
+        queryParams.delete('until');
+        location.hash = route + (queryParams.size ? '?' + queryParams : '');
+      } else render();
+    };
     if (key === 'users') users(data);
-    if (key === 'sessions') sessions(...data, filter, start);
+    if (paged) records(key, data, filter, start, params);
     if (key === 'pages') param ? window.renderArticle(data) : pages(data);
     if (key === 'settings') settings(data);
     if (key === 'catalog') catalog(data, param);
+    const sectionName = key === 'catalog' ? 'settings' : key === 'pages' && param ? 'editor' : key;
+    const target = sectionName === 'editor' && /^[a-z0-9_-]{1,59}$/.test(data.slug) ? 'page-' + data.slug : '';
+    document.dispatchEvent(new CustomEvent('imperial:admin-section', {detail:{name:sectionName, target}}));
     icons();
   } catch (error) {
     if (page !== pageNumber) return;
@@ -772,7 +662,7 @@ async function render() {
       ImperialUI.motion.enter($('main > header'));
       ImperialUI.motion.enter(view);
       if (page > 1 && document.activeElement === document.body) {
-        const target = ['refresh', 'filter'].includes(focused) && document.getElementById(focused);
+        const target = ['refresh', 'filter', 'category', 'action'].includes(focused) && document.getElementById(focused);
         (target || $('h1')).focus({preventScroll:true});
       }
     }

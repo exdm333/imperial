@@ -114,6 +114,9 @@
         const swallow = c => { c.stopImmediatePropagation(); c.preventDefault(); };
         el.addEventListener('click', swallow, true);
         setTimeout(() => el.removeEventListener('click', swallow, true));
+        if (ev.isTrusted && ev.type !== 'pointercancel') {
+          el.dispatchEvent(new CustomEvent('imperial:quiz-drop', {bubbles:true}));
+        }
         drop(ev, ev.type === 'pointercancel', ev.clientX - x0);
       };
       window.addEventListener('pointermove', onMove, { passive: false });

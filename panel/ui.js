@@ -178,8 +178,9 @@
   }
 
   function remember(label) {
+    if (profile.preview) return;
     const href = profile.page === 'index' ? '/' :
-      profile.page === 'admin' ? '/admin' + (location.hash || '#overview') : location.pathname;
+      profile.page === 'admin' ? '/admin' + (location.hash || '#users') : location.pathname;
     visits = loadVisits().filter(item => item.href !== href);
     visits.unshift({href, label:profile.page === 'admin' ? 'Панель · ' + label : label});
     try {
@@ -240,6 +241,7 @@
       pop.replaceChildren();
       section('Разделы', parents);
       section('Недавние страницы', visits.slice(1).filter(item =>
+        (profile.page !== 'admin' || item.href !== '/profile') &&
         !parents.some(parent => new URL(parent.href, location.href).href === location.origin + item.href)));
       if (!pop.childElementCount) pop.append(slot('p', 'history-empty', 'Вы пока не открывали другие страницы.'));
     });

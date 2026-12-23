@@ -142,32 +142,25 @@
   }
   // Restrict the projection to text and inert formatting. Links, media and
   // scripts from the HTML source must not navigate or load in the editor.
-  function project(node, rich = false, originals = []) {
+  function project(node, originals) {
     if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.data);
     if (node.nodeType !== Node.ELEMENT_NODE) return '';
     const tag = node.localName;
     if (['script','style','svg','noscript','iframe','object'].includes(tag)) return '';
-    if (rich && !['b','strong','em','i','br','u','a'].includes(tag)) {
+    if (!['b','strong','em','i','br','u','a'].includes(tag)) {
       const token = element('span','ed-token',shifts[node.dataset.shift] ||
         (node.hasAttribute('data-quiz-goal')?'Проходной балл':plain(node)) || 'Подстановка');
       token.dataset.token = originals.push(node) - 1;
       token.contentEditable = 'false';
       return token;
     }
-    const blockTags = ['h2','h3','h4','p','li','ul','ol','details','summary','blockquote','table','tr','th','td','div','section','label','dt','dd'];
-    const safeTag = ['b','strong','em','i','br','u'].includes(tag) || blockTags.includes(tag) ? tag : 'span';
-    const out = element(tag === 'h1' ? 'h2' : safeTag);
+    const out = element(tag === 'a' ? 'span' : tag);
     if (tag === 'a') {
       out.className = 'ed-link-text';
       out.dataset.link = node.getAttribute('href') || '';
-      if (rich) out.dataset.original = originals.push(node) - 1;
+      out.dataset.original = originals.push(node) - 1;
     }
-    if (!rich && node.hasAttribute('data-shift')) out.textContent = shifts[node.dataset.shift] || '';
-    if (!rich && tag === 'img') out.textContent = node.alt;
-    if (node.matches('.quiz-option, .quiz-card, .quiz-tf, .quiz-chip, .quiz-bin, .quiz-gap, .callout, .quiz-question')) {
-      out.classList.add('ed-sample-' + node.classList[0]);
-    }
-    for (const child of node.childNodes) out.append(project(child,rich,originals));
+    for (const child of node.childNodes) out.append(project(child, originals));
     return out;
   }
 
@@ -181,7 +174,7 @@
     box.setAttribute('aria-label',title);
     box.contentEditable = 'true';
     const tokens = [];
-    for (const n of target.childNodes) box.append(project(n,true,tokens));
+    for (const n of target.childNodes) box.append(project(n,tokens));
     function update() {
       const copy = box.cloneNode(true);
       for (const n of all(copy,'[data-link]')) {
@@ -331,10 +324,23 @@
           <div class="ed-outline panel"></div>
           <div class="ed-active panel"></div>
         </div>
-        <div class="ed-preview panel" hidden></div>
         <label id="source" class="panel ed-field" hidden>HTML страницы
           <textarea data-slot="textarea" name="html" class="code" maxlength="500000" spellcheck="false"></textarea>
         </label>
+        <section class="ed-preview panel" aria-label="Предпросмотр черновика">
+          <div class="ed-row ed-space">
+            <h2>Предпросмотр</h2>
+            <div class="ed-row">
+              <div data-slot="button-group" role="group" aria-label="Размер предпросмотра">
+                <button type="button" ${buttonAttrs('outline','icon-sm')} data-viewport="auto" aria-label="По ширине блока" title="По ширине блока" aria-pressed="true">${icon('monitor')}</button>
+                <button type="button" ${buttonAttrs('outline','icon-sm')} data-viewport="phone" aria-label="На телефоне" title="На телефоне" aria-pressed="false">${icon('smartphone')}</button>
+              </div>
+              <button type="button" ${buttonAttrs('outline','icon-sm')} data-reload aria-label="Обновить предпросмотр" title="Обновить предпросмотр">${icon('refresh-cw')}</button>
+            </div>
+          </div>
+          <div class="ed-preview-status" role="status" hidden></div>
+          <div class="ed-viewport"></div>
+        </section>
       </div>
       <div class="ed-row ed-foot">
         <button type="submit" ${buttonAttrs('default')}>${icon('save')}Сохранить</button>
@@ -347,9 +353,9 @@
     const fragments = form.querySelector('#fragments');
     const outline = form.querySelector('.ed-outline');
     const active = form.querySelector('.ed-active');
-    const preview = form.querySelector('.ed-preview');
     let documentData = parse(page.html);
-    let quiz, items, selected = 0, mode = 'text', sample, undo;
+    let quiz, items, selected = 0, mode = 'text', undo;
+    const preview = createLessonPreview(form, page, () => mode === 'text' ? selected : -1);
     const caption = n => quiz ? kinds[kind(n)] || 'Вопрос' : label(n);
     const summary = n => plain(n.querySelector('.quiz-question') || n).slice(0,120) || caption(n);
 
@@ -358,7 +364,6 @@
       source.value = documentData.innerHTML;
       if (!items[selected]) return;
       for (const n of all(outline,'[aria-current] .ed-summary')) n.textContent = summary(items[selected]);
-      if (sample) sample.replaceChildren(project(items[selected]));
     }
     function mutate(action) {
       undo = {html:source.value,index:selected};
@@ -648,6 +653,7 @@
         outline.querySelector('[aria-current]')?.removeAttribute('aria-current');
         button.setAttribute('aria-current', 'true');
         selected = index;
+        preview.focusBlock();
         ImperialUI.motion.swap(active, renderActive);
         if (active.getBoundingClientRect().top < 0) active.scrollIntoView({block:'start'});
       }
@@ -692,7 +698,6 @@
     }
     function renderActive() {
       active.replaceChildren();
-      sample=null;
       const current = items[selected];
       try {
         if (!current && quiz) editQuiz();
@@ -711,13 +716,6 @@
           head.classList.add('ed-space','ed-heading');
           active.append(head);
           if (quiz) editQuestion(current); else editBlock(current);
-          sample=element('div','ed-sample');
-          sample.append(project(current));
-          const details = element('details','ed-local');
-          details.open=!quiz;
-          const summary = element('summary','','Предпросмотр');
-          details.append(summary,sample);
-          active.append(details);
         } else active.append(hint('Добавьте первый блок или откройте HTML.'));
       } catch (error) {
         active.append(hint('У блока нестандартная разметка. Для правки откройте вкладку HTML.'));
@@ -729,6 +727,7 @@
           undo=null;
           documentData=parse(source.value);
           draw();
+          preview.refresh();
         });
         back.classList.add('ed-undo');
         active.append(back);
@@ -744,14 +743,10 @@
       mode=next;
       for (const n of all(form,'[data-mode]')) n.setAttribute('aria-pressed',String(n.dataset.mode===mode));
       fragments.hidden = mode!=='text';
-      preview.hidden = mode!=='preview';
+      stage.classList.toggle('is-expanded', mode==='preview');
       form.querySelector('#source').hidden = mode!=='html';
       if (mode==='text') draw(false);
-      if (mode==='preview') {
-        const content=element('div','ed-sample');
-        for (const n of documentData.content.childNodes) content.append(project(n));
-        preview.replaceChildren(hint('Текст и структура страницы. Интерактивные задания доступны на сайте.'),content);
-      }
+      preview.focusBlock(false);
     }
     for (const n of all(form,'[data-mode]')) n.onclick=()=>{
       if (n.dataset.mode !== mode) ImperialUI.motion.swap(stage, () => setMode(n.dataset.mode));
@@ -763,7 +758,11 @@
       active.querySelector('.ed-undo')?.remove();
       sync();
     });
-    active.addEventListener('change',sync);
+    active.addEventListener('change', () => {
+      const previous = source.value;
+      sync();
+      if (previous !== source.value) preview.refresh();
+    });
     bindEditor('pages/'+slug,page.version,form=>{
       if (source.value.length>500000) throw new Error('Сократите содержимое до 500 000 символов.');
       const doc = mode==='html' ? parse(source.value) : documentData;

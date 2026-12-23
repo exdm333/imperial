@@ -18,7 +18,7 @@ from sqlalchemy import JSON, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from .auth import require_admin
+from .auth import record, require_admin
 from .db import Base, cache, get_db
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(require_admin)])
@@ -460,11 +460,19 @@ def _update(doc: Document, **fields):
     doc.version += 1
 
 
-def _rename(doc: Document, title: str, group: str, html: str):
-    old = doc.data["title"]
+def _renamed(html: str, old: str, title: str) -> str:
     if title != old:
-        html = html.replace(f"<h1>{escape(old)}</h1>", f"<h1>{escape(title)}</h1>", 1)
-    _update(doc, title=title, group=group, html=html)
+        return html.replace(f"<h1>{escape(old)}</h1>", f"<h1>{escape(title)}</h1>", 1)
+    return html
+
+
+def _draft(slug: str, body: PageEdit, original: dict) -> str:
+    html = body.html if body.html == original["html"] else CLEANER.clean(body.html).strip()
+    if not html:
+        raise HTTPException(422, "Добавьте содержимое страницы.")
+    if slug == "index" and len(body.title) > 100:
+        raise HTTPException(422, "Название сайта не должно превышать 100 символов.")
+    return _renamed(html, original["title"], body.title)
 
 
 @router.get("/pages")
@@ -491,13 +499,9 @@ def edit_page(slug: str, body: PageEdit, db: DB):
     # Consistent lock order across page, settings and catalog writers.
     master = _lock(db, "settings" if slug == "index" else "catalog")
     doc = _lock(db, "page:" + slug, body.version)
-    html = body.html if body.html == doc.data["html"] else CLEANER.clean(body.html).strip()
-    if not html:
-        raise HTTPException(422, "Добавьте содержимое страницы.")
+    html = _draft(slug, body, doc.data)
     if body.title != doc.data["title"]:
         if slug == "index":
-            if len(body.title) > 100:
-                raise HTTPException(422, "Название сайта не должно превышать 100 символов.")
             _update(master, name=body.title)
         else:
             catalog = deepcopy(master.data)
@@ -506,8 +510,9 @@ def edit_page(slug: str, body: PageEdit, db: DB):
                     item["title"] = body.title
                     _update(master, **catalog)
                     break
-    _rename(doc, body.title, doc.data["group"], html)
+    _update(doc, title=body.title, html=html)
     result = {"slug": slug, **doc.data, "version": doc.version}
+    record(db, "page_edit", slug)
     db.commit()
     return result
 
@@ -524,6 +529,7 @@ def edit_settings(body: SettingsEdit, db: DB):
         _update(_lock(db, "page:index"), title=body.name)
     _update(settings, **body.model_dump(exclude={"version"}))
     result = {**settings.data, "version": settings.version}
+    record(db, "settings_edit")
     db.commit()
     return result
 
@@ -570,9 +576,11 @@ def edit_catalog(body: CatalogEdit, db: DB):
             raise HTTPException(422, f"Нельзя менять тип страницы {slug}.")
         if (item["title"], group) != (old["title"], old_group):
             page = _lock(db, "page:" + slug)
-            _rename(page, item["title"], group, page.data["html"])
+            html = _renamed(page.data["html"], page.data["title"], item["title"])
+            _update(page, title=item["title"], group=group, html=html)
     _update(doc, **data)
     result = {"data": data, "version": doc.version}
+    record(db, "catalog_edit")
     db.commit()
     return result
 
@@ -585,8 +593,8 @@ def _brand(text: str, settings: dict) -> str:
     )
 
 
-def get_catalog(db: Session) -> dict:
-    settings = get_settings(db)
+def get_catalog(db: Session, settings: dict | None = None) -> dict:
+    settings = settings or get_settings(db)
     catalog = read_catalog(db)["data"]
     for module in catalog["modules"]:
         module["description"] = _brand(module["description"], settings)
@@ -603,10 +611,14 @@ def logo_html(name: str, tag: str) -> str:
     return f"{parts[0]} <{tag}>{parts[1]}</{tag}>"
 
 
-def render_page(db: Session, slug: str, settings: dict | None = None) -> str:
+def render_page(
+    db: Session, slug: str, settings: dict | None = None, draft: PageEdit | None = None
+) -> str:
     header, _, footer = _template(slug)
     page = get_page(slug, db)
     settings = settings or get_settings(db)
+    if draft:
+        page = {"title": draft.title, "html": _draft(slug, draft, page)}
     name = settings["name"]
     brand = settings["brand"]
     text = {key: escape(settings[key]) for key in ("name", "brand")}
@@ -634,3 +646,17 @@ def render_page(db: Session, slug: str, settings: dict | None = None) -> str:
             count=1,
         )
     return html
+
+
+def preview_page(db: Session, slug: str, draft: PageEdit) -> tuple[str, dict, dict]:
+    """Render the prospective publication, including its menu, without DB writes."""
+    settings = get_settings(db)
+    if slug == "index":
+        settings["name"] = draft.title
+    html = render_page(db, slug, settings, draft)
+    catalog = get_catalog(db, settings)
+    for item, _ in _entries(catalog):
+        if item["slug"] == slug:
+            item["title"] = draft.title
+            break
+    return html, settings, catalog

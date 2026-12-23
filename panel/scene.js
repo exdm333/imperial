@@ -12,7 +12,7 @@ ImperialUI.playScene = (stage, { layers, draw, duration, rest, trigger }) => {
   function track({ src, x, y, width, height, columns, offset = 0 }) {
     if (!sheets.has(src)) {
       const image = new Image();
-      image.src = src;
+      image.src = window.accountProfile?.previewImages?.[src] || src;
       sheets.set(src, image);
     }
     const sheet = sheets.get(src);

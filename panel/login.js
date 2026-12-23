@@ -56,7 +56,7 @@ form.addEventListener('submit', async event => {
     if (response.ok) {
       password.value = '';
       if (window.BroadcastChannel) new BroadcastChannel('imperial-auth').postMessage('login');
-      location.replace(data.is_admin ? '/admin' : '/');
+      location.replace('/');
       return;
     }
     ImperialUI.alert(error, {type:'danger', title:'Не удалось войти', text:data.detail});
