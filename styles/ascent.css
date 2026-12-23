@@ -1,0 +1,41 @@
+.ascent {
+  --sky: #111c34;
+  --dawn: #5f647c;
+  --haze: #f0ad76;
+  --glow: #ff9957;
+  --peaks: #675f78;
+  --ice: #ffe2b7;
+  --slope: #394866;
+  --ridge: #222f47;
+  --rock: #111a2b;
+  --trail: color-mix(in srgb, var(--gold, #e4b54a), #ffc24b 55%);
+  width: 100%;
+  aspect-ratio: 3;
+  overflow: hidden;
+  border-radius: var(--control-radius);
+  contain: paint;
+}
+[data-theme=light] .ascent {
+  --sky: #80bbde;
+  --dawn: #c8e8ec;
+  --haze: #ffe3af;
+  --glow: #fff3ad;
+  --peaks: #93afc1;
+  --ice: #fff8df;
+  --slope: #59839a;
+  --ridge: #335875;
+  --rock: #18344d;
+}
+.ascent svg { display:block; width:100%; height:100%; }
+[data-theme=light] .ascent-stars { display:none; }
+.ascent-stop.is-passed { fill:var(--trail); }
+.ascent-cheer { opacity:0; transform-origin:543px 37px; }
+.ascent.is-complete .ascent-cheer { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .ascent.is-visible .ascent-cloud { animation:ascent-breeze 18s ease-in-out infinite alternate; }
+  .ascent.is-visible .ascent-flag { animation:ascent-wind 2.4s ease-in-out infinite alternate; transform-origin:543px 28px; }
+  .ascent.is-complete .ascent-cheer { animation:ascent-salute .7s var(--ease-out) both; }
+  @keyframes ascent-breeze { to { translate:26px; } }
+  @keyframes ascent-wind { to { transform:skewY(-7deg) scaleX(.91); } }
+  @keyframes ascent-salute { from { opacity:0; scale:.3; } 60% { scale:1.16; } }
+}

@@ -1,6 +1,7 @@
 """Check transitions and interruption in Chromium with both motion preferences."""
 
 import shutil
+from itertools import pairwise
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -206,9 +207,9 @@ def check_meter(page, base):
     page.set_viewport_size({"width": 320, "height": 780})
     page.emulate_media(reduced_motion="reduce")
     page.goto(base)
-    meter = page.locator(".step-meter")
+    meter = page.get_by_role("progressbar", name="Ваш прогресс")
     meter.scroll_into_view_if_needed()
-    expect(page.locator(".meter-tick")).to_have_count(page.evaluate("SITE.modules.length - 1"))
+    expect(meter.locator(".ascent-stop")).to_have_count(page.evaluate("SITE.modules.length - 1"))
     # Simulate another tab updating progress, without writing the test data to the server.
     page.evaluate("""() => {
         window.updateCourse = n => {
@@ -217,16 +218,29 @@ def check_meter(page, base):
             accountProfile.state[key] = JSON.stringify({done, quiz:{}});
             window.dispatchEvent(Object.assign(new Event('account-change'), {key}));
         };
-        window.filled = () => new DOMMatrix(getComputedStyle(document.querySelector('.meter-fill')).transform).a;
+        window.filled = () => 1 - Number(document.querySelector('.ascent-path').getAttribute('stroke-dashoffset'));
         updateCourse(0);
     }""")
     assert page.evaluate("filled()") == 0
+    points = page.evaluate("""() => {
+        const hiker = document.querySelector('.ascent-hiker');
+        const positions = [];
+        for (let i = 0; i <= Imperial.lessons.length; i++) {
+            updateCourse(i);
+            const {e, f} = hiker.transform.baseVal.getItem(0).matrix;
+            positions.push([e, f, filled()]);
+        }
+        updateCourse(0);
+        return positions;
+    }""")
+    for (x1, y1, ratio1), (x2, y2, ratio2) in pairwise(points):
+        assert x1 < x2 and y1 > y2 and ratio1 < ratio2
     page.emulate_media(reduced_motion="no-preference")
-    page.wait_for_selector(".step-meter.is-visible")
+    page.wait_for_selector(".ascent.is-visible")
     page.evaluate("updateCourse(Imperial.lessons.length)")
     expect(meter).to_have_attribute("aria-valuenow", "100")
     page.wait_for_function("() => filled() > 0.1")
-    # Interrupt the fill. A reset should reverse from the current point without a jump.
+    # Interrupt the climb. A reset should reverse from the current point without a jump.
     before, after = page.evaluate("""() => {
         const before = filled();
         updateCourse(0);
@@ -237,7 +251,8 @@ def check_meter(page, base):
     page.emulate_media(reduced_motion="reduce")
     assert page.evaluate("updateCourse(Imperial.lessons.length), filled()") == 1
     expect(page.locator("[data-hub-progress-text]")).to_have_text("100%")
-    expect(meter.locator(".icon--graduation")).to_have_css("opacity", "1")
+    expect(meter.locator(".ascent-cheer")).to_have_css("opacity", "1")
+    expect(meter.locator(".ascent-stop:not(.is-passed)")).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

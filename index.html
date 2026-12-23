@@ -10,10 +10,12 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles/main.css">
-<link rel="stylesheet" href="styles/hub.css?v=academy">
+<link rel="stylesheet" href="styles/hub.css?v=ascent">
 <link rel="stylesheet" href="styles/academy.css">
+<link rel="stylesheet" href="styles/ascent.css">
 
-<script src="scripts/main.js?v=route" defer></script>
+<script src="scripts/ascent.js" defer></script>
+<script src="scripts/main.js?v=ascent" defer></script>
 <script src="/panel/scene.js" defer></script>
 <script src="scripts/store.js?v=loop" defer></script>
 <script src="scripts/academy.js" defer></script>
@@ -75,13 +77,8 @@
           <h2 id="course-progress-title">Ваш прогресс</h2>
           <b data-hub-progress-text aria-hidden="true"><span>0</span>%</b>
         </div>
-        <div class="step-meter" role="progressbar" aria-labelledby="course-progress-title" aria-valuemin="0" aria-valuemax="100">
-          <div class="meter-track"><span class="meter-fill"></span></div>
-          <div class="meter-marker" aria-hidden="true">
-            <span class="icon icon--package"></span>
-            <span class="icon icon--graduation"></span>
-          </div>
-        </div>
+        <div class="ascent" role="progressbar" aria-labelledby="course-progress-title"
+             aria-valuemin="0" aria-valuemax="100"></div>
         <div class="progress-count"><span data-hub-count></span><span data-hub-time-left></span></div>
       </div>
       <dl class="course-stats">
