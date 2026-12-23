@@ -5,17 +5,18 @@
     day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'
   });
 
+  ui.newsPin = `<span class="news-pin" data-slot="badge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m14 3 7 7-3 1-4 5v4L4 10h4l5-4zM9 15l-6 6"/>
+    </svg>Закреплено</span>`;
+
   function story({title, body, published_at, pinned}) {
     const article = ui.slot('article', 'card');
     article.className = 'news-article';
     const meta = document.createElement('div');
     meta.className = 'news-meta';
-    if (pinned) {
-      const badge = ui.slot('span', 'badge', 'Закреплено');
-      badge.dataset.variant = 'secondary';
-      badge.prepend(lucide.icon('book-marked'));
-      meta.append(badge);
-    }
+    if (pinned) meta.insertAdjacentHTML('beforeend', ui.newsPin);
     const time = document.createElement('time');
     time.dateTime = published_at;
     time.textContent = format.format(new Date(published_at));

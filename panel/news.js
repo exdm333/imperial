@@ -20,7 +20,7 @@ function renderNewsList({items, has_more, size}, status, start) {
         <small>Изменено ${date(item.updated_at)}</small>
       </div>
       <span class="news-status">
-        ${item.pinned ? icon('book-marked') + '<span class="news-pin">Закреплено</span>' : ''}
+        ${item.pinned ? ImperialUI.newsPin : ''}
         ${item.published_at ? tag('Опубликовано', true) : tag('Черновик', false)}
       </span>
       ${icon('pencil')}
