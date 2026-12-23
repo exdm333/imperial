@@ -64,24 +64,6 @@
   position:absolute; top:63%; left:21%; width:29%; height:2px; rotate:10deg;
   background:#fff0ee; box-shadow:0 0 3px 1px #ff1717,0 0 7px 3px #ff1717aa;
 }
-.tour-orbit {
-  position:absolute; width:98%; height:49%; rotate:-17deg;
-  border-radius:50%; border:1px solid var(--accent-line); z-index:-1;
-}
-.tour-orbit::before {
-  content:''; display:block; position:absolute; inset:12% 5%;
-  border-radius:50%; border:1px dashed var(--accent-line);
-}
-.tour-orbit span {
-  position:absolute; border-radius:50%; width:10px; height:10px;
-  offset-path:ellipse(50% 50% at center); background:var(--gold); box-shadow:0 0 15px var(--gold);
-}
-.glint {
-  position:absolute; width:4%; aspect-ratio:1; top:15%; right:15%; background:var(--gold);
-  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
-}
-.glint:nth-last-child(2) { width:2%; top:24%; right:11%; }
-.glint:last-child { width:3%; top:65%; left:10%; }
 @media (max-width:760px) {
   .academy-tour { grid-template-columns:100%; gap:16px; }
   .tour-heading { text-align:center; }
@@ -112,18 +94,12 @@
   .tour-art:not(.is-current) {
     transform:translateY(7%) scale(.86); transition:opacity .2s, transform .32s, visibility 0s .32s;
   }
-  .in-view .tour-orbit span { animation:orbit 12s linear infinite; }
-  .in-view .glint { animation:spark 3s ease-in-out infinite; }
-  .in-view .glint:nth-last-child(2) { animation-delay:-.4s; }
-  .in-view .glint:last-child { animation-delay:-1.6s; }
   .in-view .is-current .mortarboard { animation:lift-cap 4.8s ease-in-out infinite; }
   .in-view .is-current .cap-shadow { animation:soften 4.8s ease-in-out infinite; }
   .in-view .is-current .trophy { animation:lift-cup 4.2s ease-in-out infinite; }
   .in-view .is-current .tour-scan { animation:read-label 2.8s ease-in-out infinite; }
   @keyframes tour-enter { from { opacity:0; translate:0 16px; } }
   @keyframes tour-landing { from { opacity:0; transform:translateY(14px) scale(.9); } }
-  @keyframes orbit { to { offset-distance:100%; } }
-  @keyframes spark { 0%,100% { scale:.45; opacity:.4; } 45% { scale:1.15; opacity:1; } }
   @keyframes lift-cap { 45% { transform:translateY(-9%) rotate(-4deg); } 85% { transform:none; } }
   @keyframes soften { 45% { opacity:.4; scale:.8; } 85% { opacity:1; scale:1; } }
   @keyframes lift-cup { 48% { transform:translateY(-5%) rotate(-4deg); } }

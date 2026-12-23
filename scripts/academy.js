@@ -27,7 +27,7 @@
     });
   });
 
-  // Pause the orbit, shadows and moving parts while this section is off-screen.
+  // Pause the moving parts and shadows while this section is off-screen.
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
       const visible = entries.at(-1).isIntersecting;
