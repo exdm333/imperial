@@ -10,9 +10,10 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles/main.css">
-<link rel="stylesheet" href="styles/hub.css">
+<link rel="stylesheet" href="styles/hub.css?v=store">
 
 <script src="scripts/main.js" defer></script>
+<script src="scripts/store.js" defer></script>
 
 </head>
 <body class="home">
@@ -37,25 +38,39 @@
 </header>
 
 
-<section class="course-head container" id="main">
-  <div class="course-heading">
-    <div>
+<section class="course-head" id="main">
+  <div class="academy container">
+    <div class="course-heading">
       <h1 class="hero-title">IMPERIAL<em>Academy</em></h1>
       <p class="hero-sub">Курс для сотрудников пунктов выдачи IMPERIAL PVZ.</p>
+      <div class="hero-actions">
+        <a class="btn btn--gold" data-hub-continue href="pages/intro.html"><span data-label>Начать обучение</span><i data-lucide="arrow-right"></i></a>
+        <a class="btn btn--ghost certificate-link" href="pages/certificate.html" aria-label="Сертификат" title="Сертификат"><i data-lucide="award"></i><span>Сертификат</span></a>
+      </div>
     </div>
-    <a class="btn btn--ghost certificate-link" href="pages/certificate.html" aria-label="Сертификат" title="Сертификат"><i data-lucide="award"></i><span>Сертификат</span></a>
+    <div class="store" aria-hidden="true">
+      <svg class="store-route" viewBox="0 0 720 520" fill="none">
+        <path d="M-30 254 64 200 Q75 194 64 187 L-15 141 Q-33 131 -15 121 L21 100 Q31 94 43 101 L66 114 M535 371 698 278 Q711 270 698 262 L638 227 Q624 218 639 209 L744 149"/>
+        <circle cx="-30" cy="254" r="5"/><circle cx="744" cy="149" r="5"/>
+      </svg>
+      <img class="store-pin" src="assets/store/pin.webp" width="192" height="224" alt="" draggable="false">
+      <div class="store-model">
+        <img src="assets/store/imperial.webp" width="1080" height="780" fetchpriority="high" alt="" draggable="false">
+      </div>
+    </div>
   </div>
-  <div class="course-overview">
-    <div class="next-lesson">
-      <div class="lesson-type"><i data-lucide="book-open"></i><span data-next-type>База знаний</span></div>
-      <h2 data-hub-next-title></h2>
-      <div class="next-info" data-next-info></div>
-      <a class="btn btn--gold" data-hub-continue href="pages/intro.html"><span data-label>Начать обучение</span><i data-lucide="arrow-right"></i></a>
-    </div>
-    <div class="course-progress">
-      <div class="progress-label"><h2>Ваш прогресс</h2><b data-hub-progress-text>0%</b></div>
-      <div class="step-meter" role="progressbar" aria-label="Прогресс обучения" aria-valuemin="0" aria-valuemax="100"></div>
-      <div class="progress-count"><span data-hub-count></span><span data-hub-time-left></span></div>
+  <div class="container">
+    <div class="course-overview">
+      <div class="next-lesson">
+        <div class="lesson-type"><i data-lucide="book-open"></i><span data-next-type>База знаний</span></div>
+        <h2 data-hub-next-title></h2>
+        <div class="next-info" data-next-info></div>
+      </div>
+      <div class="course-progress">
+        <div class="progress-label"><h2>Ваш прогресс</h2><b data-hub-progress-text>0%</b></div>
+        <div class="step-meter" role="progressbar" aria-label="Прогресс обучения" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="progress-count"><span data-hub-count></span><span data-hub-time-left></span></div>
+      </div>
       <dl class="course-stats">
         <div><dt>Модули</dt><dd data-total="modules"></dd></div>
         <div><dt>Уроки</dt><dd data-total="lessons"></dd></div>

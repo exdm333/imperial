@@ -217,6 +217,9 @@ async def static_file(folder: str, path: str, request: Request, user: Member):
     if folder not in files:
         raise HTTPException(404)
     response = await files[folder].get_response(path, request.scope)
-    if folder in {"styles", "scripts"}:
+    # The slim container has no system MIME database for WebP.
+    if folder == "assets" and path.endswith(".webp"):
+        response.headers["Content-Type"] = "image/webp"
+    if folder in {"styles", "scripts"} or (folder == "assets" and path.startswith("store/")):
         response.headers["Cache-Control"] = "private, max-age=300"
     return response

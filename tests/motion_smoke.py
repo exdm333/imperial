@@ -7,10 +7,27 @@ from playwright.sync_api import expect, sync_playwright
 from tests.smoke import sign_in, test_server
 
 
+def check_store(page, reduced):
+    model = page.locator(".store-model")
+    if reduced:
+        expect(model.locator("img")).to_be_visible()
+        assert model.locator("img").evaluate("img => img.naturalWidth > 0")
+    else:
+        expect(model.locator("canvas")).to_be_visible()
+    assets = page.evaluate("""() => performance.getEntriesByType("resource")
+        .filter(r => r.name.includes("/assets/store/")).map(r => r.name.split("/").pop())""")
+    assert {"pin.webp", "imperial.webp"} <= set(assets)
+    for sheet in ("greeting.webp", "door.webp"):
+        assert (sheet in assets) == (not reduced)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(page.locator("[data-hub-continue]")).to_be_in_viewport()
+
+
 def check_motion(page, base, reduced):
     page.emulate_media(reduced_motion="reduce" if reduced else "no-preference")
     page.goto(base)
     page.wait_for_selector(".course-module")
+    check_store(page, reduced)
     # Inspect the animation before the browser paints. Don't rely on a timer
     # firing at a specific point between two frames on a busy test machine.
     animated = page.evaluate("""() => {
