@@ -209,50 +209,76 @@ def check_meter(page, base):
     page.goto(base)
     meter = page.get_by_role("progressbar", name="Ваш прогресс")
     meter.scroll_into_view_if_needed()
-    expect(meter.locator(".ascent-stop")).to_have_count(page.evaluate("SITE.modules.length - 1"))
-    # Simulate another tab updating progress, without writing the test data to the server.
-    page.evaluate("""() => {
+    total = page.evaluate("Imperial.lessons.length")
+    assert meter.locator(".engraving text").all_text_contents() == [
+        f"{i:02}" for i in range(1, total + 1)
+    ]
+    expect(meter.locator(".stair-flight use")).to_have_count(total)
+    walker = meter.locator(".stair-walker image")
+    toggle = page.locator(".walk-toggle")
+    expect(toggle).to_be_hidden()
+    expect(walker).to_have_attribute("width", "256")
+    assert not page.evaluate(
+        'performance.getEntriesByName(location.origin + "/assets/store/walk.webp").length'
+    )
+    # Simulate another tab updating progress, without writing to the server.
+    points = page.evaluate("""() => {
         window.updateCourse = n => {
             const key = 'imperial-progress';
             const done = Object.fromEntries(Imperial.lessons.slice(0, n).map(l => [l.slug, 1]));
             accountProfile.state[key] = JSON.stringify({done, quiz:{}});
             window.dispatchEvent(Object.assign(new Event('account-change'), {key}));
         };
-        window.filled = () => 1 - Number(document.querySelector('.ascent-path').getAttribute('stroke-dashoffset'));
-        updateCourse(0);
-    }""")
-    assert page.evaluate("filled()") == 0
-    points = page.evaluate("""() => {
-        const hiker = document.querySelector('.ascent-hiker');
+        const meter = document.querySelector('.ascent');
         const positions = [];
         for (let i = 0; i <= Imperial.lessons.length; i++) {
             updateCourse(i);
-            const {e, f} = hiker.transform.baseVal.getItem(0).matrix;
-            positions.push([e, f, filled()]);
+            // A long lesson title can wrap above the meter on narrow screens.
+            const bounds = meter.getBoundingClientRect();
+            const {x, y} = meter.querySelector('.stair-walker').getBoundingClientRect();
+            const number = meter.querySelector('.engraving.current text');
+            const rect = number.getBoundingClientRect();
+            positions.push([x - bounds.x, y - bounds.y, Number(number.textContent), meter.querySelectorAll('.passed').length,
+                rect.left >= bounds.left && rect.right <= bounds.right &&
+                rect.top >= bounds.top && rect.bottom <= bounds.bottom]);
         }
-        updateCourse(0);
         return positions;
     }""")
-    for (x1, y1, ratio1), (x2, y2, ratio2) in pairwise(points):
-        assert x1 < x2 and y1 > y2 and ratio1 < ratio2
-    page.emulate_media(reduced_motion="no-preference")
-    page.wait_for_selector(".ascent.is-visible")
-    page.evaluate("updateCourse(Imperial.lessons.length)")
+    for i, (_, _, lesson, passed, visible) in enumerate(points):
+        assert lesson == min(i + 1, total) and passed == i and visible
+    for (x1, y1, *_), (x2, y2, *_) in pairwise(points):
+        assert x1 < x2 and y1 > y2
     expect(meter).to_have_attribute("aria-valuenow", "100")
-    page.wait_for_function("() => filled() > 0.1")
-    # Interrupt the climb. A reset should reverse from the current point without a jump.
-    before, after = page.evaluate("""() => {
-        const before = filled();
-        updateCourse(0);
-        return [before, filled()];
-    }""")
-    assert 0 < before == after < 1
-    page.wait_for_function("() => filled() === 0")
-    page.emulate_media(reduced_motion="reduce")
-    assert page.evaluate("updateCourse(Imperial.lessons.length), filled()") == 1
     expect(page.locator("[data-hub-progress-text]")).to_have_text("100%")
-    expect(meter.locator(".ascent-cheer")).to_have_css("opacity", "1")
-    expect(meter.locator(".ascent-stop:not(.is-passed)")).to_have_count(0)
+    expect(meter.locator(".stair-prize")).to_have_css("opacity", "1")
+    page.emulate_media(reduced_motion="no-preference")
+    expect(toggle).to_be_hidden()
+    page.evaluate("updateCourse(0)")
+    expect(meter.locator(".engraving.current text")).to_have_text("01")
+    expect(meter).to_have_attribute("aria-valuenow", "0")
+    expect(toggle.locator("svg:visible")).to_have_count(1)
+    expect(walker).to_have_attribute("width", "2048")
+    page.evaluate("""() => {
+        window.walkPose = () => [
+            document.querySelector('.stair-walker image').getAttribute('x'),
+            document.querySelector('.stair-flight').getAttribute('transform')
+        ];
+        window.startPose = walkPose();
+    }""")
+    page.wait_for_function(
+        "() => walkPose().every((value, i) => value !== startPose[i])"
+    )
+    toggle.click()
+    expect(toggle).to_have_accessible_name("Продолжить анимацию")
+    paused = page.evaluate("walkPose()")
+    page.wait_for_timeout(200)
+    assert page.evaluate("walkPose()") == paused
+    toggle.click()
+    page.wait_for_function("old => walkPose()[0] !== old[0]", arg=paused)
+    expect(meter.locator(".engraving.current text")).to_have_text("01")
+    page.emulate_media(reduced_motion="reduce")
+    expect(walker).to_have_attribute("width", "256")
+    expect(toggle).to_be_hidden()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

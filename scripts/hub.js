@@ -31,18 +31,14 @@
 
   const meter = $('.course-progress [role=progressbar]');
   const digits = $('[data-hub-progress-text] span');
-  function showPercent(fraction) {
-    const text = String(Math.round(fraction * 100));
-    if (digits.textContent !== text) digits.textContent = text;
-  }
 
   function renderProgress(next) {
     const {done, total, percent} = I.progress.overall();
     meter.setAttribute('aria-valuenow', percent);
-    meter.setAttribute('aria-valuetext', percent + '%, пройдено ' + done + ' из ' + total);
-    const ratio = total ? done / total : 0;
-    if (window.ImperialAscent) ImperialAscent.update(meter, ratio, showPercent);
-    else showPercent(ratio);
+    meter.setAttribute('aria-valuetext', percent + '%, пройдено ' + done + ' из ' + total +
+      (next ? ', текущее занятие ' + (done + 1) : ', курс завершён'));
+    digits.textContent = percent;
+    window.ImperialAscent?.update(meter, done, total);
     $('[data-hub-count]').textContent = 'Пройдено ' + done + ' из ' + total;
     $('[data-hub-time-left]').textContent = next ?
       (done ? 'Осталось ' : 'Весь курс · ') + duration(I.lessons.slice(done)) : 'Курс завершён';

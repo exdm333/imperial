@@ -92,7 +92,6 @@
   white-space:nowrap; line-height:1; color:var(--primary-text);
 }
 .progress-label b span { font-size:28px; letter-spacing:-.055em; font-weight:650; margin-right:2px; }
-.course-progress .ascent { margin:12px 0 9px; }
 .progress-count { color:var(--muted); font-size:12px; gap:4px 8px; flex-wrap:wrap; font-variant-numeric:tabular-nums; }
 .course-overview .course-stats {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-self:start;

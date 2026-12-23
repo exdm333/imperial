@@ -10,12 +10,12 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles/main.css">
-<link rel="stylesheet" href="styles/hub.css?v=ascent">
+<link rel="stylesheet" href="styles/hub.css?v=stairs">
 <link rel="stylesheet" href="styles/academy.css">
-<link rel="stylesheet" href="styles/ascent.css">
+<link rel="stylesheet" href="styles/ascent.css?v=stairs">
 
-<script src="scripts/ascent.js" defer></script>
-<script src="scripts/main.js?v=ascent" defer></script>
+<script src="scripts/ascent.js?v=stairs" defer></script>
+<script src="scripts/main.js?v=stairs" defer></script>
 <script src="/panel/scene.js" defer></script>
 <script src="scripts/store.js?v=loop" defer></script>
 <script src="scripts/academy.js" defer></script>
@@ -77,8 +77,19 @@
           <h2 id="course-progress-title">Ваш прогресс</h2>
           <b data-hub-progress-text aria-hidden="true"><span>0</span>%</b>
         </div>
-        <div class="ascent" role="progressbar" aria-labelledby="course-progress-title"
-             aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="stair-panel">
+          <div class="ascent" role="progressbar" aria-labelledby="course-progress-title"
+               aria-valuemin="0" aria-valuemax="100">
+            <img src="/assets/store/walker.webp" width="256" height="384" alt="">
+          </div>
+          <button type="button" class="walk-toggle" data-slot="button" data-variant="ghost"
+                  data-size="icon" aria-label="Приостановить анимацию" hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/>
+            </svg>
+            <i data-lucide="play"></i>
+          </button>
+        </div>
         <div class="progress-count"><span data-hub-count></span><span data-hub-time-left></span></div>
       </div>
       <dl class="course-stats">
