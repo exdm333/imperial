@@ -124,6 +124,24 @@ def test_home_upgrade_preserves_edits(editor, monkeypatch):
         assert cms.get_settings(db)["background"] == "#1F2023"
 
 
+def test_academy_description_upgrade(editor):
+    _, session = editor
+    with session() as db:
+        settings = db.get(cms.Document, "settings")
+        cms._update(settings, description="Курс для сотрудников пунктов выдачи IMPERIAL PVZ.")
+        db.commit()
+        cms.seed_content(db)
+        db.commit()
+        assert cms.get_settings(db)["description"] == cms.DEFAULTS["description"]
+        cms._update(settings, description="Свой текст об академии")
+        db.commit()
+        cms.seed_content(db)
+        db.commit()
+        html = BeautifulSoup(cms.render_page(db, "index"), "html.parser")
+        assert html.select_one(".hero-sub").text == "Свой текст об академии"
+        assert len(html.select("#about [role=tabpanel]")) == 3
+
+
 def test_settings_and_catalog(editor):
     client, session = editor
     url = f"{ADMIN}/settings"

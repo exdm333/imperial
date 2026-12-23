@@ -15,7 +15,7 @@
 .hero-title em { display:block; font-style:normal; color:var(--gold); }
 [data-theme=light] .hero-title em { color:color-mix(in srgb,var(--gold),#692f00 29%); }
 .home .hero-sub {
-  max-width:min(37ch,92%); margin:21px 0 0; font-size:clamp(16px,1.42vw,18px);
+  max-width:min(44ch,92%); margin:21px 0 0; font-size:clamp(16px,1.42vw,18px);
   line-height:1.55; letter-spacing:-.01em; color:var(--muted); overflow-wrap:anywhere;
 }
 .hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
