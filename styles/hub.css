@@ -596,3 +596,45 @@ html.js .rules-chain.is-ready .rule:not(.is-lit) .card { opacity: .42; transform
   .path-card .btn { max-width: 100%; }
   .tools-strip, .tool-tile { padding: 14px; }
 }
+
+/* Личный кабинет сотрудника */
+.hero { padding-block: clamp(24px, 4vw, 58px); }
+.hero::before, .hero::after, .hero .hero-line { display:none; }
+.hero-grid { grid-template-columns: minmax(0,1.3fr) minmax(310px,.88fr); gap:clamp(20px,4vw,64px); }
+.hero-badge { border:0; border-radius:0; padding:0; margin-bottom:12px; font-size:12px; }
+.hero-title { font-size:clamp(36px,4.7vw,68px); letter-spacing:-.05em; }
+.hero-title em { display:inline; margin-left:.19em; font-weight:500; color:var(--text); }
+.hero-sub { max-width:32em; margin:16px 0 22px; font-size:clamp(16px,1.5vw,19px); }
+.hero-stats { margin-top:24px; padding-top:20px; }
+.hero-stats b { font-size:clamp(21px,2.1vw,30px); color:var(--text); letter-spacing:-.045em; }
+.hero-panel {
+  background:radial-gradient(ellipse at 110% -10%,#35455a,transparent 70%),#18212e;
+  color:#fff; --text:#fff; --muted:#c5ceda; --surface-2:#3b4a5e; --accent:color-mix(in srgb,var(--gold),white 33%);
+  padding:clamp(18px,2.4vw,32px); gap:16px; border:0; border-radius:var(--radius);
+}
+.ring { width:144px; height:144px; animation:none; }
+.ring-value b { font-size:32px; color:white; }
+.ring-value span { font-size:11px; }
+.ring circle { stroke-width:7; }
+.hero-panel .btn { overflow-wrap:anywhere; }
+.hero + main > .section:first-child { padding-top:32px; }
+.path-card--shift { background:var(--surface); border-color:var(--line); }
+@media (max-width:1000px) {
+  .hero-stats { gap:14px; grid-template-columns:repeat(4,auto); }
+  .hero-stats .hero-stat-time { grid-column:1 / -1; flex-direction:row; align-items:baseline; gap:6px; border:0; padding:0; }
+  .hero-stats .hero-stat-time span { max-width:none; }
+}
+@media (max-width:780px) {
+  .hero-grid { grid-template-columns:minmax(0,1fr); }
+  .hero-panel { display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px 18px; text-align:left; max-width:none; }
+  .hero-panel-title { grid-column:1/-1; }
+  .ring { width:104px; height:104px; text-align:center; }
+  .ring-value b { font-size:23px; }
+  .ring-value span { font-size:10px; }
+  .hero-panel .btn { grid-column:1/-1; }
+  .hero-panel-next b { font-size:16px; overflow-wrap:anywhere; }
+  .hero-stats span { font-size:12px; }
+  .hero-actions { display:none; }
+  .hero-sub { margin-bottom:0; }
+  .hero-title { font-size:clamp(28px,7vw,46px); }
+}

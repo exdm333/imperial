@@ -11,11 +11,11 @@
   const root = document.documentElement;
   const toggles = document.querySelectorAll('[data-theme-toggle]');
   const metaColor = document.querySelector('meta[name="theme-color"]');
-  const BAR_COLORS = { dark: '#1F2023', light: '#F5F4F0' };
+  const BAR_COLORS = { dark: accountSite.background, light: accountSite.light_background };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function getSaved() {
-    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+    try { return accountStorage.getItem(KEY); } catch (e) { return null; }
   }
 
   function apply(theme) {
@@ -60,11 +60,11 @@
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     const rect = btn.getBoundingClientRect();
     switchTo(next, rect.left + rect.width / 2, rect.top + rect.height / 2);
-    try { localStorage.setItem(KEY, next); } catch (e) { /* приватный режим — просто не запоминаем */ }
+    try { accountStorage.setItem(KEY, next); } catch (e) { /* приватный режим — просто не запоминаем */ }
   }));
 
   // Пока пользователь сам не выбрал тему — следуем настройке телефона/компьютера
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
-    if (!getSaved()) switchTo(e.matches ? 'light' : 'dark', innerWidth / 2, innerHeight / 2);
+    if (accountSite.theme === 'auto' && !getSaved()) switchTo(e.matches ? 'light' : 'dark', innerWidth / 2, innerHeight / 2);
   });
 })();

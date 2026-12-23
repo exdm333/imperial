@@ -95,7 +95,7 @@
       const toCertificate = !next && I.certificateUrl;
       continueBtn.href = toCertificate ? I.certificateUrl : I.url((next || I.lessons[0]).slug);
       continueBtn.querySelector('[data-label]').textContent =
-        overall.done === 0 ? 'Начать обучение' : next ? `Продолжить: ${stripBrackets(next.title)}` : toCertificate ? 'Получить сертификат' : 'Пройти заново';
+        overall.done === 0 ? accountSite.start_label : next ? `${accountSite.continue_label}: ${stripBrackets(next.title)}` : toCertificate ? 'Получить сертификат' : 'Пройти заново';
     }
     // Всё пройдено — вторая кнопка открывает меню курса: первый урок с раскрытым списком уроков (scripts/sidebar.js)
     if (menuBtn && I.lessons.length) {

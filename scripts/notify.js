@@ -285,13 +285,13 @@
 
   // ---------- Объявления ----------
   function seen() {
-    try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; }
+    try { return JSON.parse(accountStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; }
   }
   function markSeen(id) {
     const list = seen();
     if (list.includes(id)) return;
     list.push(id);
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify(list)); } catch (e) { /* приватный режим — покажется снова */ }
+    try { accountStorage.setItem(SEEN_KEY, JSON.stringify(list)); } catch (e) { /* приватный режим — покажется снова */ }
   }
 
   const today = new Date().toISOString().slice(0, 10);

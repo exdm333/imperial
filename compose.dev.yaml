@@ -1,0 +1,6 @@
+# Optional loopback ports for Python running outside of Docker.
+services:
+  db:
+    ports: ['127.0.0.1:15432:5432']
+  redis:
+    ports: ['127.0.0.1:16379:6379']

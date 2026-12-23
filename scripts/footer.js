@@ -1,6 +1,6 @@
 // Футер главной страницы. Строится из scripts/site-data.js:
 //   прогресс и «Продолжить», модули, справочник и инструменты, полезные ссылки, контакты (SITE.contacts),
-//   подсказки (горячие клавиши, работа без интернета) и текущий год.
+//   подсказки (горячие клавиши, вход в аккаунт) и текущий год.
 // Заполняет <footer class="footer"> в index.html; на страницах уроков футера нет.
 // Должен загружаться до reveal.js — колонки появляются по очереди через data-stagger.
 (function () {
@@ -26,7 +26,7 @@
     const overall = I.progress.overall();
     const next = I.progress.next();
     return `
-      <div class="footer-progress-head"><span>Ваш прогресс</span><b>${overall.percent}%</b></div>
+      <div class="footer-progress-head"><span>${I.escapeHtml(accountSite.progress_label)}</span><b>${overall.percent}%</b></div>
       <div class="progress"><div class="progress-fill" style="width:${overall.percent}%"></div></div>
       <small>Пройдено ${overall.done} из ${overall.total} ${plural(overall.total, 'урока', 'уроков', 'уроков')} и тестов</small>
       ${next
@@ -84,9 +84,9 @@
     <div class="container">
       <div class="footer-grid" style="--cols:${columns.length}" data-stagger>
         <div class="footer-brand">
-          <a href="${I.home}" class="logo logo--lg">IMPERIAL <span>PVZ</span></a>
+          <a href="${I.home}" class="logo logo--lg">${I.escapeHtml(accountSite.brand)}</a>
           <div class="hero-line"></div>
-          <p>Обучение и справочник для сотрудников пунктов выдачи IMPERIAL PVZ — от первого дня до уверенной работы.</p>
+          <p>${I.escapeHtml(accountSite.footer_text.replaceAll('IMPERIAL PVZ', () => accountSite.brand))}</p>
           <div class="footer-progress" data-footer-progress>${progressHtml()}</div>
         </div>
         ${columns.join('')}
@@ -95,13 +95,13 @@
       <ul class="footer-hints" data-stagger>
         <li class="is-keys"><kbd>Ctrl</kbd><kbd>K</kbd><span>поиск по сайту</span></li>
         <li class="is-keys"><kbd>Ctrl</kbd><kbd>F</kbd><span>поиск внутри урока</span></li>
-        <li>${I.icon('smartphone')}<span>Работает без интернета — установите на телефон</span></li>
-        <li>${I.icon('shield')}<span>Прогресс хранится только на этом устройстве</span></li>
+        <li>${I.icon('smartphone')}<span>Для работы нужен интернет</span></li>
+        <li>${I.icon('shield')}<span>Прогресс хранится в вашем профиле</span></li>
         <li>${I.icon('help')}<span>Не уверены — спросите старшего смены</span></li>
       </ul>
 
       <div class="footer-bottom">
-        <span>© <span class="year">${year}</span> IMPERIAL PVZ · Лучшая команда</span>
+        <span>© <span class="year">${year}</span> ${I.escapeHtml(accountSite.brand)}${accountSite.footer_note ? ' · ' + I.escapeHtml(accountSite.footer_note) : ''}</span>
         <span class="footer-bottom-links">
           <a href="${I.home}">Главная</a>
           <button type="button" data-search-open>Поиск</button>

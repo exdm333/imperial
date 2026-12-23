@@ -1,7 +1,7 @@
 // Страница сертификата (pages/certificate.html). Настройки и тексты — certificate в scripts/site-data.js.
 // Обучение ещё не пройдено — сколько осталось и кнопка «Начать» / «Продолжить». Пройдено:
 //   1) поздравление: похвала по итоговому баллу, достижения, конфетти (один раз);
-//   2) поле ФИО (сотрудник вписывает сам, хранится на этом устройстве) и сертификат с итогами для руководителя;
+//   2) поле ФИО (сотрудник вписывает сам, хранится в вашем профиле) и сертификат с итогами для руководителя;
 //   3) «Распечатать / PDF» — на листе только сертификат, А4 альбомом;
 //   4) подробная статистика: баллы тестов, попытки, время за уроками, дни, путь по модулям.
 // Должен загружаться до reveal.js и counter.js — они оживляют построенные здесь блоки.
@@ -38,10 +38,10 @@
   }
 
   function loadSaved() {
-    try { return JSON.parse(localStorage.getItem(NAME_KEY)) || {}; } catch (e) { return {}; }
+    try { return JSON.parse(accountStorage.getItem(NAME_KEY)) || {}; } catch (e) { return {}; }
   }
   function store(patch) {
-    try { localStorage.setItem(NAME_KEY, JSON.stringify(Object.assign(loadSaved(), patch))); } catch (e) { /* приватный режим */ }
+    try { accountStorage.setItem(NAME_KEY, JSON.stringify(Object.assign(loadSaved(), patch))); } catch (e) { /* приватный режим */ }
   }
 
   // ---------- ФИО ----------
@@ -175,7 +175,7 @@
           <span class="cert-corner cert-corner--tl"></span><span class="cert-corner cert-corner--tr"></span>
           <span class="cert-corner cert-corner--bl"></span><span class="cert-corner cert-corner--br"></span>
           <header class="cert-top">
-            <div class="cert-logo">IMPERIAL <span>PVZ</span></div>
+            <div class="cert-logo">${esc(accountSite.brand)}</div>
             <div class="cert-no"><small>Сертификат №</small><b>${certNumber(name, s)}</b></div>
           </header>
           <div class="cert-main">
@@ -331,7 +331,7 @@
       <section class="cert-section cert-section--stats">
         <div class="cert-section-head" data-reveal>
           <h2>Как вы проходили обучение</h2>
-          <p>Подробная статистика по тестам, времени и модулям. Она хранится только на этом устройстве.</p>
+          <p>Подробная статистика по тестам, времени и модулям. Она хранится в вашем профиле.</p>
         </div>
         ${statsHtml(s)}
       </section>

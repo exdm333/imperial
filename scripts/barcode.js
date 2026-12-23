@@ -1,6 +1,6 @@
 // Генератор штрихкодов: <div data-barcode> … </div> (pages/barcode_generator.html)
 // Code 128, Code 39, EAN-13, EAN-8, UPC-A и QR (scripts/vendor/qrcode.js).
-// Коды рисуются в SVG, скачиваются как PNG / SVG и печатаются. Ввод сохраняется в браузере.
+// Коды рисуются в SVG, скачиваются как PNG / SVG и печатаются. Сохраняются только настройки.
 (function () {
   const tool = document.querySelector('[data-barcode]');
   if (!tool) return;
@@ -224,14 +224,13 @@
   }
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ text: input.value }, options()))); } catch (e) { /* приватный режим */ }
+    try { accountStorage.setItem(KEY, JSON.stringify(options())); } catch (e) { /* приватный режим */ }
   }
 
   function restore() {
     let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* повреждённые данные */ }
+    try { saved = JSON.parse(accountStorage.getItem(KEY)); } catch (e) { /* повреждённые данные */ }
     if (!saved) return;
-    if (typeof saved.text === 'string') input.value = saved.text;
     [['barcode-format', saved.format], ['barcode-height', saved.height]].forEach(([name, v]) => {
       const radio = tool.querySelector(`[name="${name}"][value="${v}"]`);
       if (radio) radio.checked = true;

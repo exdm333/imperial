@@ -8,17 +8,7 @@
 <meta name="theme-color" content="#1F2023">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
-<link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
-<script>
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
-    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    document.documentElement.dataset.theme = t;
-    document.documentElement.classList.add('js');
-  })();
-</script>
 <script src="../scripts/main.js" defer></script>
 </head>
 <body class="doc-page">
@@ -47,9 +37,9 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Генератор штрихкодов и QR</h1>
-<p class="lead">Выберите формат и введите данные. Печатайте этикетки или скачивайте их в PNG и SVG. Ввод сохраняется на этом устройстве. После работы нажмите «Очистить».</p>
+<p class="lead">Выберите формат и введите данные. Печатайте этикетки или скачивайте их в PNG и SVG. Введённые коды не сохраняются после закрытия страницы. После работы нажмите «Очистить».</p>
 
-<!-- Логика — scripts/barcode.js. Введённые коды и настройки сохраняются в браузере -->
+<!-- Логика — scripts/barcode.js. Настройки сохраняются в профиле -->
 <div class="barcode-tool" data-barcode>
   <div class="barcode-form">
     <div class="barcode-field">

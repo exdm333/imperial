@@ -1,4 +1,4 @@
-// [файл, нужный элемент, исключающий элемент]. Этот список читает и sw.js.
+// [файл, нужный элемент, исключающий элемент].
 (function () {
   const interactive = '.quiz, [data-trainer], [data-barcode], [data-salary]';
   const modules = [
@@ -12,16 +12,12 @@
     ['reveal.js'], ['counter.js', '[data-count], [data-hub-modules], [data-certificate]'],
     ['lightbox.js', '.shot-img'], ['checklist.js', '.checklist'], ['cells.js', '[data-cell-helper]'],
     ['vendor/qrcode.js', '[data-barcode]'], ['barcode.js', '[data-barcode]'],
-    ['trainer.js', '[data-trainer]'], ['salary.js', '[data-salary]'], ['pwa.js'],
+    ['trainer.js', '[data-trainer]'], ['salary.js', '[data-salary]'],
   ];
-  if (typeof document === 'undefined') {
-    self.scriptFiles = modules.map(([name]) => 'scripts/' + name);
-    return;
-  }
   const base = document.currentScript.src.replace(/[^/]*$/, '');
   window.IMPERIAL_ROOT = base.replace(/scripts\/$/, '');
 
-  // Обычные скрипты работают и через file://. Сохраняем порядок даже при параллельной загрузке.
+  // Сохраняем порядок даже при параллельной загрузке.
   for (const [name, selector, exclude] of modules) {
     if (selector && !document.querySelector(selector)) continue;
     if (exclude && document.querySelector(exclude)) continue;

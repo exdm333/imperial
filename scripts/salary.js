@@ -2,7 +2,7 @@
 // Оплата смены = ставка пункта ÷ длина смены × отработанные часы × процент выполнения обязанностей.
 // Процент выполнения = 100% минус проценты невыполненных обязанностей.
 // Неделя, месяц и год — оплата смены × среднее число смен по графику.
-// Ставка, обязанности, графики и НДФЛ — scripts/site-data.js → salary. Введённое сохраняется в браузере.
+// Ставка, обязанности, графики и НДФЛ — scripts/site-data.js → salary. Введённое сохраняется в профиле.
 (function () {
   const I = window.Imperial;
   const root = document.querySelector('[data-salary]');
@@ -84,7 +84,7 @@
 
   function load() {
     let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* начнём с настроек по умолчанию */ }
+    try { saved = JSON.parse(accountStorage.getItem(KEY)); } catch (e) { /* начнём с настроек по умолчанию */ }
     return Object.assign(fresh(), saved && typeof saved === 'object' ? saved : null);
   }
   // Сохранённое могло устареть (обязанность или график убрали из site-data.js) или испортиться
@@ -100,7 +100,7 @@
     if (!PERIODS.some(p => p.id === state.period)) state.period = DEFAULTS.period;
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* без сохранения */ }
+    try { accountStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* без сохранения */ }
   }
 
   let state = load();
@@ -364,7 +364,7 @@
   function summaryText() {
     const r = calc();
     const lines = [
-      'Расчёт зарплаты — IMPERIAL PVZ',
+      'Расчёт зарплаты — ' + accountSite.brand,
       `Ставка пункта: ${money(state.rate)} за ${hoursText(CFG.shiftHours)}`,
       `Отработано: ${hoursText(state.hours)} (${state.from}–${toTime(toMinutes(state.from) + state.hours * 60)})`,
     ];

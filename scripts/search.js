@@ -123,7 +123,7 @@
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); select(selected + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); select(selected - 1); }
-    else if (e.key === 'Enter' && results[selected]) { e.preventDefault(); close(); location.href = results[selected].url; }
+    else if (e.key === 'Enter' && results[selected]) { e.preventDefault(); close(); accountStorage.navigate(results[selected].url); }
   });
 
   let timer = null;

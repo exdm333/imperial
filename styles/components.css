@@ -115,6 +115,7 @@
   background: var(--accent-soft); color: var(--accent); font-size: 24px;
 }
 .card h4 { margin-bottom: 6px; font-size: 19px; }
+.card h4.danger-title { color: var(--danger); }
 .card p { color: var(--muted); font-size: 15px; }
 .tag {
   display: inline-block; margin-top: 16px; padding: 3px 12px; border-radius: 100px;

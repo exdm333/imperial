@@ -8,18 +8,8 @@
 <meta name="theme-color" content="#1F2023">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
-<link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
 <link rel="stylesheet" href="../styles/certificate.css">
-<script>
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
-    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    document.documentElement.dataset.theme = t;
-    document.documentElement.classList.add('js');
-  })();
-</script>
 <script src="../scripts/main.js" defer></script>
 </head>
 <body>
@@ -44,12 +34,11 @@
 </header>
 
 <!-- Всё содержимое строит scripts/certificate.js по прогрессу обучения.
-     Тексты сертификата и похвалы — certificate в scripts/site-data.js -->
+     Тексты сертификата и похвалы — certificate в настройках сайта -->
 <main class="cert-page" id="content">
-  <div class="container" data-certificate>
-    <noscript><p class="lead">Для сертификата нужен включённый JavaScript.</p></noscript>
-  </div>
+  <div class="container" data-certificate></div>
 </main>
+<noscript><p class="container lead">Для сертификата нужен включённый JavaScript.</p></noscript>
 
 <button class="to-top" aria-label="Наверх">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>

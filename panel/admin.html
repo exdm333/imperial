@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Панель управления</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/panel/admin.css">
+  <script defer src="/panel/lucide.min.js"></script>
+  <script defer src="/scripts/session.js"></script>
+  <script defer src="/panel/admin.js"></script>
+</head>
+<body>
+  <aside>
+    <a class="brand" href="#overview">
+      <i data-lucide="crown"></i>
+      <span><strong id="brand">IMPERIAL</strong><small>Панель управления</small></span>
+    </a>
+    <nav aria-label="Управление">
+      <a href="#overview"><i data-lucide="layout-dashboard"></i>Обзор</a>
+      <a href="#users"><i data-lucide="users"></i><span>Пользователи</span><span class="short">Люди</span></a>
+      <a href="#sessions"><i data-lucide="monitor-smartphone"></i>Сессии</a>
+      <a href="#pages"><i data-lucide="book-open"></i><span>Материалы</span><span class="short">Уроки</span></a>
+      <a href="#settings"><i data-lucide="sliders-horizontal"></i><span>Настройки сайта</span><span class="short">Настройки</span></a>
+    </nav>
+    <a href="/" class="course"><i data-lucide="arrow-up-right"></i>На сайт</a>
+    <div class="account">
+      <span class="avatar"><i data-lucide="shield-check"></i></span>
+      <span><strong id="login"></strong><small>Администратор</small></span>
+      <button type="button" class="icon" id="logout" title="Выйти" aria-label="Выйти"><i data-lucide="log-out"></i></button>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <div>
+        <div class="overline" id="eyebrow"></div>
+        <h1 tabindex="-1"></h1>
+      </div>
+      <div class="actions" id="actions"></div>
+    </header>
+    <div id="view" aria-live="polite"></div>
+  </main>
+  <dialog aria-labelledby="modal-heading"></dialog>
+  <div id="notice" role="status" hidden></div>
+  <noscript>Для работы панели управления включите JavaScript.</noscript>
+</body>
+</html>

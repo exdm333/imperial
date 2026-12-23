@@ -9,7 +9,7 @@
 //   type: 'scan'   — отсканировать товары заказа; extra — чужие товары, которые лежат в той же ячейке
 //   note — что происходит, say — реплика клиента, reply — ваш ответ после верного шага,
 //   done — пояснение после шага, then(order) — что меняется на экране, lesson — урок, где это разбирается.
-// Лучший результат каждого сценария хранится в браузере (imperial-trainer).
+// Лучший результат каждого сценария хранится в профиле (imperial-trainer).
 (function () {
   const I = window.Imperial;
   const root = document.querySelector('[data-trainer]');
@@ -501,7 +501,7 @@
 
   function loadBest() {
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY));
+      const saved = JSON.parse(accountStorage.getItem(KEY));
       return saved && typeof saved === 'object' ? saved : {};
     } catch (e) { return {}; }
   }
@@ -510,7 +510,7 @@
     const best = loadBest();
     if (best[id] && best[id].mistakes <= mistakes) return;
     best[id] = { mistakes, at: Date.now() };
-    try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) { /* приватный режим */ }
+    try { accountStorage.setItem(KEY, JSON.stringify(best)); } catch (e) { /* приватный режим */ }
   }
 
   let run = null; // текущее прохождение: сценарий, шаг, заказ на экране, ошибки

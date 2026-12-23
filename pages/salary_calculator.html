@@ -8,18 +8,8 @@
 <meta name="theme-color" content="#1F2023">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
-<link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
 <link rel="stylesheet" href="../styles/salary.css">
-<script>
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
-    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    document.documentElement.dataset.theme = t;
-    document.documentElement.classList.add('js');
-  })();
-</script>
 <script src="../scripts/main.js" defer></script>
 </head>
 <body class="doc-page">
@@ -51,7 +41,7 @@
 <p class="lead">Оцените оплату за смену, неделю, месяц и год. Коэффициенты — пример внутреннего расчёта IMPERIAL. Фактическую оплату и порядок начисления премии проверьте по своим условиям работы.</p>
 
 <!-- Логика — scripts/salary.js, оформление — styles/salary.css.
-     Ставка, обязанности с процентами, графики и НДФЛ — scripts/site-data.js → salary. Введённое хранится в браузере -->
+     Ставка, обязанности с процентами, графики и НДФЛ — scripts/site-data.js → salary. Введённое хранится в профиле -->
 <div class="salary" data-salary></div>
 
 <h2>Как считается оплата смены</h2>

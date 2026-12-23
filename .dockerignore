@@ -1,0 +1,12 @@
+*
+!requirements.txt
+!backend/
+!panel/
+!styles/
+!scripts/
+!assets/
+!pages/
+!index.html
+!sw.js
+**/__pycache__
+**/*.pyc

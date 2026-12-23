@@ -8,17 +8,7 @@
 <meta name="theme-color" content="#1F2023">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
-<link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../styles/main.css">
-<script>
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem('imperial-theme'); } catch (e) {}
-    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    document.documentElement.dataset.theme = t;
-    document.documentElement.classList.add('js');
-  })();
-</script>
 <script src="../scripts/main.js" defer></script>
 </head>
 <body class="doc-page">
@@ -52,7 +42,7 @@
 <!-- ======================= СОДЕРЖИМОЕ СТРАНИЦЫ ======================= -->
 
 <h1>Чек-лист поиска</h1>
-<p class="lead">Отмечайте пункты по ходу поиска потеряшки — так вы ничего не пропустите. Отметки сохраняются на этом устройстве. Подробно каждый шаг разобран в уроке <a href="lost_algorithm.html">«Алгоритм поиска»</a>.</p>
+<p class="lead">Отмечайте пункты по ходу поиска потеряшки — так вы ничего не пропустите. Отметки сохраняются в вашем профиле. Подробно каждый шаг разобран в уроке <a href="lost_algorithm.html">«Алгоритм поиска»</a>.</p>
 
 <div class="checklist-bar">
   <div class="progress"><div class="progress-fill"></div></div>

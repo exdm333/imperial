@@ -2,7 +2,7 @@
 //   Imperial.url(slug)       — адрес страницы урока; Imperial.certificateUrl — страница сертификата
 //   Imperial.current         — описание текущей страницы из site-data.js (или null)
 //   Imperial.lessons         — все уроки по порядку обучения
-//   Imperial.progress        — прогресс обучения (хранится в браузере); isLocked(slug) — урок ещё закрыт;
+//   Imperial.progress        — прогресс обучения (хранится в профиле); isLocked(slug) — урок ещё закрыт;
 //                              history() — подробности для статистики и сертификата (попытки тестов, время, дни)
 //   Imperial.assignHeadingIds(el) — проставляет id заголовкам h2/h3 (для оглавления и поиска)
 //   Imperial.estimateMinutes(el)  — примерное время на страницу (чтение или тест), мин
@@ -60,7 +60,7 @@
 
   function load() {
     try {
-      const data = JSON.parse(localStorage.getItem(KEY));
+      const data = JSON.parse(accountStorage.getItem(KEY));
       if (data && data.done && data.quiz) return keepInOrder(data);
     } catch (e) { /* повреждённые данные — начинаем заново */ }
     return { done: {}, quiz: {} };
@@ -71,7 +71,7 @@
 
   function save() {
     firstIncomplete = frontier();
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* приватный режим */ }
+    try { accountStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* приватный режим */ }
     document.dispatchEvent(new CustomEvent('imperial:progress'));
   }
 
@@ -79,7 +79,7 @@
   // { started: время первого урока, time: { slug: секунды на странице }, days: ['2026-12-12', …] }
   function loadActivity() {
     try {
-      const a = JSON.parse(localStorage.getItem(ACTIVITY_KEY));
+      const a = JSON.parse(accountStorage.getItem(ACTIVITY_KEY));
       if (a && typeof a === 'object') return { started: a.started || null, time: a.time || {}, days: a.days || [] };
     } catch (e) { /* повреждённые данные — начинаем заново */ }
     return { started: null, time: {}, days: [] };
@@ -89,7 +89,7 @@
   function updateActivity(change) {
     const a = loadActivity();
     change(a);
-    try { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(a)); } catch (e) { /* приватный режим */ }
+    try { accountStorage.setItem(ACTIVITY_KEY, JSON.stringify(a)); } catch (e) { /* приватный режим */ }
   }
 
   const dayKey = (ts = Date.now()) => {
@@ -198,9 +198,8 @@
     reset() {
       state = { done: {}, quiz: {} };
       // Вместе с прогрессом — всё личное: время на уроках, ФИО для сертификата, результаты тренажёра, расчёт зарплаты.
-      // Иначе следующий сотрудник за этим же компьютером увидит чужие данные
       [ACTIVITY_KEY, 'imperial-certificate', 'imperial-trainer', 'imperial-salary', 'imperial-barcode'].forEach(key => {
-        try { localStorage.removeItem(key); } catch (e) { /* ничего */ }
+        try { accountStorage.removeItem(key); } catch (e) { /* ничего */ }
       });
       save();
     },
@@ -222,6 +221,7 @@
       const seconds = pending;
       pending = 0;
       updateActivity(a => { a.time[slug] = (a.time[slug] || 0) + seconds; });
+      accountStorage.flush();
     }
     setInterval(() => {
       if (document.visibilityState !== 'visible' || Date.now() - lastActive > IDLE_MS) return;
@@ -237,7 +237,7 @@
   if (current && !current.reference && !current.tool && !progress.isLocked(current.slug)) trackTime(current.slug);
 
   // Прогресс, изменённый в другой вкладке
-  window.addEventListener('storage', e => {
+  window.addEventListener('account-change', e => {
     if (e.key !== KEY) return;
     state = load();
     firstIncomplete = frontier();
