@@ -498,7 +498,8 @@ def storefront():
             render(f"pose-{i:02d}")
 
 
-if "pin" in args:
-    map_pin()
-else:
-    storefront()
+if __name__ == "__main__":
+    if "pin" in args:
+        map_pin()
+    else:
+        storefront()

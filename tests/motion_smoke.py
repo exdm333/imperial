@@ -7,13 +7,63 @@ from playwright.sync_api import expect, sync_playwright
 from tests.smoke import sign_in, test_server
 
 
-def check_store(page, reduced):
-    model = page.locator(".store-model")
+def check_loop(model, reduced, sheet):
+    canvas = model.locator("canvas")
     if reduced:
         expect(model.locator("img")).to_be_visible()
+        expect(canvas).to_have_count(0)
         assert model.locator("img").evaluate("img => img.naturalWidth > 0")
-    else:
-        expect(model.locator("canvas")).to_be_visible()
+        return
+    expect(canvas).to_be_visible()
+    # Observe two cycles without interacting with the replay targets. Both
+    # scenes stop drawing during the rest between cycles.
+    canvas.evaluate(
+        """(canvas, sheet) => {
+        const ctx = canvas.getContext('2d');
+        const draw = ctx.drawImage;
+        let last;
+        ctx.drawImage = function (image, ...args) {
+            draw.call(this, image, ...args);
+            if (!image.src.endsWith(sheet)) return;
+            const now = performance.now();
+            if (now - last >= 2200) {
+                canvas.repeated = true;
+                delete this.drawImage;
+            }
+            last = now;
+        };
+    }""",
+        sheet,
+    )
+    expect(canvas).to_have_js_property("repeated", True, timeout=15000)
+
+
+def check_login(page, base):
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "login")
+    model = page.locator(".access-model")
+    check_loop(model, True, "shackle.webp")
+    assert not page.evaluate(
+        'performance.getEntriesByName(location.origin + "/panel/shackle.webp").length'
+    )
+    expect(page.locator(".submit")).to_be_in_viewport()
+    position = page.locator("form").bounding_box()
+    page.emulate_media(reduced_motion="no-preference")
+    check_loop(model, False, "shackle.webp")
+    assert position == page.locator("form").bounding_box()
+    page.emulate_media(reduced_motion="reduce")
+    check_loop(model, True, "shackle.webp")
+    assert page.request.get(base + "assets/store/imperial.webp").status == 401
+
+
+def check_store(page, reduced):
+    check_loop(page.locator(".store-model"), reduced, "greeting.webp")
+    loops = page.locator(".store-pin, .store-route path").evaluate_all("""nodes =>
+        nodes.filter(node => node.getAnimations().some(animation =>
+            animation.effect.getTiming().iterations === Infinity &&
+            animation.playState === 'running'
+        )).length""")
+    assert loops == (0 if reduced else 2)
     assets = page.evaluate("""() => performance.getEntriesByType("resource")
         .filter(r => r.name.includes("/assets/store/")).map(r => r.name.split("/").pop())""")
     assert {"pin.webp", "imperial.webp"} <= set(assets)
@@ -90,6 +140,7 @@ if __name__ == "__main__":
         page.set_default_timeout(10000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
+        check_login(page, base)
         sign_in(page, base, login, password, "admin")
         for reduced in (False, True):
             check_motion(page, base, reduced)

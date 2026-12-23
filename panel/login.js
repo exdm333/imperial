@@ -56,3 +56,20 @@ form.addEventListener('submit', async event => {
   }
   submit.disabled = false;
 });
+
+// Both movements share a single sheet. The illustration never receives form values.
+const sheet = { src: '/panel/shackle.webp', width: 234, height: 261, columns: 7 };
+ImperialUI.playScene?.(document.querySelector('.access-model'), {
+  duration: 3050,
+  rest: 2400,
+  layers: {
+    lock: { ...sheet, x: 414, y: 135 },
+    eyes: { ...sheet, x: 180, y: 144, offset: 24 },
+  },
+  draw(ms, { lock, eyes }) {
+    const opening = Math.min(1, ms / 910, (3050 - ms) / 910);
+    lock(Math.round(24 * opening));
+    const blink = Math.max(0, 1 - Math.abs(ms - 1640) / 100);
+    eyes(Math.round(blink * 4));
+  },
+});

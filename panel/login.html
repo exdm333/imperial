@@ -14,6 +14,7 @@
   <script defer src="/panel/lucide.min.js"></script>
   <script defer src="/panel/motion.js"></script>
   <script defer src="/panel/feedback.js"></script>
+  <script defer src="/panel/scene.js"></script>
   <script defer src="/panel/login.js"></script>
 </head>
 <body class="login">
@@ -24,8 +25,19 @@
     </button>
   </header>
   <main>
+    <div class="identity">
+      <div class="access" aria-hidden="true">
+        <svg class="trace" viewBox="0 0 720 600" fill="none">
+          <path d="M-5 384 74 339 Q84 333 74 327 L6 288 Q-6 281 6 274 L143 195 M534 309 708 209 Q719 203 707 196 L632 153 Q622 147 633 140 L682 112"/>
+          <circle cx="-5" cy="384" r="5"/><circle cx="682" cy="112" r="5"/>
+        </svg>
+        <div class="access-model">
+          <img src="/panel/access.webp" width="810" height="675" alt="" draggable="false">
+        </div>
+      </div>
+      <h1>{{academy}}</h1>
+    </div>
     <div class="auth">
-      <h1>{{name}}</h1>
       <form method="post" action="/api/login">
         <h2>{{login_heading}}</h2>
         <p>{{login_hint}}</p>

@@ -636,7 +636,7 @@ def _package(root):
     )
 
 
-def build():
+def build(portrait=False):
     """Create one hierarchy in the active collection. Return its root."""
     global _head
     _eyes.clear()
@@ -663,6 +663,9 @@ def build():
     root = _obj(None, "Imperial attendant")
     _head = _obj(root, "Head pivot", pos=(0, -0.021, 1.897))
     _face(_head)
+    if portrait:
+        _head.location = (0, 0, 0)
+        return _head
     _clothes(root)
     _package(root)
     _greeting(root)

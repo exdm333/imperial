@@ -54,9 +54,11 @@
   .course-heading .hero-sub { animation:ui-enter .48s .14s var(--ease-out) backwards; }
   .hero-actions { animation:ui-enter .48s .2s var(--ease-out) backwards; }
   .store-model { animation:arrive .85s var(--ease-out) backwards; }
-  .store-pin { animation:arrive .6s .35s var(--ease-out) backwards,hover-pin 3.8s 1s ease-in-out; }
+  .store-pin { animation:arrive .6s .35s var(--ease-out) backwards,hover-pin 3.8s 1s ease-in-out infinite paused; }
   .store-route { animation:ui-fade 1.1s .25s ease backwards; }
-  .store-route path { animation:route 3.5s .25s ease-out backwards; }
+  .store-route path { animation:route 3.5s .25s linear infinite paused; }
+  .store.is-running :is(.store-pin, .store-route path) { animation-play-state:running; }
+  /* Five complete dash/gap pairs keep the seam invisible. */
   @keyframes route { from { stroke-dashoffset:70; } }
   @keyframes arrive { from { opacity:0; transform:translateY(16px) scale(.96); } }
   @keyframes hover-pin { 50% { translate:0 -8%; } }

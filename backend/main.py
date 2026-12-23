@@ -118,6 +118,7 @@ def login_page(request: Request, db: DB):
     html = (ROOT / "panel/login.html").read_text()
     values = {key: escape(str(value)) for key, value in config.items()}
     values["logo"] = cms.logo_html(config["brand"], "span")
+    values["academy"] = cms.logo_html(config["name"], "span")
     html = re.sub(r"{{(\w+)}}", lambda match: values[match[1]], html)
     return HTMLResponse(html)
 
@@ -189,6 +190,12 @@ def favicon():
 
 @app.get("/panel/{filename}")
 def panel_file(filename: str, request: Request, db: DB):
+    if filename in {"access.webp", "shackle.webp"}:
+        return FileResponse(
+            ROOT / "panel" / filename,
+            media_type="image/webp",
+            headers={"Cache-Control": "public, max-age=300"},
+        )
     if filename in {"admin.css", "admin.js", "editor.css", "editor.js"}:
         auth.require_admin(auth.authenticate(request, db)[0])
     elif filename not in {
@@ -196,6 +203,7 @@ def panel_file(filename: str, request: Request, db: DB):
         "feedback.js",
         "login.css",
         "login.js",
+        "scene.js",
         "lucide.min.js",
         "motion.css",
         "motion.js",
