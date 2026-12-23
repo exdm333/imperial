@@ -10,15 +10,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles/main.css">
-<link rel="stylesheet" href="styles/hub.css?v=stairs">
-<link rel="stylesheet" href="styles/academy.css">
-<link rel="stylesheet" href="styles/ascent.css?v=stairs">
+<link rel="stylesheet" href="styles/hub.css?v=route">
 
-<script src="scripts/ascent.js?v=stairs" defer></script>
-<script src="scripts/main.js?v=stairs" defer></script>
+<script src="scripts/main.js?v=route" defer></script>
 <script src="/panel/scene.js" defer></script>
 <script src="scripts/store.js?v=loop" defer></script>
-<script src="scripts/academy.js" defer></script>
 
 </head>
 <body class="home">
@@ -47,12 +43,11 @@
   <div class="academy container">
     <div class="course-heading">
       <h1 class="hero-title">IMPERIAL<em>Academy</em></h1>
-      <p class="hero-sub">Обучение для сотрудников IMPERIAL PVZ. Узнайте, как принять поставку, выдать заказ и оформить возврат.</p>
+      <p class="hero-sub">Курс для сотрудников пунктов выдачи IMPERIAL PVZ.</p>
       <div class="hero-actions">
         <a class="btn btn--gold" data-hub-continue href="pages/intro.html"><span data-label>Начать обучение</span><i data-lucide="arrow-right"></i></a>
         <a class="btn btn--ghost certificate-link" href="pages/certificate.html" aria-label="Сертификат" title="Сертификат"><i data-lucide="award"></i><span>Сертификат</span></a>
       </div>
-      <a class="academy-link" href="#about">Как проходит обучение <i data-lucide="arrow-down"></i></a>
     </div>
     <div class="store" aria-hidden="true">
       <svg class="store-route" viewBox="0 0 720 520" fill="none">
@@ -77,18 +72,12 @@
           <h2 id="course-progress-title">Ваш прогресс</h2>
           <b data-hub-progress-text aria-hidden="true"><span>0</span>%</b>
         </div>
-        <div class="stair-panel">
-          <div class="ascent" role="progressbar" aria-labelledby="course-progress-title"
-               aria-valuemin="0" aria-valuemax="100">
-            <img src="/assets/store/walker.webp" width="256" height="384" alt="">
+        <div class="step-meter" role="progressbar" aria-labelledby="course-progress-title" aria-valuemin="0" aria-valuemax="100">
+          <div class="meter-track"><span class="meter-fill"></span></div>
+          <div class="meter-marker" aria-hidden="true">
+            <span class="icon icon--package"></span>
+            <span class="icon icon--graduation"></span>
           </div>
-          <button type="button" class="walk-toggle" data-slot="button" data-variant="ghost"
-                  data-size="icon" aria-label="Приостановить анимацию" hidden>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/>
-            </svg>
-            <i data-lucide="play"></i>
-          </button>
         </div>
         <div class="progress-count"><span data-hub-count></span><span data-hub-time-left></span></div>
       </div>
@@ -120,51 +109,6 @@
           <span class="tool-action">Создать код <i data-lucide="arrow-right"></i></span></div>
         <img src="/assets/store/scanner.webp" width="480" height="480" alt="" draggable="false">
       </a>
-    </div>
-  </section>
-  <section id="about" class="academy-tour container" aria-labelledby="about-title">
-    <div class="tour-heading">
-      <span class="tour-brand">IMPERIAL ACADEMY</span>
-      <h2 id="about-title">Как проходит обучение</h2>
-      <div class="tour-tabs" data-slot="tabs-list" role="tablist" aria-labelledby="about-title">
-        <button type="button" data-slot="tabs-trigger" role="tab" id="study-tab" aria-controls="study" aria-selected="true">Уроки</button>
-        <button type="button" data-slot="tabs-trigger" role="tab" id="training-tab" aria-controls="training" aria-selected="false" tabindex="-1">Практика</button>
-        <button type="button" data-slot="tabs-trigger" role="tab" id="award-tab" aria-controls="award" aria-selected="false" tabindex="-1">Сертификат</button>
-      </div>
-    </div>
-    <div class="tour-stage" aria-hidden="true">
-      <div class="tour-orbit"><span></span></div>
-      <div class="tour-art is-current" data-scene="study">
-        <img src="/assets/store/books.webp" alt="" width="680" height="680" loading="lazy" decoding="async">
-        <span class="cap-shadow"></span>
-        <img class="mortarboard" src="/assets/store/cap.webp" alt="" width="680" height="680" loading="lazy" decoding="async">
-      </div>
-      <div class="tour-art" data-scene="training">
-        <img src="/assets/store/scanner.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
-        <span class="tour-scan"></span>
-      </div>
-      <div class="tour-art" data-scene="award">
-        <img src="/assets/store/diploma.webp" alt="" width="680" height="680" loading="lazy" decoding="async">
-        <img class="trophy" src="/assets/store/trophy.webp" alt="" width="680" height="680" loading="lazy" decoding="async">
-      </div>
-      <span class="glint"></span><span class="glint"></span><span class="glint"></span>
-    </div>
-    <div class="tour-copy">
-      <div data-slot="tabs-content" role="tabpanel" id="study" aria-labelledby="study-tab">
-        <h3>От приёмки до выдачи</h3>
-        <p>Проследите путь посылки на примерах из смены. Скриншоты из Турбо ПВЗ помогут разобраться, как принять товар, привязать его к ячейке и найти по коду клиента.</p>
-        <a href="#modules">Посмотреть программу <i data-lucide="arrow-right"></i></a>
-      </div>
-      <div data-slot="tabs-content" role="tabpanel" id="training" aria-labelledby="training-tab" inert>
-        <h3>Первая выдача на тренажёре</h3>
-        <p>Клиент показывает код, а в ячейке несколько похожих коробок. Найдите нужную, отсканируйте товар и завершите выдачу. Ошиблись? Тренажёр подскажет, какой урок повторить.</p>
-        <a href="pages/pickup_trainer.html">Попробовать выдачу <i data-lucide="arrow-right"></i></a>
-      </div>
-      <div data-slot="tabs-content" role="tabpanel" id="award" aria-labelledby="award-tab" inert>
-        <h3>Именной сертификат</h3>
-        <p>После каждого теста разберите ошибки по пояснениям. Пересдавайте в удобное время — сохранится лучший результат. Завершите все занятия, чтобы получить сертификат и сохранить его в PDF.</p>
-        <a href="pages/certificate.html">Открыть сертификат <i data-lucide="arrow-right"></i></a>
-      </div>
     </div>
   </section>
 </section>

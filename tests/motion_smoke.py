@@ -1,7 +1,6 @@
 """Check transitions and interruption in Chromium with both motion preferences."""
 
 import shutil
-from itertools import pairwise
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -107,40 +106,11 @@ def check_store(page, reduced):
     expect(page.locator("[data-hub-continue]")).to_be_in_viewport()
 
 
-def check_academy(page, reduced):
-    page.locator(".academy-link").click()
-    stage = page.locator(".tour-stage.in-view")
-    expect(stage).to_be_in_viewport()
-    stage.locator("img").evaluate_all("imgs => Promise.all(imgs.map(img => img.decode()))")
-    size = page.locator("#about").evaluate("el => el.offsetHeight")
-    for tab, key, scene, link in [
-        ("study", "ArrowRight", "training", "pages/pickup_trainer.html"),
-        ("training", "End", "award", "pages/certificate.html"),
-        ("award", "ArrowRight", "study", "#modules"),
-    ]:
-        page.locator(f"#{tab}-tab").press(key)
-        active = page.locator(f"#{scene}-tab")
-        expect(active).to_be_focused()
-        expect(active).to_have_attribute("aria-selected", "true")
-        expect(page.get_by_role("tabpanel").locator("a")).to_have_attribute("href", link)
-        model = stage.locator(".tour-art.is-current")
-        expect(model).to_have_attribute("data-scene", scene)
-        expect(model).to_have_css("opacity", "1")
-        moving = model.evaluate("""el => el.getAnimations({subtree:true})
-            .some(a => a.effect.getTiming().iterations === Infinity)""")
-        assert moving == (not reduced)
-        assert page.locator("#about").evaluate("el => el.offsetHeight") == size
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    page.evaluate("scrollTo({top:0, behavior:'instant'})")
-    expect(stage).to_have_count(0)
-
-
 def check_motion(page, base, reduced):
     page.emulate_media(reduced_motion="reduce" if reduced else "no-preference")
     page.goto(base)
     page.wait_for_selector(".course-module")
     check_store(page, reduced)
-    check_academy(page, reduced)
     # Inspect the animation before the browser paints. Don't rely on a timer
     # firing at a specific point between two frames on a busy test machine.
     animated = page.evaluate("""() => {
@@ -207,78 +177,38 @@ def check_meter(page, base):
     page.set_viewport_size({"width": 320, "height": 780})
     page.emulate_media(reduced_motion="reduce")
     page.goto(base)
-    meter = page.get_by_role("progressbar", name="Ваш прогресс")
+    meter = page.locator(".step-meter")
     meter.scroll_into_view_if_needed()
-    total = page.evaluate("Imperial.lessons.length")
-    assert meter.locator(".engraving text").all_text_contents() == [
-        f"{i:02}" for i in range(1, total + 1)
-    ]
-    expect(meter.locator(".stair-flight use")).to_have_count(total)
-    walker = meter.locator(".stair-walker image")
-    toggle = page.locator(".walk-toggle")
-    expect(toggle).to_be_hidden()
-    expect(walker).to_have_attribute("width", "256")
-    assert not page.evaluate(
-        'performance.getEntriesByName(location.origin + "/assets/store/walk.webp").length'
-    )
-    # Simulate another tab updating progress, without writing to the server.
-    points = page.evaluate("""() => {
+    expect(page.locator(".meter-tick")).to_have_count(page.evaluate("SITE.modules.length - 1"))
+    # Simulate another tab updating progress, without writing the test data to the server.
+    page.evaluate("""() => {
         window.updateCourse = n => {
             const key = 'imperial-progress';
             const done = Object.fromEntries(Imperial.lessons.slice(0, n).map(l => [l.slug, 1]));
             accountProfile.state[key] = JSON.stringify({done, quiz:{}});
             window.dispatchEvent(Object.assign(new Event('account-change'), {key}));
         };
-        const meter = document.querySelector('.ascent');
-        const positions = [];
-        for (let i = 0; i <= Imperial.lessons.length; i++) {
-            updateCourse(i);
-            // A long lesson title can wrap above the meter on narrow screens.
-            const bounds = meter.getBoundingClientRect();
-            const {x, y} = meter.querySelector('.stair-walker').getBoundingClientRect();
-            const number = meter.querySelector('.engraving.current text');
-            const rect = number.getBoundingClientRect();
-            positions.push([x - bounds.x, y - bounds.y, Number(number.textContent), meter.querySelectorAll('.passed').length,
-                rect.left >= bounds.left && rect.right <= bounds.right &&
-                rect.top >= bounds.top && rect.bottom <= bounds.bottom]);
-        }
-        return positions;
+        window.filled = () => new DOMMatrix(getComputedStyle(document.querySelector('.meter-fill')).transform).a;
+        updateCourse(0);
     }""")
-    for i, (_, _, lesson, passed, visible) in enumerate(points):
-        assert lesson == min(i + 1, total) and passed == i and visible
-    for (x1, y1, *_), (x2, y2, *_) in pairwise(points):
-        assert x1 < x2 and y1 > y2
-    expect(meter).to_have_attribute("aria-valuenow", "100")
-    expect(page.locator("[data-hub-progress-text]")).to_have_text("100%")
-    expect(meter.locator(".stair-prize")).to_have_css("opacity", "1")
+    assert page.evaluate("filled()") == 0
     page.emulate_media(reduced_motion="no-preference")
-    expect(toggle).to_be_hidden()
-    page.evaluate("updateCourse(0)")
-    expect(meter.locator(".engraving.current text")).to_have_text("01")
-    expect(meter).to_have_attribute("aria-valuenow", "0")
-    expect(toggle.locator("svg:visible")).to_have_count(1)
-    expect(walker).to_have_attribute("width", "2048")
-    page.evaluate("""() => {
-        window.walkPose = () => [
-            document.querySelector('.stair-walker image').getAttribute('x'),
-            document.querySelector('.stair-flight').getAttribute('transform')
-        ];
-        window.startPose = walkPose();
+    page.wait_for_selector(".step-meter.is-visible")
+    page.evaluate("updateCourse(Imperial.lessons.length)")
+    expect(meter).to_have_attribute("aria-valuenow", "100")
+    page.wait_for_function("() => filled() > 0.1")
+    # Interrupt the fill. A reset should reverse from the current point without a jump.
+    before, after = page.evaluate("""() => {
+        const before = filled();
+        updateCourse(0);
+        return [before, filled()];
     }""")
-    page.wait_for_function(
-        "() => walkPose().every((value, i) => value !== startPose[i])"
-    )
-    toggle.click()
-    expect(toggle).to_have_accessible_name("Продолжить анимацию")
-    paused = page.evaluate("walkPose()")
-    page.wait_for_timeout(200)
-    assert page.evaluate("walkPose()") == paused
-    toggle.click()
-    page.wait_for_function("old => walkPose()[0] !== old[0]", arg=paused)
-    expect(meter.locator(".engraving.current text")).to_have_text("01")
+    assert 0 < before == after < 1
+    page.wait_for_function("() => filled() === 0")
     page.emulate_media(reduced_motion="reduce")
-    expect(walker).to_have_attribute("width", "256")
-    expect(toggle).to_be_hidden()
+    assert page.evaluate("updateCourse(Imperial.lessons.length), filled()") == 1
+    expect(page.locator("[data-hub-progress-text]")).to_have_text("100%")
+    expect(meter.locator(".icon--graduation")).to_have_css("opacity", "1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

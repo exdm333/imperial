@@ -33,10 +33,7 @@ LEGACY_HOME_SHA256 = "3bca9463406b776cc406a0e27fccbb85ebdbd5acd9a60344dde18f0fb1
 DEFAULTS = {
     "name": "IMPERIAL ACADEMY",
     "brand": "IMPERIAL PVZ",
-    "description": (
-        "Обучение для сотрудников IMPERIAL PVZ. Узнайте, как принять поставку, "
-        "выдать заказ и оформить возврат."
-    ),
+    "description": "Курс для сотрудников пунктов выдачи IMPERIAL PVZ.",
     "login_heading": "Вход в систему",
     "login_hint": "Введите данные, которые вам выдал администратор.",
     "login_button": "Войти",
@@ -405,10 +402,6 @@ def seed_content(db: Session):
     settings = db.get(Document, "settings")
     if settings and settings.version == 1 and settings.data.get("background") == "#1F2023":
         _update(settings, **DEFAULTS)
-    elif settings and settings.data.get("description") == (
-        "Курс для сотрудников пунктов выдачи IMPERIAL PVZ."
-    ):
-        _update(settings, description=DEFAULTS["description"])
 
     existing = set(db.scalars(select(Document.key)))
     data = {"settings": DEFAULTS, "catalog": SOURCE}

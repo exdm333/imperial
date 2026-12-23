@@ -8,9 +8,9 @@
   <title>Новости — {{brand}}</title>
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/styles/main.css">
-  <link rel="stylesheet" href="/styles/news.css?v=unread">
+  <link rel="stylesheet" href="/styles/news.css">
   <script src="/scripts/main.js?v=news" defer></script>
-  <script src="/scripts/news.js?v=read-sync" defer></script>
+  <script src="/scripts/news.js" defer></script>
 </head>
 <body class="news-page">
   <a class="skip-link" href="#main">К содержимому</a>
@@ -29,7 +29,7 @@
     <div class="scroll-progress"></div>
   </header>
   <main class="container" id="main">
-    <div class="news-heading"><h1>Новости <span data-news-count hidden aria-live="polite"></span></h1></div>
+    <div class="news-heading"><h1>Новости</h1></div>
     <div id="news-feed" aria-busy="true">
       <div class="news-loading" role="status">Загрузка новостей…</div>
     </div>

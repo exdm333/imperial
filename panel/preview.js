@@ -90,7 +90,7 @@
     ]);
     if (profile.page === 'index') {
       profile.previewImages = {};
-      for (const image of ['/assets/store/greeting.webp', '/assets/store/door.webp', '/assets/store/walk.webp']) {
+      for (const image of ['/assets/store/greeting.webp', '/assets/store/door.webp']) {
         profile.previewImages[image] = await asset(image);
       }
     }

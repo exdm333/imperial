@@ -142,7 +142,6 @@ def profile_tag(db: Session, user: auth.User, config: dict, slug: str) -> str:
     return account_tag(
         {
             "user": auth.identity(user, include_login=slug == "admin"),
-            "unread_news": news.unread_count(db, user.id),
             "state": state.read_state(db, user, slug),
             "site": config,
             "page": slug,
@@ -198,7 +197,7 @@ def account_page(db: Session, user: auth.User, page: str):
 
 
 SESSION_SCRIPTS = (
-    '<script src="/scripts/session.js?v=unread" defer></script>'
+    '<script src="/scripts/session.js?v=name" defer></script>'
     '<script src="/scripts/events.js" defer></script>'
 )
 
@@ -216,8 +215,8 @@ def course_html(html: str, profile: str, scripts: str) -> str:
         '<script src="/panel/motion.js" defer></script>'
         '<script src="/panel/feedback.js" defer></script>'
         + scripts
-        + '<script src="/scripts/account.js?v=read-sync" defer></script>'
-        '<link rel="stylesheet" href="/styles/account.css?v=unread">'
+        + '<script src="/scripts/account.js?v=name" defer></script>'
+        '<link rel="stylesheet" href="/styles/account.css?v=news">'
         '<link rel="stylesheet" href="/panel/motion.css">'
     )
     # Load the shared UI before the deferred course entry point.

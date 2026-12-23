@@ -13,24 +13,6 @@ b,strong { font-weight:600; }
 .course-nav { display:flex; align-items:center; gap:22px; min-width:0; margin-left:12px; }
 .course-nav a { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; color:var(--muted); text-decoration:none; font-weight:470; }
 .course-nav a:hover,.course-nav a[aria-current] { color:var(--text); }
-.course-nav a[href="/news"], .news-heading h1 { display:flex; align-items:center; gap:6px; flex:none; }
-.course-nav a[href="/news"] svg { display:none; }
-[data-news-count] {
-  display:inline-grid; place-items:center; flex:none; min-width:18px; height:18px;
-  padding:0 5px; background:var(--primary); color:var(--primary-foreground);
-  border-radius:999px; font:650 11px/1 var(--font); font-variant-numeric:tabular-nums; letter-spacing:0;
-}
-.account-panel [data-news-count] { margin-left:auto; }
-.news-bell { position:relative; }
-.news-bell svg { translate:-2px 3px; }
-.news-bell [data-news-count] {
-  position:absolute; top:-6px; right:-4px; height:16px; min-width:16px; padding:0 3px;
-  font-size:10px; box-shadow:0 0 0 2px var(--background);
-}
-@media (max-width:400px) {
-  .course-nav a[href="/news"] svg { display:block; }
-  .course-nav a[href="/news"] span:first-of-type { display:none; }
-}
 .account { position:relative; }
 .account summary { display:flex; list-style:none; border-radius:50%; cursor:pointer; }
 .account summary::-webkit-details-marker { display:none; }
@@ -102,7 +84,6 @@ b,strong { font-weight:600; }
   .lead { font-size:16px; }
 }
 @media(max-width:352px) {
-  .course-nav a { font-size:12px; }
   .topbar-inner { gap:3px; }
   .topbar-actions { --action-gap:0px; }
 }

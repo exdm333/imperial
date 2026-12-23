@@ -4,25 +4,14 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
-from sqlalchemy import (
-    DateTime,
-    ForeignKey,
-    Index,
-    exists,
-    func,
-    literal,
-    select,
-    tuple_,
-)
-from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Mapped, Session, mapped_column
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import DateTime, Index, select
+from sqlalchemy.orm import Mapped, mapped_column
 
-from .auth import DB, User, current_user, now, record, require_admin
+from .auth import DB, current_user, now, record, require_admin
 from .db import Base
 
 PostId = Annotated[int, Path(ge=1, le=2**31 - 1)]
-Member = Annotated[User, Depends(current_user)]
 router = APIRouter(prefix="/api")
 admin = APIRouter(prefix="/admin/news", dependencies=[Depends(require_admin)])
 
@@ -38,26 +27,6 @@ class Post(Base):
     version: Mapped[int] = mapped_column(default=1)
 
     __table_args__ = (Index("news_feed", "pinned", "published_at", "id"),)
-
-
-class NewsRead(Base):
-    __tablename__ = "news_reads"
-    user_id: Mapped[int] = mapped_column(ForeignKey(User.id, ondelete="CASCADE"), primary_key=True)
-    post_id: Mapped[int] = mapped_column(
-        ForeignKey(Post.id, ondelete="CASCADE"), primary_key=True, index=True
-    )
-    # Pinning or editing retains the publication, withdrawing and republishing replaces it.
-    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
-
-
-class Publication(BaseModel):
-    id: int = Field(strict=True, ge=1, le=2**31 - 1)
-    published_at: AwareDatetime
-
-
-class ReadBatch(BaseModel):
-    account: int = Field(strict=True)
-    items: list[Publication] = Field(min_length=1, max_length=100)
 
 
 class Story(BaseModel):
@@ -86,61 +55,17 @@ def editing(post: Post) -> dict:
     return {**article(post), "version": post.version, "updated_at": post.updated_at}
 
 
-def unread(user_id: int):
-    return ~exists().where(
-        NewsRead.user_id == user_id,
-        NewsRead.post_id == Post.id,
-        NewsRead.published_at == Post.published_at,
-    )
-
-
-def unread_count(db: Session, user_id: int) -> int:
-    return db.scalar(
-        select(func.count(Post.id)).where(Post.published_at.is_not(None), unread(user_id))
-    )
-
-
-@router.get("/news/unread")
-def count(db: DB, user: Member):
-    return {"account": user.id, "unread_news": unread_count(db, user.id)}
-
-
-@router.post("/news/read")
-def mark_read(data: ReadBatch, db: DB, user: Member):
-    if data.account != user.id:
-        raise HTTPException(409, "Аккаунт изменился. Обновите страницу.")
-    # Match the exact publication shown to this reader, even for requests from stale tabs.
-    keys = [(item.id, item.published_at) for item in data.items]
-    publications = (
-        select(literal(user.id), Post.id, Post.published_at)
-        .where(tuple_(Post.id, Post.published_at).in_(keys))
-        .order_by(Post.id)
-        .with_for_update(read=True)
-    )
-    db.execute(
-        insert(NewsRead)
-        .from_select(["user_id", "post_id", "published_at"], publications)
-        .on_conflict_do_nothing()
-    )
-    db.commit()
-    return {"unread_news": unread_count(db, user.id)}
-
-
-@router.get("/news")
-def feed(db: DB, user: Member, offset: int = Query(0, ge=0, le=2**31 - 1)):
+@router.get("/news", dependencies=[Depends(current_user)])
+def feed(db: DB, offset: int = Query(0, ge=0, le=2**31 - 1)):
     size = 12
-    posts = db.execute(
-        select(Post, unread(user.id))
+    posts = db.scalars(
+        select(Post)
         .where(Post.published_at.is_not(None))
         .order_by(Post.pinned.desc(), Post.published_at.desc(), Post.id.desc())
         .offset(offset)
         .limit(size + 1)
     ).all()
-    return {
-        "items": [{**article(p), "unread": is_unread} for p, is_unread in posts[:size]],
-        "has_more": len(posts) > size,
-        "unread_news": unread_count(db, user.id),
-    }
+    return {"items": [article(p) for p in posts[:size]], "has_more": len(posts) > size}
 
 
 @admin.get("")
