@@ -10,7 +10,6 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from .auth import User, current_user, record
-from .cms import SOURCE
 from .db import ROOT, Base, get_db
 
 router = APIRouter()
@@ -22,14 +21,8 @@ PAGE_KEYS = {
     "barcode_generator": "imperial-barcode",
 }
 TOOL_PATHS = {key: f"/pages/{slug}.html" for slug, key in PAGE_KEYS.items()}
-# The editor preserves all original slugs and lesson types.
-LESSONS = {
-    item["slug"]: item.get("type") == "quiz"
-    for module in SOURCE["modules"]
-    for item in module["lessons"]
-}
 KEYS = (
-    SHARED
+    (SHARED - {"imperial-progress", "imperial-activity"})
     | set(PAGE_KEYS.values())
     | {"imperial-checklist:" + path.stem for path in (ROOT / "pages").glob("*.html")}
 )
@@ -63,41 +56,9 @@ class Changes(BaseModel):
     values: dict[str, str | None]
 
 
-def progress_parts(value: str | None):
-    # Older profiles may have a different shape. Never copy arbitrary saved data into logs.
-    try:
-        data = json.loads(value) if value else {}
-    except (ValueError, RecursionError):
-        return {}, {}
-    if not isinstance(data, dict):
-        return {}, {}
-    return tuple(data[key] if isinstance(data.get(key), dict) else {} for key in ("done", "quiz"))
-
-
-def record_progress(db: Session, previous: str | None, value: str | None):
-    old_done, old_quiz = progress_parts(previous)
-    done, quiz = progress_parts(value)
-    if not done and not quiz:
-        record(db, "progress_reset")
-        return
-    recorded = False
-    for slug, is_quiz in LESSONS.items():
-        path = f"/pages/{slug}.html"
-        if is_quiz and isinstance(quiz.get(slug), dict) and quiz[slug] != old_quiz.get(slug):
-            record(db, "quiz_result", slug, path=path)
-            recorded = True
-        elif not is_quiz and done.get(slug) and not old_done.get(slug):
-            record(db, "lesson_complete", slug, path=path)
-            recorded = True
-    if not recorded:
-        record(db, "progress_update")
-
-
-def record_state(db: Session, key: str, previous: str | None, value: str | None):
-    # Activity is an automatic heartbeat. Tool inputs, names and answers stay private.
-    if key == "imperial-progress":
-        record_progress(db, previous, value)
-    elif key == "imperial-theme":
+def record_state(db: Session, key: str, value: str | None):
+    # Tool inputs, names and answers stay private.
+    if key == "imperial-theme":
         record(db, "theme", {"light": "Светлая", "dark": "Тёмная"}.get(value, "По умолчанию"))
     elif key.startswith("imperial-checklist:"):
         slug = key.split(":", 1)[1]
@@ -123,13 +84,6 @@ def save_state(
     if not data.values.keys() <= KEYS or sum(len(v or "") for v in data.values.values()) > 65536:
         raise HTTPException(422, "Недопустимый формат сохранения.")
     for key, value in sorted(data.values.items()):
-        previous = None
-        if key == "imperial-progress":
-            previous = db.scalar(
-                select(AccountValue.value)
-                .where(AccountValue.user_id == user.id, AccountValue.key == key)
-                .with_for_update()
-            )
         if value is None:
             removed = db.execute(
                 AccountValue.__table__.delete().where(
@@ -137,7 +91,7 @@ def save_state(
                 )
             )
             if removed.rowcount:
-                record_state(db, key, previous, value)
+                record_state(db, key, value)
             continue
         if key == "imperial-theme":
             valid = value in ("dark", "light")
@@ -159,6 +113,6 @@ def save_state(
             .returning(AccountValue.key)
         )
         if saved is not None:
-            record_state(db, key, previous, value)
+            record_state(db, key, value)
     db.commit()
     return {"ok": True}

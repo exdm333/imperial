@@ -403,6 +403,7 @@ def current_user(request: Request, db: DB) -> User:
             )
         )
     ):
+        db.info["document"] = True
         record(db, "page_view")
         touch(db, session_id, path)
     return user

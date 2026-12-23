@@ -177,8 +177,6 @@
 .step-link[data-locked] { color:var(--muted); }
 .course-tests .step-link { padding:17px 20px; border-radius:0; }
 .hub-actions { margin:14px 0 26px; }
-.hub-actions [data-progress-reset] { margin-left:auto; }
-.hub-actions [data-progress-reset]:hover { color:var(--destructive); }
 .guide { border-top:1px solid var(--border); }
 .guide summary { font-size:15px; font-weight:530; padding:15px 0; }
 .guide ol { margin:2px 0 18px 22px; }

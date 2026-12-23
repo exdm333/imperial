@@ -7,7 +7,7 @@ from io import BytesIO
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-from tests.smoke import sign_in, test_server
+from tests.smoke import read_intro_lessons, sign_in, test_server
 
 
 def check_profile(page, base, name, role, percent):
@@ -21,6 +21,7 @@ def check_profile(page, base, name, role, percent):
     expect(page.locator("#member-since")).not_to_have_text("—")
     expect(page.locator("#last-login")).not_to_have_text("—")
     expect(page.locator("#profile-error")).to_be_hidden()
+    expect(page.locator("[data-progress-reset]")).to_have_count(0)
     expect(page.locator(".profile-ring")).to_have_attribute("aria-valuenow", str(percent))
     expect(page.locator(".study-days > li")).to_have_count(14)
     expect(page.locator("#module-results .result-row")).to_have_count(
@@ -135,6 +136,43 @@ def check_photo(page, admin, base):
     expect(page.locator("#photo-remove")).to_be_hidden()
 
 
+def pass_first_quiz(page, base):
+    page.goto(base + "pages/auth-test.html")
+    for text in (
+        "Выберу свой Ozon ID",
+        "На экране Ozon ID выбрать",
+        "Сообщить руководителю время",
+        "Запросить у второго владельца",
+    ):
+        page.locator(".quiz-option", has_text=text).click()
+    page.locator(".quiz-range input").fill("2")
+    for key in range(4):
+        for side in ("left", "right"):
+            page.locator(f'[data-side="{side}"][data-key="{key}"]').click()
+    for position in range(1, 5):
+        row = page.locator(f'.quiz-order [data-pos="{position}"]')
+        index = row.evaluate("el => Array.from(el.parentElement.children).indexOf(el)")
+        for _ in range(index + 1 - position):
+            row.locator('[data-dir="-1"]').click()
+    for word in ("свои", "всех сотрудников", "Завершить", "логин"):
+        page.locator(".quiz-pool").get_by_text(word, exact=True).click()
+    for row, answer in zip(
+        page.locator(".quiz-tf").all(), ("false", "false", "true", "true"), strict=True
+    ):
+        row.locator(f'input[value="{answer}"] + span').click()
+    # The server randomly chooses two dialogues and shuffles their options.
+    for group, task in zip(
+        page.locator(".game fieldset").all(), page.evaluate("accountProfile.games[0]"), strict=True
+    ):
+        reply = next(choice["label"] for choice in task["options"] if choice["right"])
+        group.get_by_role("button", name=reply, exact=True).click()
+    with page.expect_response(base + "api/progress") as saved:
+        page.locator(".quiz-submit").click()
+    assert saved.value.ok
+    expect(page.locator(".quiz-score")).to_have_text("9 из 9")
+    assert page.evaluate("Imperial.progress.isDone('auth-test')")
+
+
 def run(browser, base, login, password):
     admin = browser.new_page()
     worker = browser.new_page(
@@ -160,19 +198,13 @@ def run(browser, base, login, password):
     check_camera(admin)
 
     sign_in(worker, base, "worker", worker_password, "")
-    # Complete the first lessons and a quiz in the disposable worker account.
-    percent, next_url = worker.evaluate("""async () => {
-        const {lessons, progress, url} = Imperial;
-        for (const lesson of lessons) {
-            if (lesson.type === 'quiz') {
-                progress.saveQuiz(lesson.slug, 9, 9, true, SITE.passPercent);
-                break;
-            }
-            progress.markDone(lesson.slug);
-        }
-        await accountStorage.flush();
-        return [progress.overall().percent, url(progress.next().slug)];
-    }""")
+    worker.emulate_media(reduced_motion="reduce")
+    read_intro_lessons(worker, base)
+    pass_first_quiz(worker, base)
+    worker.goto(base)
+    percent, next_url = worker.evaluate(
+        "[Imperial.progress.overall().percent, Imperial.url(Imperial.progress.next().slug)]"
+    )
     assert percent > 0
     worker.locator(".account summary").click()
     worker.locator(".account").get_by_role("link", name="Личный кабинет").click()

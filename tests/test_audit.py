@@ -1,6 +1,5 @@
 """Private audit history is derived from the authenticated account and saved changes."""
 
-import json
 import secrets
 from datetime import datetime, timedelta
 
@@ -121,42 +120,30 @@ def test_documents_exclude_search_previews_and_prefetch(accounts):
     assert [row["path"] for row in rows] == [path, path]
 
 
-def test_progress_and_tool_updates_never_store_input_or_activity(accounts):
+def test_tool_updates_never_log_inputs(accounts):
     admin, staff, _, _ = accounts
     uid = member(admin, staff)
 
     def save(values):
         return staff.put("/api/state", json={"account": uid, "values": values}).status_code
 
-    progress = {"done": {"intro": 123}, "quiz": {}}
     update = {
-        "imperial-progress": json.dumps(progress),
         "imperial-salary": '{"private":123}',
-        "imperial-activity": '{"private":123}',
         "imperial-checklist:shift_checklist": '["private"]',
         "imperial-theme": "dark",
     }
     assert save(update) == save(update) == 200
-    progress["quiz"]["basics-test"] = {"passed": False, "private": "answer"}
-    progress["done"]["private"] = 123
-    assert save({"imperial-progress": json.dumps(progress)}) == 200
-    assert save({"imperial-progress": '{"done":{},"quiz":{}}'}) == 200
     # Roll back both the profile update and its log entry on validation errors.
     assert save({"imperial-salary": "[]", "imperial-theme": "invalid"}) == 422
     response = admin.get(LOGS, params={"user_id": uid})
     assert "private" not in response.text
     rows = response.json()["items"]
     assert [row["action"] for row in rows] == [
-        "progress_reset",
-        "quiz_result",
         "theme",
         "salary",
-        "lesson_complete",
         "checklist",
         "login",
     ]
-    assert rows[1]["path"] == "/pages/basics-test.html"
-    assert rows[4]["path"] == "/pages/intro.html"
 
 
 def test_only_committed_cms_changes_enter_history(editor):

@@ -473,13 +473,22 @@ def _renamed(html: str, old: str, title: str) -> str:
     return html
 
 
+def _without_progress_reset(html: str) -> str:
+    return re.sub(
+        r"<button\b[^>]*\sdata-progress-reset\b[^>]*>.*?</button\s*>",
+        "",
+        html,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+
 def _draft(slug: str, body: PageEdit, original: dict) -> str:
     html = body.html if body.html == original["html"] else CLEANER.clean(body.html).strip()
     if not html:
         raise HTTPException(422, "Добавьте содержимое страницы.")
     if slug == "index" and len(body.title) > 100:
         raise HTTPException(422, "Название сайта не должно превышать 100 символов.")
-    return _renamed(html, original["title"], body.title)
+    return _renamed(_without_progress_reset(html), original["title"], body.title)
 
 
 @router.get("/pages")
@@ -498,7 +507,10 @@ def list_pages(db: DB):
 
 @router.get("/pages/{slug}")
 def get_page(slug: str, db: DB):
-    return {"slug": slug, **_read(db, "page:" + slug)}
+    page = _read(db, "page:" + slug)
+    # Previously published CMS pages can still contain the retired control.
+    page["html"] = _without_progress_reset(page["html"])
+    return {"slug": slug, **page}
 
 
 @router.put("/pages/{slug}")
@@ -546,6 +558,8 @@ def read_catalog(db: DB):
     data = _read(db, "catalog")
     # Older databases have no practice section. Preserve an explicitly empty list.
     data.setdefault("practice", SOURCE["practice"])
+    for key in ("resetProgress", "progressReset"):
+        data["messages"].pop(key, None)
     return {"version": data.pop("version"), "data": data}
 
 

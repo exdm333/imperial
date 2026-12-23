@@ -426,6 +426,6 @@
     (done ? renderDone : renderLocked)();
   }
   render();
-  // Прогресс изменился в другой вкладке: сдан последний тест или прогресс сброшен
+  // В другой вкладке мог быть сдан последний тест
   document.addEventListener('imperial:progress', () => render(!complete));
 })();

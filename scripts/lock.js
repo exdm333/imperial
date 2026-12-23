@@ -73,6 +73,14 @@
     if (!lesson || !I.progress.isLocked(lesson.slug)) return;
     e.preventDefault();
     e.stopPropagation();
+    // A fast click on “Next” may arrive before the automatic save is confirmed.
+    if (accountStorage.completing) {
+      accountStorage.completing.then(() => {
+        if (!I.progress.isLocked(lesson.slug)) accountStorage.navigate(a.href);
+        else hint(lesson, a);
+      }).catch(() => {});
+      return;
+    }
     hint(lesson, a);
   }, true);
 

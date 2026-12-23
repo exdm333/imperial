@@ -7,4 +7,5 @@ pydantic-settings==2.16.4
 argon2-cffi==25.1.0
 user-agents==2.2.0
 nh3==0.3.8
+beautifulsoup4==4.15.0
 Pillow==13.0.0

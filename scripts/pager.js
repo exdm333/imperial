@@ -59,12 +59,21 @@
   });
 
   // Урок дочитан, когда блок «Назад / Далее» показался на экране
-  if (countsAsLesson && pager && !I.locked && !I.progress.isDone(page.slug)) {
+  if (countsAsLesson && pager && !I.locked && !I.progress.isDone(page.slug) && !accountProfile.preview) {
     const checkRead = () => {
       if (pager.getBoundingClientRect().top > window.innerHeight * 0.85) return;
-      I.progress.markDone(page.slug);
       window.removeEventListener('scroll', checkRead);
       window.removeEventListener('resize', checkRead);
+      if (I.progress.isDone(page.slug)) return;
+      status.textContent = 'Сохраняем прохождение…';
+      accountStorage.complete().catch(() => {
+        if (I.progress.isDone(page.slug)) return;
+        const retry = ImperialUI.slot('button', 'button', 'Повторить сохранение');
+        retry.type = 'button';
+        retry.dataset.variant = 'outline';
+        retry.onclick = checkRead;
+        status.replaceChildren(retry);
+      });
     };
     window.addEventListener('scroll', checkRead, { passive: true });
     window.addEventListener('resize', checkRead);

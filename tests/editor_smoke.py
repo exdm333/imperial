@@ -6,7 +6,7 @@ import shutil
 from bs4 import BeautifulSoup
 from playwright.sync_api import expect, sync_playwright
 
-from tests.smoke import sign_in, test_server
+from tests.smoke import read_intro_lessons, sign_in, test_server
 
 
 def check_preview_access(browser, page, base):
@@ -201,11 +201,7 @@ def check_editor(page, base):
     for kind in types:
         insert(kind, "вопрос")
     save("auth-test")
-    page.goto(base + "pages/intro.html")
-    page.evaluate("""() => {
-        for (const lesson of Imperial.lessons.slice(0, 3)) Imperial.progress.markDone(lesson.slug);
-        return accountStorage.flush();
-    }""")
+    read_intro_lessons(page, base)
     page.goto(base + "pages/auth-test.html")
     page.locator(".quiz-submit").click()
     assert page.locator(".quiz-q").count() == before + len(types)

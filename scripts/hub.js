@@ -199,11 +199,6 @@
       updateExpand();
     };
   }
-  $('[data-progress-reset]')?.addEventListener('click', async () => {
-    if (!await I.confirm(I.message('resetProgress'))) return;
-    I.progress.reset();
-    I.toast(I.message('progressReset'));
-  });
   const tips = [...document.querySelectorAll('[data-hub-tips] li')];
   const tip = $('[data-hub-tip]');
   const nextTip = $('[data-hub-tip-next]');

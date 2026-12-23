@@ -45,7 +45,7 @@
     ['[data-download]', 'barcode_download'],
     ['[download]', 'download'],
     ['[data-copy]', 'copy'],
-    ['[data-progress-reset], [data-reset], [data-barcode-clear]', 'reset'],
+    ['[data-reset], [data-barcode-clear]', 'reset'],
     ['[data-salary] button', 'salary_calculate'],
     ['.flashcard', 'lesson_interaction'],
     ['.shot-img', 'view_image'],

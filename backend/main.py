@@ -20,7 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteError
 from starlette.staticfiles import StaticFiles
 
-from . import audit, auth, avatars, cms, news, state
+from . import audit, auth, avatars, cms, games, news, progress, state
 from .db import ROOT, Base, SessionLocal, cache, engine, get_db
 
 
@@ -50,6 +50,7 @@ app.include_router(avatars.router)
 app.include_router(cms.router)
 app.include_router(news.router)
 app.include_router(state.router)
+app.include_router(progress.router)
 DB = Annotated[Session, Depends(get_db)]
 Member = Annotated[auth.User, Depends(auth.current_user)]
 Admin = Annotated[auth.User, Depends(auth.require_admin)]
@@ -138,12 +139,14 @@ def account_tag(data: dict) -> str:
     return f'<script type="application/json" id="account-data">{profile}</script>'
 
 
-def profile_tag(db: Session, user: auth.User, config: dict, slug: str) -> str:
+def profile_tag(db: Session, user: auth.User, config: dict, slug: str, html: str = "") -> str:
+    values = state.read_state(db, user, slug)
     return account_tag(
         {
             "user": auth.identity(user, include_login=slug == "admin"),
             "unread_news": news.unread_count(db, user.id),
-            "state": state.read_state(db, user, slug),
+            "state": values,
+            **progress.open_lesson(db, slug, html, values),
             "site": config,
             "page": slug,
         }
@@ -198,13 +201,13 @@ def account_page(db: Session, user: auth.User, page: str):
 
 
 SESSION_SCRIPTS = (
-    '<script src="/scripts/session.js?v=unread" defer></script>'
-    '<script src="/scripts/events.js" defer></script>'
+    '<script src="/scripts/session.js?v=study" defer></script>'
+    '<script src="/scripts/events.js?v=study" defer></script>'
 )
 
 
 def member_page(db: Session, user: auth.User, config: dict, slug: str, html: str):
-    profile = profile_tag(db, user, config, slug)
+    profile = profile_tag(db, user, config, slug, html)
     return HTMLResponse(course_html(html, profile, SESSION_SCRIPTS))
 
 
@@ -222,6 +225,9 @@ def course_html(html: str, profile: str, scripts: str) -> str:
     )
     # Load the shared UI before the deferred course entry point.
     entry = '<script src="'
+    html = re.sub(
+        r'(src="(?:\.\./|/)?scripts/main\.js)(?:\?[^"]*)?"', r'\1?v=study"', html, count=1
+    )
     return html.replace(entry, head + entry, 1)
 
 
@@ -231,6 +237,7 @@ def preview(slug: str, draft: cms.PageEdit, db: DB, user: Admin):
     profile = account_tag(
         {
             "preview": True,
+            "games": games.generate(html),
             "page": slug,
             "site": config,
             "catalog": catalog,

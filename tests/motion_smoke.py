@@ -4,7 +4,7 @@ import shutil
 
 from playwright.sync_api import expect, sync_playwright
 
-from tests.smoke import sign_in, test_server
+from tests.smoke import seed_progress, sign_in, test_server
 
 
 def check_loop(model, reduced, sheet):
@@ -167,15 +167,27 @@ def check_motion(page, base, reduced):
     expect(account).to_be_focused()
     expect(page.locator("details.account[open]")).to_have_count(0)
 
-    page.locator("[data-progress-reset]").click()
+    expect(page.locator("[data-progress-reset]")).to_have_count(0)
+    # Check the confirmation dialog on leaving an unfinished training scenario.
+    page.goto(base + "pages/pickup_trainer.html")
+    page.locator("[data-scenario=basic]").click()
+    page.locator("[data-option]").first.click()
+    exit_button = page.locator("[data-act=exit]")
+    exit_button.click()
     dialog = page.get_by_role("alertdialog")
     expect(dialog).to_have_css("opacity", "1")
+    expect(dialog.locator("button:focus [data-slot=alert-dialog-cancel]")).to_have_count(1)
     page.keyboard.press("Escape")
     expect(page.locator("dialog[role=alertdialog]")).to_have_count(0)
-    expect(page.locator("[data-progress-reset]")).to_be_focused()
+    expect(exit_button).to_be_focused()
 
     page.goto(base + "pages/intro.html")
+    page.evaluate("document.fonts.ready")
     page.locator(".toc-inline summary").click()
+    page.wait_for_function("""() => {
+        const toc = document.querySelector('.toc-inline');
+        return toc.open && !toc.getAnimations({subtree:true}).length;
+    }""")
     link = page.locator(".toc-inline a").nth(1)
     link.click()
     page.wait_for_function("""() => {
@@ -202,40 +214,33 @@ def check_motion(page, base, reduced):
     )
 
 
-def check_meter(page, base):
+def check_meter(page, base, login):
     page.set_viewport_size({"width": 320, "height": 780})
     page.emulate_media(reduced_motion="reduce")
     page.goto(base)
     meter = page.locator(".step-meter")
     meter.scroll_into_view_if_needed()
     expect(page.locator(".meter-tick")).to_have_count(page.evaluate("SITE.modules.length - 1"))
-    # Simulate another tab updating progress, without writing the test data to the server.
+    # The other tab signals a change. The server supplies the saved progress.
     page.evaluate("""() => {
-        window.updateCourse = n => {
-            const key = 'imperial-progress';
-            const done = Object.fromEntries(Imperial.lessons.slice(0, n).map(l => [l.slug, 1]));
-            accountProfile.state[key] = JSON.stringify({done, quiz:{}});
-            window.dispatchEvent(Object.assign(new Event('account-change'), {key}));
-        };
         window.filled = () => new DOMMatrix(getComputedStyle(document.querySelector('.meter-fill')).transform).a;
-        updateCourse(0);
     }""")
     assert page.evaluate("filled()") == 0
     page.emulate_media(reduced_motion="no-preference")
     page.wait_for_selector(".step-meter.is-visible")
-    page.evaluate("updateCourse(Imperial.lessons.length)")
+    seed_progress(page, login)
+    with page.expect_response(base + "api/progress") as refreshed:
+        page.evaluate("""() => {
+            const channel = new BroadcastChannel('imperial-state-' + accountProfile.user.id);
+            channel.postMessage({study:true});
+            channel.close();
+        }""")
+    assert refreshed.value.ok
     expect(meter).to_have_attribute("aria-valuenow", "100")
-    page.wait_for_function("() => filled() > 0.1")
-    # Interrupt the fill. A reset should reverse from the current point without a jump.
-    before, after = page.evaluate("""() => {
-        const before = filled();
-        updateCourse(0);
-        return [before, filled()];
-    }""")
-    assert 0 < before == after < 1
-    page.wait_for_function("() => filled() === 0")
+    page.wait_for_function("() => filled() > 0.1 && filled() < 1")
+    # Switching motion off while filling should finish the animation immediately.
     page.emulate_media(reduced_motion="reduce")
-    assert page.evaluate("updateCourse(Imperial.lessons.length), filled()") == 1
+    page.wait_for_function("() => filled() === 1")
     expect(page.locator("[data-hub-progress-text]")).to_have_text("100%")
     expect(meter.locator(".icon--graduation")).to_have_css("opacity", "1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -250,9 +255,10 @@ if __name__ == "__main__":
         page.on("pageerror", lambda error: errors.append(str(error)))
         check_login(page, base)
         sign_in(page, base, login, password, "")
+        check_meter(page, base, login)
+        page.set_viewport_size({"width": 390, "height": 780})
         for reduced in (False, True):
             check_motion(page, base, reduced)
-        check_meter(page, base)
         assert not errors, errors
         browser.close()
         print("Переходы, повторные действия и режим уменьшенного движения проверены.")

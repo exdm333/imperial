@@ -1,5 +1,6 @@
 """Run from the root with python -m tests.smoke. Uses an isolated schema and a real browser."""
 
+import json
 import os
 import re
 import secrets
@@ -12,9 +13,11 @@ from contextlib import contextmanager
 from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
+from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateSchema, DropSchema
 
 from backend.db import engine
+from backend.state import AccountValue
 
 
 @contextmanager
@@ -66,6 +69,36 @@ def test_server():
     finally:
         with engine.begin() as conn:
             conn.execute(DropSchema(schema, cascade=True))
+
+
+def seed_progress(page, admin_login):
+    """Prepare a fixture only inside the disposable schema created by test_server."""
+    if not re.fullmatch(r"qa_smoke_[0-9a-f]{20}", admin_login):
+        raise ValueError("Expected a smoke test account")
+    schema = admin_login.removeprefix("qa_")
+    user_id = page.evaluate("accountProfile.user.id")
+    lessons = page.evaluate("SITE.modules.flatMap(module => module.lessons)")
+    now = int(time.time() * 1000)
+    progress = {
+        "done": {lesson["slug"]: now for lesson in lessons},
+        "quiz": {
+            lesson["slug"]: {"score": 9, "total": 9, "passed": True, "at": now}
+            for lesson in lessons
+            if lesson.get("type") == "quiz"
+        },
+    }
+    with Session(engine.execution_options(schema_translate_map={None: schema})) as db:
+        db.merge(AccountValue(user_id=user_id, key="imperial-progress", value=json.dumps(progress)))
+        db.commit()
+
+
+def read_intro_lessons(page, base):
+    for slug in ("intro", "turbo_auth", "turbo_sessions"):
+        page.goto(base + f"pages/{slug}.html")
+        page.evaluate(
+            "window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'})"
+        )
+        page.wait_for_function("() => Imperial.progress.isDone(Imperial.current.slug)")
 
 
 def check_fields(page):
@@ -247,7 +280,7 @@ def check_workbench(page):
     assert page.evaluate("Imperial.progress.overall()") == before
 
 
-def check_site(browser, base, password):
+def check_site(browser, base, password, admin_login):
     context = browser.new_context(
         viewport={"width": 320, "height": 740},
         is_mobile=True,
@@ -269,14 +302,9 @@ def check_site(browser, base, password):
     expect(page.locator(".account-info strong")).to_have_text("Мария Петрова")
     assert page.locator(".course-module [data-slot=badge]").first.is_visible()
     check_workbench(page)
-    reset = page.locator("[data-progress-reset]")
-    reset.click()
-    dialog = page.get_by_role("alertdialog")
-    dialog.wait_for()
-    assert dialog.locator("button:focus [data-slot=alert-dialog-cancel]").count()
-    page.keyboard.press("Escape")
-    dialog.wait_for(state="detached")
-    assert reset.evaluate("el => el === document.activeElement")
+    expect(page.locator("[data-progress-reset]")).to_have_count(0)
+    expect(page.get_by_text("Сбросить прогресс")).to_have_count(0)
+    assert page.evaluate("!('reset' in Imperial.progress)")
     page.locator("[data-expand]").click()
     # force=True skips Playwright's stability check on the aria-disabled link.
     page.locator(".course-module:has(.step-link[data-locked])").first.scroll_into_view_if_needed()
@@ -333,12 +361,12 @@ def check_site(browser, base, password):
     assert page.locator('[data-slot=history-link][href="/#module-introduction"]').is_visible()
     assert not page.locator('[data-slot=history-link][href^="/admin"]').count()
     page.keyboard.press("Escape")
-    # Click immediately when the next step unlocks, with a slow progress write.
+    # Click immediately on reaching the end, while completion is still being saved.
     next_url = page.locator(".pager-link--next").evaluate("a => a.href")
     page.evaluate("""() => {
         const send = window.fetch;
         window.fetch = async (url, opts) => {
-            if (url === '/api/state' && opts.body.includes('imperial-progress'))
+            if (url === '/api/progress')
                 await new Promise(resolve => setTimeout(resolve, 600));
             return send(url, opts);
         };
@@ -351,13 +379,18 @@ def check_site(browser, base, password):
     page.reload()
     assert page.evaluate("Imperial.progress.isDone('intro')")
     assert not page.evaluate('localStorage.getItem("imperial-progress")')
-    # Открываем все уроки только в одноразовом профиле теста.
-    page.evaluate("""() => {
-      for (const l of Imperial.lessons) {
-        if (l.type === 'quiz') Imperial.progress.saveQuiz(l.slug, 9, 9, true, SITE.passPercent);
-        else Imperial.progress.markDone(l.slug);
-      }
+    assert page.evaluate("""async () => {
+        const key = 'imperial-progress';
+        const original = accountStorage.getItem(key);
+        accountStorage.setItem(key, JSON.stringify({done:{}, quiz:{}}));
+        if (accountStorage.getItem(key) !== original) return false;
+        accountStorage.removeItem(key);
+        await accountStorage.flush();
+        return accountStorage.getItem(key) === original;
     }""")
+    page.reload()
+    assert page.evaluate("Imperial.progress.isDone('intro')")
+    seed_progress(page, admin_login)
     pages = page.evaluate("[...Imperial.all.map(p => p.slug), SITE.certificate.slug]")
     assert len(set(pages)) == len(pages)
     page.evaluate("accountStorage.flush()")
@@ -371,6 +404,7 @@ def check_site(browser, base, password):
             and page.url == url
         ), slug
         assert page.evaluate("!!window.Imperial && !Imperial.locked"), slug
+        assert not page.locator("[data-progress-reset]").count(), slug
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), slug
         check_fields(page)
         assert not page.locator("button:not([data-slot])").count(), slug
@@ -394,6 +428,12 @@ def check_site(browser, base, password):
             assert page.locator(".is-missing").count(), slug
         if slug == "barcode_generator":
             check_codes(page)
+        if slug == "shift_checklist":
+            box = page.locator(".checklist input").first
+            box.check()
+            page.locator(".checklist-reset").click()
+            expect(box).not_to_be_checked()
+            assert page.evaluate("Imperial.progress.overall().percent") == 100
         if slug == "certificate":
             page.locator(".cert-form input").fill("Ш" * 29 + " " + "Ш" * 30)
             page.locator(".cert-form input").blur()
@@ -434,7 +474,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         worker_password = secrets.token_urlsafe(20)
         admin = setup_admin(browser, base, login, password, worker_password)
-        check_site(browser, base, worker_password)
+        check_site(browser, base, worker_password, login)
         users = admin.request.get(base + "api/admin/users").json()
         worker = next(row for row in users if row["login"] == "worker")
         assert {"completed", "session_count", "active_sessions"}.isdisjoint(worker)

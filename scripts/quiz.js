@@ -56,9 +56,11 @@
     return a;
   }
 
-  // У одиночного и множественного выбора номер ответа относится к исходному HTML.
-  // Перемещаем сами элементы вместе с их обработчиками, ключ не меняем.
+  // Для проверки на сервере сохраняем номера вариантов и шагов до перемешивания.
   const optionIndex = new WeakMap();
+  const originalNumber = item => String(optionIndex.get(item) + 1);
+  const chosenOptions = q => [...q.querySelectorAll('.quiz-option')]
+    .filter(opt => opt.querySelector('input').checked).map(originalNumber);
   function mixOptions(q) {
     const options = [...q.querySelectorAll('.quiz-option')];
     if (!options.length) return;
@@ -510,6 +512,7 @@
       hint: 'Выберите один ответ',
       setup(q, name) { q.querySelectorAll('.quiz-option input').forEach(input => { input.type = 'radio'; input.dataset.slot = 'radio-group-item'; input.name = name; }); },
       answered: q => Boolean(q.querySelector('.quiz-option input:checked')),
+      answer: chosenOptions,
       grade: q => gradeOptions(q, numbers(q.dataset.answer)),
       reset: resetInputs,
     },
@@ -517,6 +520,7 @@
       hint: 'Отметьте все правильные',
       setup(q, name) { q.querySelectorAll('.quiz-option input').forEach(input => { input.type = 'checkbox'; input.dataset.slot = 'checkbox'; input.name = name; }); },
       answered: q => Boolean(q.querySelector('.quiz-option input:checked')),
+      answer: chosenOptions,
       grade: q => gradeOptions(q, numbers(q.dataset.answer)),
       reset: resetInputs,
     },
@@ -524,6 +528,7 @@
       hint: 'Расставьте по порядку',
       setup(q) {
         const list = q.querySelector('.quiz-order');
+        [...list.children].forEach((li, i) => optionIndex.set(li, i));
         mixOrder(list);
         [...list.children].forEach(li => {
           li.innerHTML = `<span class="quiz-order-num" aria-hidden="true"></span><span class="quiz-order-text">${li.innerHTML}</span>
@@ -539,6 +544,7 @@
         renumber(list);
       },
       answered: () => true,
+      answer: q => [...q.querySelector('.quiz-order').children].map(originalNumber),
       grade(q) {
         let ok = true;
         [...q.querySelector('.quiz-order').children].forEach((li, i) => {
@@ -568,6 +574,7 @@
         });
       },
       answered: q => [...q.querySelectorAll('.quiz-tf')].every(row => row.querySelector('input:checked')),
+      answer: q => [...q.querySelectorAll('.quiz-tf input:checked')].map(input => input.value),
       grade(q) {
         let ok = true;
         q.querySelectorAll('.quiz-tf').forEach(row => {
@@ -596,6 +603,7 @@
         });
       },
       answered: q => q.querySelector('.quiz-input').value.trim() !== '',
+      answer: q => [q.querySelector('.quiz-input').value],
       grade(q) {
         const input = q.querySelector('.quiz-input');
         const format = FORMATS[q.dataset.format];
@@ -689,6 +697,10 @@
         }
       },
       answered: q => matchState.get(q).pairs.size === matchState.get(q).lefts.length,
+      answer(q) {
+        const {lefts, pairs} = matchState.get(q);
+        return lefts.map(left => String(Number(pairs.get(left).right.dataset.key) + 1));
+      },
       grade(q) {
         const st = matchState.get(q);
         let ok = true;
@@ -738,6 +750,7 @@
         setupChips(q, 'sort', chips, pool, bins);
       },
       answered: q => chipState.get(q).pool.children.length === 0,
+      answer: q => chipState.get(q).chips.map(chip => chip.closest('.quiz-bin').dataset.bin),
       grade(q) {
         let ok = true;
         chipState.get(q).chips.forEach(chip => {
@@ -771,6 +784,7 @@
         setupChips(q, 'fill', chips, pool, gaps);
       },
       answered: q => chipState.get(q).zones.every(gap => gap.querySelector('.quiz-chip')),
+      answer: q => chipState.get(q).zones.map(gap => gap.querySelector('.quiz-chip').textContent),
       grade(q) {
         const st = chipState.get(q);
         let ok = true;
@@ -787,7 +801,8 @@
     swipe: {
       hint: 'Смахните каждую карточку влево или вправо',
       setup(q) {
-        const cards = I.shuffle(q.querySelectorAll('.quiz-card'));
+        const original = [...q.querySelectorAll('.quiz-card')];
+        const cards = I.shuffle(original);
         const labels = (q.dataset.labels || 'Миф|Правда').split('|');
         const wrap = document.createElement('div');
         wrap.className = 'quiz-swipe';
@@ -830,7 +845,7 @@
         });
 
         const st = {
-          deck, cards, labels, history: [],
+          deck, cards, original, labels, history: [],
           log: wrap.querySelector('.quiz-swipe-log'),
           count: wrap.querySelector('.quiz-swipe-count'),
           undo: wrap.querySelector('.quiz-swipe-undo'),
@@ -849,6 +864,7 @@
         layoutDeck(st);
       },
       answered: q => swipeState.get(q).cards.every(c => c.choice),
+      answer: q => swipeState.get(q).original.map(card => card.choice),
       grade(q) {
         const st = swipeState.get(q);
         let ok = true;
@@ -915,6 +931,7 @@
         box.reset();
       },
       answered: q => q.querySelector('.quiz-range').classList.contains('is-touched'),
+      answer: q => [q.querySelector('.quiz-range input').value],
       grade(q) {
         const box = q.querySelector('.quiz-range');
         const input = box.querySelector('input');
@@ -980,6 +997,8 @@
         text.update();
       },
       answered: q => Boolean(q.querySelector('.quiz-pick-item.is-picked')),
+      answer: q => [...q.querySelectorAll('.quiz-pick-item')]
+        .flatMap((item, i) => item.classList.contains('is-picked') ? [String(i + 1)] : []),
       grade(q) {
         let ok = true;
         q.querySelectorAll('.quiz-pick-item').forEach(s => {
@@ -1009,10 +1028,10 @@
     const questions = [...quiz.querySelectorAll('.quiz-q')];
     const submit = quiz.querySelector('.quiz-submit');
     Object.assign(submit.dataset, { slot: 'button', variant: 'default', size: 'lg' });
-    const pass = parseInt(quiz.dataset.pass || I.site.passPercent, 10);
+    const threshold = parseInt(quiz.dataset.pass || I.site.passPercent, 10);
 
     const goal = quiz.closest('.doc-content')?.querySelector('[data-quiz-goal]');
-    if (goal) goal.textContent = `Порог зачёта — ${pass}%. Нужно решить минимум ${Math.ceil(questions.length * pass / 100)} из ${questions.length}.`;
+    if (goal) goal.textContent = `Порог зачёта — ${threshold}%. Нужно решить минимум ${Math.ceil(questions.length * threshold / 100)} из ${questions.length}.`;
 
     // Нумерация, подсказка к типу и уникальные name — чтобы не прописывать вручную
     questions.forEach((q, i) => {
@@ -1052,8 +1071,8 @@
     quiz.appendChild(result);
 
     let celebration;
-    function check() {
-      if (quiz.classList.contains('is-checked')) return;
+    async function check() {
+      if (quiz.inert || quiz.classList.contains('is-checked')) return;
       const missing = questions.filter(q => !typeOf(q).answered(q));
       if (missing.length) {
         missing.forEach(q => q.classList.remove('is-missing'));
@@ -1063,23 +1082,42 @@
         return;
       }
 
-      let score = 0;
+      let saved;
+      if (I.current?.type === 'quiz' && !window.accountProfile.preview) {
+        const answers = questions.map(q => typeOf(q).answer(q));
+        submit.disabled = true;
+        quiz.inert = true;
+        try {
+          saved = await accountStorage.complete(answers);
+        } catch {
+          // Хранилище уже показало ошибку. Оставляем ответы для повторной отправки.
+          return;
+        } finally {
+          quiz.inert = false;
+          submit.disabled = false;
+        }
+      }
+
+      // Локально подсвечиваем ответы. Только в предпросмотре считаем результат сами.
+      let localScore = 0;
       questions.forEach(q => {
         const ok = typeOf(q).grade(q);
         q.classList.toggle('is-right', ok);
-        if (ok) score++;
+        if (ok) localScore++;
       });
 
-      const percent = Math.round(score / questions.length * 100);
-      const passed = score * 100 >= pass * questions.length;
+      const {score, total, pass, passed} = saved ?? {
+        score: localScore, total: questions.length, pass: threshold,
+        passed: localScore * 100 >= threshold * questions.length,
+      };
       quiz.classList.add('is-checked');
       submit.hidden = true;
 
       result.hidden = false;
       result.classList.toggle('is-passed', passed);
       result.innerHTML = `
-        <div class="quiz-score">${score} из ${questions.length}</div>
-        <div class="quiz-verdict">${percent === 100 ? 'Идеально! Тест сдан' : passed ? 'Отлично — тест сдан' : `Нужно ${pass}% правильных ответов. Повторите уроки модуля и попробуйте снова`}</div>
+        <div class="quiz-score">${score} из ${total}</div>
+        <div class="quiz-verdict">${passed && score === total ? 'Идеально! Тест сдан' : passed ? 'Отлично — тест сдан' : `Нужно ${pass}% правильных ответов. Повторите уроки модуля и попробуйте снова`}</div>
         <div class="quiz-actions" style="justify-content:center;flex-wrap:wrap;margin-top:16px">
           <button class="btn btn--ghost quiz-retry" data-slot="button" data-variant="outline" data-size="default" type="button">Пройти заново</button>
         </div>`;
@@ -1090,8 +1128,6 @@
         scrollToCenter(result);
         if (passed && I?.confetti && !reduceMotion.matches) celebration = setTimeout(I.confetti, 350);
       });
-
-      if (I && slug) I.progress.saveQuiz(slug, score, questions.length, passed, pass);
 
       // Последний тест сдан — обучение пройдено: кнопка к сертификату и поздравление
       if (passed && I && I.certificateUrl && I.progress.overall().percent === 100) {
