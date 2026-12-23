@@ -10,7 +10,7 @@ from pydantic import SecretStr
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend import auth
+from backend import auth, avatars
 from backend.db import Base, engine, get_db, settings
 from backend.state import AccountValue
 
@@ -28,6 +28,7 @@ def accounts(monkeypatch):
             conn,
             tables=[
                 auth.User.__table__,
+                auth.Avatar.__table__,
                 auth.LoginSession.__table__,
                 AccountValue.__table__,
             ],
@@ -45,6 +46,7 @@ def accounts(monkeypatch):
             db.commit()
         app = FastAPI()
         app.include_router(auth.router)
+        app.include_router(avatars.router)
         app.dependency_overrides[get_db] = test_db
         ip = "2001:db8::" + secrets.token_hex(2)
         with (

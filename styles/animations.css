@@ -115,6 +115,5 @@ html.js .steps[data-stagger].is-visible > li::after { transform: scaleY(1); }
     }
   }
   .bottombar :is(.bottombar-meta,.bottombar-title), .pager-status { animation:ui-fade var(--dur) var(--ease-out); }
-  .scroll-progress { transition:transform 90ms linear; }
   .lightbox:not(.is-open) { pointer-events:none; }
 }

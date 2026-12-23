@@ -10,9 +10,9 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="styles/main.css">
-<link rel="stylesheet" href="styles/hub.css?v=loop">
+<link rel="stylesheet" href="styles/hub.css?v=practice">
 
-<script src="scripts/main.js" defer></script>
+<script src="scripts/main.js?v=cabinet" defer></script>
 <script src="/panel/scene.js" defer></script>
 <script src="scripts/store.js?v=loop" defer></script>
 
@@ -79,6 +79,29 @@
       </dl>
     </div>
   </div>
+  <section class="workbench container" aria-labelledby="workbench-title">
+    <div class="workbench-heading">
+      <h2 id="workbench-title">На смене</h2>
+      <a href="#practice" data-slot="button" data-variant="link" data-size="sm">Разобрать ситуацию<i data-lucide="arrow-down"></i></a>
+    </div>
+    <div class="workbench-grid">
+      <a class="work-tool" href="pages/shift_checklist.html">
+        <div><h3>Чек-лист смены</h3><p>От открытия в <span data-shift="opening"></span> до закрытия пункта</p>
+          <span class="tool-action">Сверить задачи <i data-lucide="arrow-right"></i></span></div>
+        <img src="/assets/store/checklist.webp" width="480" height="480" alt="" draggable="false">
+      </a>
+      <a class="work-tool" href="pages/pickup_trainer.html">
+        <div><h3>Тренажёр выдачи</h3><p>Найдите заказ и выдайте его клиенту</p>
+          <span class="tool-action">Потренироваться <i data-lucide="arrow-right"></i></span></div>
+        <img src="/assets/store/shelf.webp" width="480" height="480" alt="" draggable="false">
+      </a>
+      <a class="work-tool" href="pages/barcode_generator.html">
+        <div><h3>Штрихкоды и QR</h3><p>Создайте этикетки для печати или скачивания</p>
+          <span class="tool-action">Создать код <i data-lucide="arrow-right"></i></span></div>
+        <img src="/assets/store/scanner.webp" width="480" height="480" alt="" draggable="false">
+      </a>
+    </div>
+  </section>
 </section>
 <main id="dashboard" class="container">
   <section class="curriculum" id="modules">
@@ -190,6 +213,23 @@
   </div>
 </main>
 
+<section class="container" id="practice" aria-labelledby="practice-title">
+  <div class="practice-card">
+    <div class="practice-prompt">
+      <div class="practice-label"><i data-lucide="message-square"></i>У стойки <span data-practice-count></span></div>
+      <h2 id="practice-title" tabindex="-1">Как ответить клиенту?</h2>
+      <p data-practice-quote></p>
+      <a href="pages/phrasebook.html">Открыть разговорник <i data-lucide="arrow-up-right"></i></a>
+    </div>
+    <div class="practice-choices" role="group" aria-labelledby="practice-title">
+      <div data-practice-answers></div>
+      <div data-practice-hint hidden></div>
+      <button type="button" data-slot="button" data-variant="outline" data-practice-next hidden>
+        Другая ситуация<i data-lucide="arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</section>
 <footer class="footer">
   <div class="container">
     <a href="index.html" class="logo logo--lg">IMPERIAL <span>PVZ</span></a>

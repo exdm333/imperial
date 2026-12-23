@@ -118,18 +118,27 @@
   const ui = window.ImperialUI;
   const profile = window.accountProfile;
   const historyKey = 'imperial-pages';
-  ui.avatar = (login, size = 'default') => {
+  ui.avatar = (user, size = 'default') => {
+    const {login, avatar_url} = user;
     const words = login.match(/[\p{L}\p{N}]+/gu) || [];
     const letters = words.length > 1 ? [...words[0]][0] + [...words.at(-1)][0] :
       [...(words[0] || '')].slice(0, 2).join('');
     const avatar = document.createElement('span');
     avatar.dataset.slot = 'avatar';
     avatar.dataset.size = size;
+    avatar.dataset.user = user.user_id ?? user.id;
     avatar.setAttribute('aria-hidden', 'true');
     const fallback = document.createElement('span');
     fallback.dataset.slot = 'avatar-fallback';
     fallback.textContent = letters.toLocaleUpperCase('ru') || '?';
     avatar.append(fallback);
+    if (avatar_url) {
+      const image = slot('img', 'avatar-image');
+      image.alt = '';
+      image.loading = 'lazy';
+      image.src = avatar_url;
+      avatar.append(image);
+    }
     return avatar.outerHTML;
   };
 
@@ -141,6 +150,21 @@
     ui.clearHistory();
     return;
   }
+  document.addEventListener('error', event => {
+    if (event.target.matches?.('[data-slot=avatar-image]')) event.target.remove();
+  }, true);
+
+  ui.updateAvatar = url => {
+    if (profile.user.avatar_url === url) return;
+    profile.user.avatar_url = url;
+    for (const avatar of document.querySelectorAll('[data-slot=avatar]')) {
+      if (avatar.dataset.user === String(profile.user.id)) {
+        avatar.outerHTML = ui.avatar(profile.user, avatar.dataset.size);
+      }
+    }
+    document.dispatchEvent(new Event('imperial:avatar'));
+  };
+
   // One entry per visited page, in this tab only. Never reuse another account's trail.
   let visits = [];
   function loadVisits() {
@@ -148,7 +172,7 @@
       const saved = JSON.parse(sessionStorage.getItem(historyKey));
       if (saved?.user !== profile.user.id) return [];
       return saved.pages.filter(item => typeof item.label === 'string' &&
-        /^\/(?:admin(?:#.*)?|pages\/[\w-]+\.html)?$/.test(item.href) &&
+        /^\/(?:profile|admin(?:#.*)?|pages\/[\w-]+\.html)?$/.test(item.href) &&
         (profile.user.is_admin || !item.href.startsWith('/admin')));
     } catch { return visits; }
   }

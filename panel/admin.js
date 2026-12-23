@@ -32,8 +32,9 @@ function date(iso) {
   return `<time datetime="${esc(iso)}" title="${esc(d.toISOString())}">${d.toLocaleDateString('ru-RU')} <small>${d.toLocaleTimeString('ru-RU')}</small></time>`;
 }
 
-function person(login, admin) {
-  return `<div class="person">${ImperialUI.avatar(login)}
+function person(user) {
+  const {login, is_admin:admin} = user;
+  return `<div class="person">${ImperialUI.avatar(user)}
     <span><b>${esc(login)}</b>${admin ? '<span data-slot="badge" data-variant="secondary">Администратор</span>' : ''}</span></div>`;
 }
 
@@ -123,7 +124,7 @@ function modal(title, content, submitLabel, onSubmit) {
 function userForm(user) {
   const edit = Boolean(user);
   modal(edit ? 'Сменить пароль' : 'Создать пользователя', `<div class="stack">
-    ${edit ? person(user.login) : `<label>Логин<input data-slot="input" name="login" required title="" maxlength="64" pattern="\\S+" autocomplete="off">
+    ${edit ? person(user) : `<label>Логин<input data-slot="input" name="login" required title="" maxlength="64" pattern="\\S+" autocomplete="off">
       <small>Без пробелов, регистр не учитывается</small></label>`}
     <label>${edit ? 'Новый пароль' : 'Пароль'}<input data-slot="input" type="password" name="password" required title="" minlength="8" maxlength="256" autocomplete="new-password">
       <small>От 8 до 256 символов</small></label>
@@ -172,7 +173,7 @@ function info(rows) {
 }
 
 function showUser(user) {
-  modal('Пользователь', person(user.login, user.is_admin) + info([
+  modal('Пользователь', person(user) + info([
     ['Доступ', user.active ? tag('Открыт', true) : tag('Отключён')],
     ['Создан', date(user.created_at)],
     ['Последний вход', date(user.last_login)],
@@ -194,7 +195,7 @@ function showUser(user) {
 }
 
 function showSession(s) {
-  modal('Сессия', person(s.login) + info([
+  modal('Сессия', person(s) + info([
     ['Статус', sessionStatus(s)],
     ['Адрес IP', esc(s.ip)],
     ['Устройство', esc(s.device)],
@@ -236,7 +237,7 @@ function table(container, headers, rows, cells, open) {
 const sessionStatus = s => s.active ? tag('Активна', true) : tag(s.revoked_at ? 'Завершена' : 'Истекла');
 function sessionsTable(items) {
   table($('#records'), ['Логин', 'Устройство и IP', 'Вход', 'Активность', 'Сессия'], items, s => [
-    person(s.login),
+    person(s),
     `<div class="row">${icon(/iPhone|iOS|Android|mobile|телефон/i.test(s.device) ? 'smartphone' : 'monitor')}
       <span>${esc(s.device)}<small>${esc(s.ip)}</small></span></div>`,
     date(s.login_at), date(s.last_activity), sessionStatus(s)
@@ -461,7 +462,7 @@ function users(list) {
   function show(query) {
     table($('#records'), ['Логин', 'Доступ', 'Вход', 'Активность', 'Сессий'],
       list.filter(u => u.login.toLowerCase().includes(query)), u => [
-        person(u.login, u.is_admin), u.active ? tag('Открыт', true) : tag('Отключён'),
+        person(u), u.active ? tag('Открыт', true) : tag('Отключён'),
         date(u.last_login), date(u.last_activity), esc(u.session_count)
       ], showUser);
   }
@@ -626,12 +627,14 @@ function catalog({data, version}, initial) {
   const sections = {
     shift:'График смены', passPercent:'Проходной балл', modules:'Учебные модули', reference:'Справочник',
     tools:'Инструменты', linkGroups:'Полезные ссылки', contacts:'Контакты', messages:'Уведомления',
-    salary:'Расчёт зарплаты', certificate:'Сертификат', announcements:'Объявления'
+    salary:'Расчёт зарплаты', certificate:'Сертификат', announcements:'Объявления',
+    practice:'Ситуации у стойки'
   };
   const hints = {
     shift:'Время в формате ЧЧ:ММ. arrival — приход, opening — открытие, returns — сбор возвратов.',
     passPercent:'Укажите целое число от 1 до 100 без кавычек и знака процента.',
     contacts:'Пример списка контактов — [{"title":"Руководитель","text":"Старший смены","url":"tel:+70000000000"}]. Поле url можно опустить.',
+    practice:'Для каждой ситуации заполните реплику клиента (quote), от 2 до 6 вариантов (replies), номер верного варианта (answer, начиная с 1) и объяснение (why). Чтобы скрыть раздел, сохраните пустой список [].',
     announcements:'Пример — [{"id":"notice-1","title":"Смена","text":"Проверьте новый график"}]. Для повторного показа измените id.',
     messages:'Оставьте подстановки {lesson} и {next} там, где должны появиться названия уроков.',
     certificate:'Сайт подставит имя и баллы сотрудника вместо {name} и {score}.',
@@ -837,6 +840,6 @@ function setBrand(value) {
   $('#monogram').innerHTML = esc(words[0].slice(0, 1)) + '<span>' + esc(accent.slice(0, 1)) + '</span>';
 }
 setBrand(window.accountProfile.site.brand);
-$('#admin-avatar').innerHTML = ImperialUI.avatar(window.accountProfile.user.login);
+$('#admin-avatar').innerHTML = ImperialUI.avatar(window.accountProfile.user);
 $('#login').textContent = window.accountProfile.user.login;
 render();

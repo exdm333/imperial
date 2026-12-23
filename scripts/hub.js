@@ -24,6 +24,11 @@
     Math.floor(minutes / 60) + ' ч' + (minutes % 60 ? ' ' + minutes % 60 + ' мин' : '');
   const duration = lessons => time(lessons.reduce((sum, item) => sum + (item.minutes || 5), 0));
 
+  for (const card of document.querySelectorAll('.work-tool')) {
+    const page = [...I.reference, ...I.tools].find(item => card.href === I.url(item.slug));
+    if (page) card.querySelector('h3').textContent = page.title;
+  }
+
   function renderProgress(next) {
     const {done, total, percent} = I.progress.overall();
     const meter = $('.step-meter');
@@ -172,4 +177,59 @@
   openModule();
   window.addEventListener('hashchange', openModule);
   document.addEventListener('imperial:progress', render);
+})();
+
+// Short practice at the counter is available even before the first lesson.
+(() => {
+  const panel = document.querySelector('#practice');
+  if (!panel) return;
+  const cases = Imperial.site.practice;
+  if (!cases.length) {
+    panel.hidden = true;
+    document.querySelector('.workbench-heading a').hidden = true;
+    return;
+  }
+  const answers = panel.querySelector('[data-practice-answers]');
+  const hint = panel.querySelector('[data-practice-hint]');
+  const next = panel.querySelector('[data-practice-next]');
+  let index = 0;
+  function show() {
+    const item = cases[index];
+    panel.querySelector('[data-practice-count]').textContent = (index + 1) + ' / ' + cases.length;
+    panel.querySelector('[data-practice-quote]').textContent = '«' + item.quote + '»';
+    hint.hidden = next.hidden = true;
+    answers.replaceChildren(...item.replies.map((reply, i) => {
+      const button = ImperialUI.slot('button', 'button');
+      button.type = 'button';
+      button.dataset.variant = 'outline';
+      const number = document.createElement('span');
+      number.textContent = i + 1;
+      button.append(number, reply);
+      button.onclick = () => {
+        if (!hint.hidden) return;
+        const correct = i + 1 === item.answer;
+        ImperialUI.motion.resize(panel.querySelector('.practice-card'), () => {
+          for (const [j, option] of [...answers.children].entries()) {
+            option.setAttribute('aria-disabled', 'true');
+            if (j + 1 === item.answer || j === i) {
+              option.className = j + 1 === item.answer ? 'correct' : 'incorrect';
+              option.append(lucide.icon(j + 1 === item.answer ? 'check' : 'x'));
+            }
+          }
+          ImperialUI.alert(hint, {
+            title:correct ? 'Верно' : 'Подходит вариант № ' + item.answer,
+            type:correct ? 'success' : 'info', text:item.why,
+          });
+          next.hidden = false;
+        });
+      };
+      return button;
+    }));
+  }
+  next.onclick = () => {
+    index = (index + 1) % cases.length;
+    ImperialUI.motion.swap(panel.querySelector('.practice-card'), show);
+    panel.querySelector('h2').focus();
+  };
+  show();
 })();

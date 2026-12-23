@@ -10,27 +10,57 @@
     place();
     mobile.addEventListener('change', place);
   }
-  let ticking = false;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let target = 0;
+  let progress = 0;
+  let previousTime;
+  let needsMeasure = true;
+  let pending = false;
 
-  function update() {
+  function measure() {
     const y = window.scrollY;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+    target = max > 0 ? Math.max(0, Math.min(y / max, 1)) : 0;
     if (toTop) {
       const visible = y > window.innerHeight;
       toTop.classList.toggle('is-shown', visible);
       toTop.tabIndex = visible ? 0 : -1;
     }
-    ticking = false;
+    needsMeasure = false;
   }
 
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      requestAnimationFrame(update);
-      ticking = true;
+  function update(now) {
+    pending = false;
+    if (needsMeasure) measure();
+    if (!bar) return;
+
+    // Затухание зависит от времени, а не от частоты экрана. Первый кадр ставим точно.
+    if (now === undefined || reduced.matches) {
+      progress = target;
+    } else {
+      const elapsed = previousTime === undefined ? 1000 / 60 : now - previousTime;
+      progress += (target - progress) * (1 - Math.exp(-elapsed / 48));
+      if (Math.abs(target - progress) * window.innerWidth < 0.25) progress = target;
     }
-  }, { passive: true });
-  window.addEventListener('resize', update);
+    bar.style.transform = `scaleX(${progress})`;
+    previousTime = progress === target ? undefined : now;
+    if (progress !== target) schedule();
+  }
+
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(update);
+  }
+
+  function refresh() {
+    needsMeasure = true;
+    schedule();
+  }
+
+  window.addEventListener('scroll', refresh, { passive: true });
+  window.addEventListener('resize', refresh);
+  if (bar && 'ResizeObserver' in window) new ResizeObserver(refresh).observe(document.body);
 
   if (toTop) toTop.addEventListener('click', () => window.scrollTo({ top: 0 }));
 

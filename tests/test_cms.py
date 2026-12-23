@@ -174,3 +174,24 @@ def test_cleaning_preserves_course_components(slug):
             yield tag.name, tag.attrs
 
     assert list(structure(cleaned)) == list(structure(original))
+
+
+def test_existing_catalog_gets_editable_practice_without_overwriting_changes(editor):
+    client, session = editor
+    with session() as db:
+        doc = db.get(cms.Document, "catalog")
+        doc.data = {key: value for key, value in doc.data.items() if key != "practice"}
+        doc.data["modules"][0]["title"] = "Настроенный модуль"
+        db.commit()
+
+    url = f"{ADMIN}/catalog"
+    catalog = client.get(url).json()
+    data = catalog["data"]
+    assert data["modules"][0]["title"] == "Настроенный модуль"
+    assert data["practice"] == cms.SOURCE["practice"]
+    case = data["practice"][0]
+    case["answer"] = len(case["replies"]) + 1
+    assert client.put(url, json=catalog).status_code == 422
+    data["practice"] = []
+    assert client.put(url, json=catalog).is_success
+    assert client.get(url).json()["data"]["practice"] == []

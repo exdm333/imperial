@@ -18,7 +18,10 @@
 .search-trigger svg { width:15px; height:15px; flex:none; }
 .search-trigger .label { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
 .search-trigger kbd { font-size:11px; margin-left:auto; white-space:nowrap; padding:2px 5px; background:var(--surface); }
-.scroll-progress { position:absolute; inset:auto 0 -1px; height:2px; background:var(--gold); transform:scaleX(0); transform-origin:left; }
+.scroll-progress {
+  position:absolute; inset:auto 0 -1px; height:2px; background:var(--gold);
+  transform:scaleX(0); transform-origin:left; transition:none;
+}
 .to-top {
   position:fixed; z-index:40; right:max(22px,env(safe-area-inset-right)); bottom:calc(22px + env(safe-area-inset-bottom));
   opacity:0; pointer-events:none; transition:opacity .15s;

@@ -31,6 +31,22 @@ magick "$out/access.png" -resize 75% -quality 92 panel/access.webp
 magick montage "$out"/frame-*.png -tile 7x4 -geometry 234x261+0+0 -background none -quality 84 panel/shackle.webp
 ```
 
+## Модели инструментов на главной
+
+[tools.py](tools.py) собирает три отдельные сцены с общим светом и материалами ПВЗ. Для чек-листа смены это планшет с ручкой, для генератора штрихкодов — сканер с посылкой, для тренажёра ячеек — стеллаж с четырьмя номерами. Полосы на упаковке служат декором и не содержат данных заказов.
+
+Чтобы получить миниатюры 480 × 480 с прозрачным фоном, запустите в корне проекта
+
+```bash
+out="$(mktemp -d)"
+for model in checklist scanner shelf; do
+  blender -b --python-exit-code 1 -P artwork/tools.py -- "$out" "$model" &&
+    magick "$out/$model.png" -resize 480x480 -quality 92 "assets/store/$model.webp"
+done
+```
+
+Для быстрой проверки одной модели можно выполнить `blender -b -P artwork/tools.py -- "$out" scanner preview`.
+
 ## Анимация в браузере
 
 [scene.js](../panel/scene.js) показывает исходный кадр размером 1080 × 780 для ПВЗ и 810 × 675 для пропуска. Поверх него меняются только подвижные области. Цикл повторяется, пока сцена видна. При сокращении движения и в режиме экономии трафика загружается статичный вариант.

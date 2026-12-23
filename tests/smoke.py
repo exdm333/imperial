@@ -195,6 +195,27 @@ def check_codes(page):
     assert page.locator(".barcode-card.is-error").count() == 1
 
 
+def check_workbench(page):
+    cards = page.locator(".work-tool")
+    expect(cards).to_have_count(3)
+    for card, slug in zip(
+        cards.all(), ["shift_checklist", "pickup_trainer", "barcode_generator"], strict=True
+    ):
+        assert card.get_attribute("href") == f"pages/{slug}.html"
+        card.locator("img").evaluate("img => img.decode()")
+    before = page.evaluate("Imperial.progress.overall()")
+    answers = page.locator("[data-practice-answers] button")
+    for i, case in enumerate(page.evaluate("SITE.practice")):
+        expect(page.locator("[data-practice-quote]")).to_contain_text(case["quote"])
+        correct = case["answer"] - 1
+        answers.nth(correct if i else (correct + 1) % len(case["replies"])).click()
+        expect(answers.nth(correct)).to_have_class("correct")
+        expect(page.locator("[data-practice-hint]")).to_contain_text(case["why"])
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator("[data-practice-next]").click()
+    assert page.evaluate("Imperial.progress.overall()") == before
+
+
 def check_site(browser, base, password):
     context = browser.new_context(
         viewport={"width": 320, "height": 740},
@@ -215,6 +236,7 @@ def check_site(browser, base, password):
     assert page.title() == "Учебный центр"
     assert page.locator(".account summary [data-slot=avatar-fallback]").inner_text() == "WO"
     assert page.locator(".course-module [data-slot=badge]").first.is_visible()
+    check_workbench(page)
     reset = page.locator("[data-progress-reset]")
     reset.click()
     dialog = page.get_by_role("alertdialog")

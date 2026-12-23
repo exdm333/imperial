@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteError
 from starlette.staticfiles import StaticFiles
 
-from . import auth, cms, state
+from . import auth, avatars, cms, state
 from .db import ROOT, Base, SessionLocal, cache, engine, get_db
 
 
@@ -42,6 +42,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(auth.router)
+app.include_router(avatars.router)
 app.include_router(cms.router)
 app.include_router(state.router)
 DB = Annotated[Session, Depends(get_db)]
@@ -85,7 +86,7 @@ async def validation_error(request, exc):
 async def error(request, exc):
     path = request.url.path
     if exc.status_code == 401 and (
-        path in ("/", "/admin", "/index.html") or path.startswith("/pages/")
+        path in ("/", "/admin", "/profile", "/index.html") or path.startswith("/pages/")
     ):
         return RedirectResponse("/login", status_code=303)
     if exc.status_code == 403 and path == "/admin":
@@ -156,6 +157,23 @@ def catalog(db: DB, user: Member):
 def course_page(db: Session, user: auth.User, slug: str):
     config = cms.get_settings(db)
     html = cms.render_page(db, slug, config)
+    return member_page(db, user, config, slug, html)
+
+
+@app.get("/profile")
+def profile_page(db: DB, user: Member):
+    config = cms.get_settings(db)
+    html = (ROOT / "panel/profile.html").read_text(encoding="utf-8")
+    values = {
+        "brand": escape(config["brand"]),
+        "logo": cms.logo_html(config["brand"], "span"),
+        "search": escape(config["search_label"]),
+    }
+    html = re.sub(r"{{(\w+)}}", lambda match: values[match[1]], html)
+    return member_page(db, user, config, "profile", html)
+
+
+def member_page(db: Session, user: auth.User, config: dict, slug: str, html: str):
     head = (
         profile_tag(db, user, config, slug)
         + '<link rel="stylesheet" href="/panel/ui.css"><script src="/panel/ui.js"></script>'
@@ -163,8 +181,8 @@ def course_page(db: Session, user: auth.User, slug: str):
         '<script src="/panel/lucide.min.js" defer></script>'
         '<script src="/panel/motion.js" defer></script>'
         '<script src="/panel/feedback.js" defer></script>'
-        '<script src="/scripts/session.js" defer></script>'
-        '<link rel="stylesheet" href="/styles/account.css">'
+        '<script src="/scripts/session.js?v=cabinet" defer></script>'
+        '<link rel="stylesheet" href="/styles/account.css?v=cabinet">'
         '<link rel="stylesheet" href="/panel/motion.css">'
     )
     # Load the shared UI before the deferred course entry point.

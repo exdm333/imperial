@@ -96,3 +96,8 @@ b,strong { font-weight:600; }
     display:inline-flex; visibility:hidden; width:0; margin-right:calc(-1 * var(--action-gap));
   }
 }
+
+.topbar .cabinet-link[data-slot] { padding-inline:6px; white-space:nowrap; }
+@media (max-width:1179px) {
+  .topbar .cabinet-link[data-slot] { display:none; }
+}

@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, SecretStr, StrictBool
 from redis.exceptions import RedisError
 from sqlalchemy import DateTime, ForeignKey, Index, case, func, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Mapped, Session, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship, selectinload
 from user_agents import parse
 
 from .db import Base, cache, get_db, settings
@@ -31,6 +31,17 @@ def now():
     return datetime.now(UTC)
 
 
+class Avatar(Base):
+    __tablename__ = "avatars"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    version: Mapped[str]
+    # Lists and page headers only need the version. Read the bytes on image requests.
+    image: Mapped[bytes] = mapped_column(deferred=True)
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -41,6 +52,7 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(default=False)
     active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    avatar: Mapped[Avatar | None] = relationship()
 
     __table_args__ = (Index("one_admin", is_admin, unique=True, postgresql_where=is_admin),)
 
@@ -175,8 +187,17 @@ def device_name(agent: str) -> str:
     return " · ".join(item for item in (label, ua.get_os(), ua.get_browser()) if item != "Other")
 
 
+def avatar_url(user_id: int, version: str | None):
+    return f"/api/avatars/{user_id}?v={version}" if version else None
+
+
 def identity(user: User):
-    return {"id": user.id, "login": user.login, "is_admin": user.is_admin}
+    return {
+        "id": user.id,
+        "login": user.login,
+        "is_admin": user.is_admin,
+        "avatar_url": avatar_url(user.id, user.avatar.version if user.avatar else None),
+    }
 
 
 def close_cookie_session(request: Request, db: Session):
@@ -306,6 +327,11 @@ def me(user: Annotated[User, Depends(current_user)]):
     return identity(user)
 
 
+@router.get("/me/profile")
+def profile(user: Annotated[User, Depends(current_user)], db: DB):
+    return user_info(db, user.id)[0]
+
+
 @router.post("/activity")
 def activity(data: Activity, request: Request, db: DB):
     _, session_id = authenticate(request, db)
@@ -326,7 +352,12 @@ admin = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
 
 
 def sessions(db: Session, limit: int, offset: int = 0, user_id: int | None = None):
-    stmt = select(LoginSession, User.login, User.active).join(User)
+    stmt = (
+        select(LoginSession, User.login, User.active, Avatar.version)
+        .select_from(LoginSession)
+        .join(User)
+        .outerjoin(User.avatar)
+    )
     if user_id is not None:
         stmt = stmt.where(LoginSession.user_id == user_id)
     stmt = stmt.order_by(LoginSession.login_at.desc(), LoginSession.id.desc())
@@ -336,6 +367,7 @@ def sessions(db: Session, limit: int, offset: int = 0, user_id: int | None = Non
             "id": s.id,
             "user_id": s.user_id,
             "login": name,
+            "avatar_url": avatar_url(s.user_id, version),
             "ip": s.ip,
             "device": s.device,
             "user_agent": s.user_agent,
@@ -346,7 +378,7 @@ def sessions(db: Session, limit: int, offset: int = 0, user_id: int | None = Non
             "revoked_at": s.revoked_at,
             "active": enabled and s.revoked_at is None and s.expires_at > at,
         }
-        for s, name, enabled in db.execute(stmt.offset(offset).limit(limit))
+        for s, name, enabled, version in db.execute(stmt.offset(offset).limit(limit))
     ]
 
 
@@ -470,7 +502,11 @@ def user_info(db: Session, user_id: int | None = None):
             func.max(LoginSession.login_at),
             func.max(LoginSession.last_activity),
             func.count(LoginSession.id),
+            func.count(LoginSession.id).filter(
+                LoginSession.revoked_at.is_(None), LoginSession.expires_at > now()
+            ),
         )
+        .options(selectinload(User.avatar))
         .outerjoin(LoginSession)
         .group_by(User.id)
         .order_by(User.is_admin.desc(), User.login_key)
@@ -485,8 +521,9 @@ def user_info(db: Session, user_id: int | None = None):
             "last_login": latest,
             "last_activity": activity_at,
             "session_count": count,
+            "active_sessions": active,
         }
-        for user, latest, activity_at, count in db.execute(stmt)
+        for user, latest, activity_at, count, active in db.execute(stmt)
     ]
 
 

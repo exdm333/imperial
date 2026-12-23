@@ -12,7 +12,7 @@ from uuid import uuid4
 
 import nh3
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from redis.exceptions import RedisError
 from sqlalchemy import JSON, select
 from sqlalchemy.dialects.postgresql import insert
@@ -238,6 +238,19 @@ class Certificate(Form):
     praise: list[Praise] = Field(min_length=1)
 
 
+class PracticeCase(Form):
+    quote: Title
+    replies: list[Title] = Field(min_length=2, max_length=6)
+    answer: int = Field(ge=1)
+    why: Title
+
+    @model_validator(mode="after")
+    def check_answer(self):
+        if self.answer > len(self.replies):
+            raise ValueError("Укажите номер одного из вариантов ответа.")
+        return self
+
+
 class Catalog(Form):
     shift: Shift
     passPercent: int = Field(ge=1, le=100)
@@ -250,6 +263,7 @@ class Catalog(Form):
     salary: Salary
     certificate: Certificate
     announcements: list[Announcement]
+    practice: list[PracticeCase] = Field(max_length=100)
 
 
 class CatalogEdit(Form):
@@ -517,6 +531,8 @@ def edit_settings(body: SettingsEdit, db: DB):
 @router.get("/catalog")
 def read_catalog(db: DB):
     data = _read(db, "catalog")
+    # Older databases have no practice section. Preserve an explicitly empty list.
+    data.setdefault("practice", SOURCE["practice"])
     return {"version": data.pop("version"), "data": data}
 
 
