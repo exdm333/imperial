@@ -22,9 +22,11 @@ def check_pin(page):
 
 def check_news(browser, base, login, password):
     admin = browser.new_page(reduced_motion="reduce")
-    member = browser.new_page(viewport={"width": 320, "height": 780}, reduced_motion="reduce")
+    context = browser.new_context(viewport={"width": 320, "height": 780}, reduced_motion="reduce")
+    member = context.new_page()
+    other = context.new_page()
     errors = []
-    for page in (admin, member):
+    for page in (admin, member, other):
         page.set_default_timeout(10000)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("response", lambda r: errors.append((r.url, r.status)) if r.status >= 400 else None)
@@ -124,7 +126,29 @@ def check_news(browser, base, login, password):
     member.wait_for_timeout(1100)
     counter = member.locator(".news-heading [data-news-count]")
     expect(counter).to_have_text("2")
-    member.evaluate("scrollTo({top:document.body.scrollHeight, behavior:'instant'})")
+    # Reading only the first item updates both tabs, including the off-screen marker.
+    other.goto(base + "news")
+    expect(other.locator(".news-dot")).to_have_count(2)
+    member.bring_to_front()
+    member.locator(".news-article").first.evaluate(
+        "article => article.scrollIntoView({block:'end', behavior:'instant'})"
+    )
+    expect(counter).to_have_text("1")
+    expect(other.locator(".news-heading [data-news-count]")).to_have_text("1")
+    expect(other.locator(".news-article").first.locator(".news-dot")).to_have_count(0)
+    expect(other.locator(".news-article").last.locator(".news-dot")).to_have_count(1)
+
+    # A read on another device is detected on the next count refresh, without a broadcast.
+    last = member.request.get(base + "api/news").json()["items"][-1]
+    assert member.request.post(
+        base + "api/news/read",
+        headers={"X-Requested-With": "fetch"},
+        data={
+            "account": member.evaluate("accountProfile.user.id"),
+            "items": [{"id": last["id"], "published_at": last["published_at"]}],
+        },
+    ).ok
+    member.evaluate("ImperialUI.refreshNews()")
     expect(counter).to_be_hidden()
     expect(member.locator(".news-dot")).to_have_count(0)
     member.goto(base)

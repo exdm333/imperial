@@ -216,7 +216,7 @@ def course_html(html: str, profile: str, scripts: str) -> str:
         '<script src="/panel/motion.js" defer></script>'
         '<script src="/panel/feedback.js" defer></script>'
         + scripts
-        + '<script src="/scripts/account.js?v=unread" defer></script>'
+        + '<script src="/scripts/account.js?v=read-sync" defer></script>'
         '<link rel="stylesheet" href="/styles/account.css?v=unread">'
         '<link rel="stylesheet" href="/panel/motion.css">'
     )

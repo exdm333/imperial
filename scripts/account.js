@@ -7,9 +7,9 @@
   const reads = !profile.preview && window.BroadcastChannel &&
     new BroadcastChannel('imperial-news-' + user.id);
   let revision = 0;
-  ImperialUI.setNewsCount = (count, announce = false) => {
-    revision++;
+  ImperialUI.setNewsCount = count => {
     profile.unread_news = count;
+    if (!count) ImperialUI.clearNewsDots?.();
     for (const badge of document.querySelectorAll('[data-news-count]')) {
       badge.hidden = !count;
       const link = badge.closest('a');
@@ -19,7 +19,19 @@
         if (link.classList.contains('news-bell')) link.hidden = !count;
       }
     }
-    if (announce && reads) reads.postMessage('read');
+  };
+  // A read in a second tab may have committed while this response was in flight.
+  ImperialUI.beginNewsUpdate = () => {
+    const request = revision;
+    return (count, items) => {
+      if (items) {
+        ImperialUI.clearNewsDots(items);
+        if (reads) reads.postMessage(items);
+      }
+      if (request !== revision) return ImperialUI.refreshNews();
+      revision++;
+      ImperialUI.setNewsCount(count);
+    };
   };
   ImperialUI.refreshNews = async () => {
     const request = ++revision;
@@ -30,7 +42,10 @@
       if (data.account === user.id && request === revision) ImperialUI.setNewsCount(data.unread_news);
     } catch { /* The next session check will refresh the counter. */ }
   };
-  if (reads) reads.onmessage = ImperialUI.refreshNews;
+  if (reads) reads.onmessage = ({data}) => {
+    if (Array.isArray(data)) ImperialUI.clearNewsDots?.(data);
+    ImperialUI.refreshNews();
+  };
 
   document.addEventListener('DOMContentLoaded', () => {
     const actions = document.querySelector('.topbar-actions');

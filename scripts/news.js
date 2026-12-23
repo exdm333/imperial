@@ -60,6 +60,9 @@
   // Observe the last line, so loading a page of articles doesn't read it all.
   const pending = new Map();
   const visible = new Set();
+  // Retain receipts so an older feed response cannot recreate a cleared dot.
+  const seen = new Set();
+  const key = ({id, published_at}) => id + '/' + published_at;
   let reading, saving = false;
   function scheduleRead(delay = 800) {
     clearTimeout(reading);
@@ -67,14 +70,27 @@
   }
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.isIntersecting) visible.add(entry.target);
+      if (entry.isIntersecting && pending.has(entry.target)) visible.add(entry.target);
       else visible.delete(entry.target);
     }
     scheduleRead();
   }, {rootMargin:'-96px 0px 0px'});
   document.addEventListener('visibilitychange', () => scheduleRead());
 
+  ui.clearNewsDots = (items = pending.values()) => {
+    for (const item of items) seen.add(key(item));
+    for (const [end, item] of pending) {
+      if (!seen.has(key(item))) continue;
+      observer.unobserve(end);
+      pending.delete(end);
+      visible.delete(end);
+      end.parentElement.querySelector('.news-dot').remove();
+      end.remove();
+    }
+  };
+
   function watch(card, {id, published_at}) {
+    if (seen.has(key({id, published_at}))) return;
     const dot = document.createElement('span');
     dot.className = 'news-dot';
     dot.setAttribute('role', 'img');
@@ -89,8 +105,8 @@
 
   async function markRead() {
     if (document.hidden || !visible.size) return;
-    const ends = [...visible];
-    const items = ends.map(end => pending.get(end));
+    const items = Array.from(visible, end => pending.get(end));
+    const update = ui.beginNewsUpdate();
     saving = true;
     let retry = false;
     try {
@@ -101,14 +117,7 @@
       if (response.status === 401 || response.status === 409) return location.replace('/login');
       if (!response.ok) throw new Error();
       const {unread_news} = await response.json();
-      ui.setNewsCount(unread_news, true);
-      for (const end of ends) {
-        observer.unobserve(end);
-        pending.delete(end);
-        visible.delete(end);
-        end.parentElement.querySelector('.news-dot').remove();
-        end.remove();
-      }
+      update(unread_news, items);
     } catch {
       retry = true;
     } finally {
@@ -119,6 +128,7 @@
 
   let offset = 0;
   async function load() {
+    const update = ui.beginNewsUpdate();
     feed.setAttribute('aria-busy', 'true');
     more.disabled = true;
     error.hidden = true;
@@ -128,15 +138,13 @@
       if (!response.ok) throw new Error();
       const {items, has_more, unread_news} = await response.json();
       const cards = items.map(story);
-      if (!offset) {
-        feed.replaceChildren();
-        ui.setNewsCount(unread_news);
-      }
+      if (!offset) feed.replaceChildren();
       for (const [index, card] of cards.entries()) {
         feed.append(card);
         if (items[index].unread) watch(card, items[index]);
         ui.motion.enter(card);
       }
+      update(unread_news);
       if (!offset && !cards.length) {
         const empty = ui.slot('div', 'empty');
         empty.className = 'news-empty';
