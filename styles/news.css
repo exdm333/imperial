@@ -12,7 +12,15 @@
   border:1px solid var(--border); background:var(--card); overflow-wrap:anywhere; min-width:0;
 }
 .news-article:has(.news-pin) { border-color:color-mix(in srgb,var(--primary) 36%,var(--border)); }
-.news-meta { color:var(--muted-foreground); font-size:13px; font-variant-numeric:tabular-nums; line-height:1.5; }
+.news-meta {
+  position:relative; padding-right:16px; color:var(--muted-foreground);
+  font-size:13px; font-variant-numeric:tabular-nums; line-height:1.5;
+}
+.news-dot {
+  position:absolute; top:6px; right:0; width:8px; height:8px; border-radius:50%;
+  background:var(--primary); box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 12%,transparent);
+}
+.news-end { display:block; height:1px; margin-top:-1px; }
 .news-pin[data-slot=badge] {
   gap:5px; white-space:nowrap; color:var(--primary-text);
   background:color-mix(in srgb,var(--primary) 12%,var(--card));
