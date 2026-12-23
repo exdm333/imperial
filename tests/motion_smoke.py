@@ -106,11 +106,40 @@ def check_store(page, reduced):
     expect(page.locator("[data-hub-continue]")).to_be_in_viewport()
 
 
+def check_academy(page, reduced):
+    page.locator(".academy-link").click()
+    stage = page.locator(".tour-stage.in-view")
+    expect(stage).to_be_in_viewport()
+    stage.locator("img").evaluate_all("imgs => Promise.all(imgs.map(img => img.decode()))")
+    size = page.locator("#about").evaluate("el => el.offsetHeight")
+    for tab, key, scene, link in [
+        ("study", "ArrowRight", "training", "pages/pickup_trainer.html"),
+        ("training", "End", "award", "pages/certificate.html"),
+        ("award", "ArrowRight", "study", "#modules"),
+    ]:
+        page.locator(f"#{tab}-tab").press(key)
+        active = page.locator(f"#{scene}-tab")
+        expect(active).to_be_focused()
+        expect(active).to_have_attribute("aria-selected", "true")
+        expect(page.get_by_role("tabpanel").locator("a")).to_have_attribute("href", link)
+        model = stage.locator(".tour-art.is-current")
+        expect(model).to_have_attribute("data-scene", scene)
+        expect(model).to_have_css("opacity", "1")
+        moving = model.evaluate("""el => el.getAnimations({subtree:true})
+            .some(a => a.effect.getTiming().iterations === Infinity)""")
+        assert moving == (not reduced)
+        assert page.locator("#about").evaluate("el => el.offsetHeight") == size
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.evaluate("scrollTo({top:0, behavior:'instant'})")
+    expect(stage).to_have_count(0)
+
+
 def check_motion(page, base, reduced):
     page.emulate_media(reduced_motion="reduce" if reduced else "no-preference")
     page.goto(base)
     page.wait_for_selector(".course-module")
     check_store(page, reduced)
+    check_academy(page, reduced)
     # Inspect the animation before the browser paints. Don't rely on a timer
     # firing at a specific point between two frames on a busy test machine.
     animated = page.evaluate("""() => {

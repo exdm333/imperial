@@ -1,0 +1,131 @@
+.academy-link, .tour-copy a {
+  display:inline-flex; align-items:center; gap:7px; color:var(--gold-ui);
+  font-size:14px; font-weight:520; text-decoration:none;
+}
+.academy-link { margin-top:17px; color:var(--text-soft); }
+.academy-link svg { color:var(--gold-ui); }
+.academy-link:hover, .tour-copy a:hover { color:var(--text); }
+
+.academy-tour {
+  display:grid; grid-template-columns:46% minmax(0,1fr);
+  column-gap:clamp(24px,5vw,68px); row-gap:20px;
+  padding-block:clamp(40px,6vw,78px) clamp(20px,4vw,48px);
+}
+.tour-heading { align-self:end; }
+.tour-brand { font-size:12px; font-weight:640; color:var(--gold-ui); letter-spacing:.15em; }
+.tour-heading h2 {
+  margin:8px 0 22px; font-size:clamp(26px,3vw,40px); line-height:1.13;
+  letter-spacing:-.043em; font-weight:650;
+}
+.tour-tabs { display:flex; gap:clamp(16px,2.4vw,32px); border-bottom:1px solid var(--border); }
+.tour-tabs button {
+  position:relative; border:none; background:none; padding:6px 0 12px;
+  color:var(--muted); font-weight:520; font-size:15px;
+}
+.tour-tabs button::after {
+  content:''; position:absolute; inset:auto 0 -1px; border-radius:2px; height:2px;
+  background:var(--gold); scale:0 1;
+}
+.tour-tabs button:hover { color:var(--text); }
+.tour-tabs [aria-selected=true] { color:var(--gold-ui); }
+.tour-tabs [aria-selected=true]::after { scale:1; }
+.tour-copy { display:grid; align-self:start; }
+.tour-copy [role=tabpanel] { grid-area:1/1; min-width:0; }
+.tour-copy [inert] { visibility:hidden; opacity:0; pointer-events:none; }
+.tour-copy h3 { font-weight:580; letter-spacing:-.025em; font-size:clamp(18px,1.8vw,22px); }
+.tour-copy p { margin:10px 0 16px; max-width:52ch; color:var(--muted); line-height:1.65; font-size:16px; }
+
+.tour-stage {
+  grid-area:1/1/3/2; position:relative; isolation:isolate; align-self:center;
+  display:grid; place-items:center; width:100%; aspect-ratio:1.35; user-select:none;
+}
+.tour-stage::before, .tour-stage::after { content:''; position:absolute; z-index:-1; }
+.tour-stage::before {
+  inset:-12% -10%; background:radial-gradient(ellipse,color-mix(in srgb,var(--gold) 19%,transparent),transparent 69%);
+}
+.tour-stage::after {
+  width:65%; height:12%; bottom:0; border-radius:50%;
+  background:radial-gradient(ellipse,#0006,transparent 70%); filter:blur(8px);
+}
+[data-theme=light] .tour-stage::after { opacity:.4; }
+.tour-art {
+  position:absolute; width:62%; aspect-ratio:1; display:grid;
+  filter:drop-shadow(0 15px 12px #0003);
+}
+.tour-art img { grid-area:1/1; width:100%; height:auto; pointer-events:none; }
+.tour-art:not(.is-current) { opacity:0; visibility:hidden; }
+.cap-shadow {
+  position:absolute; left:29%; top:34%; width:39%; height:17%; border-radius:50%;
+  filter:blur(5px); background:#0009;
+}
+.mortarboard { position:relative; transform-origin:48% 31%; }
+.trophy { transform-origin:26% 84%; filter:drop-shadow(5px 3px 4px #33200344); }
+.tour-scan {
+  position:absolute; top:63%; left:21%; width:29%; height:2px; rotate:10deg;
+  background:#fff0ee; box-shadow:0 0 3px 1px #ff1717,0 0 7px 3px #ff1717aa;
+}
+.tour-orbit {
+  position:absolute; width:98%; height:49%; rotate:-17deg;
+  border-radius:50%; border:1px solid var(--accent-line); z-index:-1;
+}
+.tour-orbit::before {
+  content:''; display:block; position:absolute; inset:12% 5%;
+  border-radius:50%; border:1px dashed var(--accent-line);
+}
+.tour-orbit span {
+  position:absolute; border-radius:50%; width:10px; height:10px;
+  offset-path:ellipse(50% 50% at center); background:var(--gold); box-shadow:0 0 15px var(--gold);
+}
+.glint {
+  position:absolute; width:4%; aspect-ratio:1; top:15%; right:15%; background:var(--gold);
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+.glint:nth-last-child(2) { width:2%; top:24%; right:11%; }
+.glint:last-child { width:3%; top:65%; left:10%; }
+@media (max-width:760px) {
+  .academy-tour { grid-template-columns:100%; gap:16px; }
+  .tour-heading { text-align:center; }
+  .tour-heading h2 { margin:6px 0 14px; }
+  .tour-tabs { justify-content:center; gap:clamp(14px,5vw,30px); }
+  .tour-tabs button { font-size:14px; padding-bottom:10px; }
+  .tour-stage { grid-area:2/1; justify-self:center; max-width:360px; aspect-ratio:1.6; }
+  .tour-art { width:52%; }
+  .tour-copy { text-align:center; }
+  .tour-copy p { font-size:15px; margin:9px auto 12px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .academy-link { animation:ui-enter .48s .26s var(--ease-out) backwards; }
+  .academy-link svg, .tour-copy a svg { transition:translate .3s var(--ease-out); }
+  .academy-link:hover svg { translate:0 3px; }
+  .tour-copy a:hover svg { translate:3px; }
+  .tour-tabs button::after { transition:scale .38s var(--ease-out); }
+  .arrived .tour-heading, .arrived .tour-copy { animation:tour-enter .64s var(--ease-out) backwards; }
+  .arrived .tour-copy { animation-delay:.1s; }
+  .arrived .tour-stage { animation:tour-landing .85s var(--ease-out) backwards; }
+  .tour-copy [role=tabpanel] {
+    transition:opacity .32s ease .14s, translate .46s var(--ease-out) .14s, visibility 0s .14s;
+  }
+  .tour-copy [inert] { translate:0 8px; transition:opacity .14s, visibility 0s .14s; }
+  .tour-art {
+    transition:opacity .4s ease .12s, transform .7s var(--ease-out) .06s, visibility 0s .06s;
+  }
+  .tour-art:not(.is-current) {
+    transform:translateY(7%) scale(.86); transition:opacity .2s, transform .32s, visibility 0s .32s;
+  }
+  .in-view .tour-orbit span { animation:orbit 12s linear infinite; }
+  .in-view .glint { animation:spark 3s ease-in-out infinite; }
+  .in-view .glint:nth-last-child(2) { animation-delay:-.4s; }
+  .in-view .glint:last-child { animation-delay:-1.6s; }
+  .in-view .is-current .mortarboard { animation:lift-cap 4.8s ease-in-out infinite; }
+  .in-view .is-current .cap-shadow { animation:soften 4.8s ease-in-out infinite; }
+  .in-view .is-current .trophy { animation:lift-cup 4.2s ease-in-out infinite; }
+  .in-view .is-current .tour-scan { animation:read-label 2.8s ease-in-out infinite; }
+  @keyframes tour-enter { from { opacity:0; translate:0 16px; } }
+  @keyframes tour-landing { from { opacity:0; transform:translateY(14px) scale(.9); } }
+  @keyframes orbit { to { offset-distance:100%; } }
+  @keyframes spark { 0%,100% { scale:.45; opacity:.4; } 45% { scale:1.15; opacity:1; } }
+  @keyframes lift-cap { 45% { transform:translateY(-9%) rotate(-4deg); } 85% { transform:none; } }
+  @keyframes soften { 45% { opacity:.4; scale:.8; } 85% { opacity:1; scale:1; } }
+  @keyframes lift-cup { 48% { transform:translateY(-5%) rotate(-4deg); } }
+  @keyframes read-label { 0%,80%,100% { opacity:0; top:58%; } 15%,65% { opacity:1; } 40% { top:70%; } }
+}
