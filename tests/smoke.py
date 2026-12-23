@@ -11,7 +11,7 @@ import time
 from contextlib import contextmanager
 from urllib.request import urlopen
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from sqlalchemy.schema import CreateSchema, DropSchema
 
 from backend.db import engine
@@ -85,6 +85,7 @@ def check_fields(page):
 def sign_in(page, base, login, password, destination):
     page.goto(base)
     assert page.url == base + "login"
+    assert not page.locator("[data-slot=card-footer]").count()
     page.locator("#login").fill(login)
     page.locator("#password").fill(password)
     check_fields(page)
@@ -253,13 +254,16 @@ def check_site(browser, base, password):
     assert page.locator("article h1").inner_text() == "Урок для проверки"
     # Long queries must leave enough room for typing alongside the match controls.
     field = page.locator(".find-input")
+    group = page.locator(".find-field")
+    idle_border = group.evaluate("el => getComputedStyle(el).borderColor")
     field.fill("6" * 60)
     page.wait_for_selector(".find.is-empty")
     check_fields(page)
     assert field.evaluate(
         "el => el.clientWidth >= 180 && getComputedStyle(el).outlineStyle === 'none'"
     )
-    assert page.locator(".find-field").evaluate("el => getComputedStyle(el).boxShadow !== 'none'")
+    expect(group).to_have_css("box-shadow", "none")
+    expect(group).not_to_have_css("border-color", idle_border)
     page.locator("[data-find-scope=introduction]").click()
     page.wait_for_selector(".search-empty [data-scope-all]")
     check_fields(page)
@@ -352,11 +356,15 @@ def check_site(browser, base, password):
     page.locator(".submit").click()
     assert page.locator("form [role=alert][data-slot=alert]").is_visible()
     assert page.locator("#login[aria-invalid=true]:focus").count()
+    expect(page.locator("#login")).to_have_css("box-shadow", "none")
     assert not page.evaluate('sessionStorage.getItem("imperial-pages")')
     page.locator("[data-theme-toggle]").click()
     page.reload()
     assert page.locator("html").get_attribute("data-theme") == "light"
     assert context.request.get(base + "api/me").status == 401
+    page.emulate_media(forced_colors="active")
+    page.locator("#password").focus()
+    expect(page.locator(".password-field")).to_have_css("outline-style", "solid")
     context.close()
 
 
