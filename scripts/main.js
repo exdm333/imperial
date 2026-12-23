@@ -2,7 +2,7 @@
 (function () {
   const interactive = '.quiz, [data-trainer], [data-barcode], [data-salary]';
   const modules = [
-    ['site-data.js'], ['core.js'], ['notify.js'], ['lock.js'],
+    ['site-data.js'], ['core.js'], ['navigation.js'], ['notify.js'], ['lock.js'],
     ['sidebar.js', '.sidebar'], ['toc.js', '.doc-content'], ['find.js', '.doc-content', interactive + ', .glossary'],
     ['glossary.js', 'dl.glossary'], ['details.js', '.doc-content :is(details, h2, h3)'], ['pager.js', '.pager'],
     ['search.js'], ['games.js', '.quiz [data-type="game"]'], ['quiz.js', '.quiz'],

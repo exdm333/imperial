@@ -7,7 +7,7 @@
   box.className = 'lightbox';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.innerHTML = '<button class="lightbox-close" aria-label="Закрыть"><span class="icon icon--x" aria-hidden="true"></span></button><img alt="">';
+  box.innerHTML = '<button class="lightbox-close" data-slot="button" data-size="icon-lg" data-variant="secondary" aria-label="Закрыть"><span class="icon icon--x" aria-hidden="true"></span></button><img alt="">';
   document.body.appendChild(box);
 
   const full = box.querySelector('img');

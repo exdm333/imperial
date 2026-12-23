@@ -1,5 +1,6 @@
 // Set the theme before paint. Only the signed-in user's choice is stored on the server.
 (() => {
+  window.ImperialUI = {};
   const root = document.documentElement;
   const data = document.querySelector('#account-data');
   const profile = data && JSON.parse(data.textContent);
@@ -63,4 +64,158 @@
       apply();
     }
   });
+})();
+
+// Both the course and the admin panel use login initials as the Avatar fallback.
+(() => {
+  const ui = window.ImperialUI;
+  const profile = window.accountProfile;
+  const historyKey = 'imperial-pages';
+  ui.avatar = (login, size = 'default') => {
+    const words = login.match(/[\p{L}\p{N}]+/gu) || [];
+    const letters = words.length > 1 ? [...words[0]][0] + [...words.at(-1)][0] :
+      [...(words[0] || '')].slice(0, 2).join('');
+    const avatar = document.createElement('span');
+    avatar.dataset.slot = 'avatar';
+    avatar.dataset.size = size;
+    avatar.setAttribute('aria-hidden', 'true');
+    const fallback = document.createElement('span');
+    fallback.dataset.slot = 'avatar-fallback';
+    fallback.textContent = letters.toLocaleUpperCase('ru') || '?';
+    avatar.append(fallback);
+    return avatar.outerHTML;
+  };
+
+  ui.slot = slot;
+  ui.clearHistory = () => {
+    try { sessionStorage.removeItem(historyKey); } catch {}
+  };
+  if (!profile) {
+    ui.clearHistory();
+    return;
+  }
+  // One entry per visited page, in this tab only. Never reuse another account's trail.
+  let visits = [];
+  function loadVisits() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(historyKey));
+      if (saved?.user !== profile.user.id) return [];
+      return saved.pages.filter(item => typeof item.label === 'string' &&
+        /^\/(?:admin(?:#.*)?|pages\/[\w-]+\.html)?$/.test(item.href) &&
+        (profile.user.is_admin || !item.href.startsWith('/admin')));
+    } catch { return visits; }
+  }
+
+  function remember(label) {
+    const href = profile.page === 'index' ? '/' :
+      profile.page === 'admin' ? '/admin' + (location.hash || '#overview') : location.pathname;
+    visits = loadVisits().filter(item => item.href !== href);
+    visits.unshift({href, label:profile.page === 'admin' ? 'Панель · ' + label : label});
+    try {
+      sessionStorage.setItem(historyKey, JSON.stringify({user:profile.user.id, pages:visits}));
+    } catch {}
+  }
+
+  // Back/forward cache can restore the page after more visits in this tab.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) remember(document.querySelector('[data-slot=breadcrumb-page]')?.textContent || 'Главная');
+  });
+
+  function slot(tag, name, text) {
+    const node = document.createElement(tag);
+    node.dataset.slot = name;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  // A native popover keeps the history usable inside narrow and scrolling headers.
+  function historyMenu(parents) {
+    const box = slot('div', 'page-history');
+    const button = slot('button', 'button');
+    button.type = 'button';
+    button.dataset.size = 'icon-sm';
+    button.dataset.variant = 'ghost';
+    button.title = 'История переходов';
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-expanded', 'false');
+    button.append(lucide.icon('history'));
+    const pop = slot('div', 'history-content');
+    pop.popover = 'auto';
+    pop.id = 'page-history';
+    button.setAttribute('popovertarget', pop.id);
+    button.setAttribute('aria-controls', pop.id);
+    box.append(button, pop);
+
+    function section(title, entries) {
+      if (!entries.length) return;
+      pop.append(slot('div', 'history-label', title));
+      for (const {label, href} of entries) {
+        const link = slot('a', 'history-link', label);
+        link.href = href;
+        link.onclick = () => pop.hidePopover();
+        pop.append(link);
+      }
+    }
+    function position() {
+      const rect = button.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(rect.left, innerWidth - pop.offsetWidth - 8)) + 'px';
+      pop.style.top = (rect.bottom + 5) + 'px';
+    }
+    pop.addEventListener('beforetoggle', event => {
+      const open = event.newState === 'open';
+      button.setAttribute('aria-expanded', open);
+      if (!open) return;
+      pop.replaceChildren();
+      section('Разделы', parents);
+      section('Недавние страницы', visits.slice(1).filter(item =>
+        !parents.some(parent => new URL(parent.href, location.href).href === location.origin + item.href)));
+      if (!pop.childElementCount) pop.append(slot('p', 'history-empty', 'Вы пока не открывали другие страницы.'));
+    });
+    pop.addEventListener('toggle', event => {
+      if (event.newState === 'open') {
+        position();
+        pop.scrollTop = 0;
+        window.addEventListener('resize', position);
+        pop.querySelector('a')?.focus({preventScroll:true});
+      } else window.removeEventListener('resize', position);
+    });
+    pop.addEventListener('keydown', event => {
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      const links = [...pop.querySelectorAll('a')];
+      const index = links.indexOf(document.activeElement);
+      const next = {Home:0, End:links.length - 1, ArrowDown:index + 1, ArrowUp:index - 1};
+      event.preventDefault();
+      links[(next[event.key] + links.length) % links.length]?.focus();
+    });
+    return box;
+  }
+
+  ui.breadcrumb = (container, items) => {
+    remember(items.at(-1).label);
+    const nav = slot('nav', 'breadcrumb');
+    nav.setAttribute('aria-label', 'Навигационная цепочка');
+    const list = slot('ol', 'breadcrumb-list');
+    for (const [index, item] of items.entries()) {
+      if (index) {
+        const arrow = slot('li', 'breadcrumb-separator');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.append(lucide.icon('chevron-right'));
+        list.append(arrow);
+      }
+      const li = slot('li', 'breadcrumb-item');
+      const current = index === items.length - 1;
+      const link = slot(current ? 'span' : 'a', current ? 'breadcrumb-page' : 'breadcrumb-link', item.label);
+      if (current) link.setAttribute('aria-current', 'page');
+      else link.href = item.href;
+      link.title = item.label;
+      li.append(link);
+      list.append(li);
+    }
+    nav.append(list, historyMenu(items.slice(0, -1)));
+    container.replaceChildren(nav);
+  };
+  ui.homeHistory = () => {
+    remember('Главная');
+    return historyMenu([]);
+  };
 })();

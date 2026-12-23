@@ -78,8 +78,30 @@
     return n;
   };
   const hint = text => element('p','hint',text);
+  function toolGroup(label) {
+    const group = element('div','ed-tools');
+    group.dataset.slot = 'button-group';
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label', label);
+    return group;
+  }
+  function countBadge(value, variant = 'secondary') {
+    const count = element('span','ed-count',value);
+    Object.assign(count.dataset, {slot:'badge', variant});
+    return count;
+  }
+  async function confirmRemoval(title, remove) {
+    if (await ImperialUI.confirm({
+      title, text: 'Изменение появится на сайте после сохранения страницы.',
+      type: 'danger', confirm: 'Удалить', cancel: 'Отмена',
+    })) remove();
+  }
   function button(symbol, title, action, onlyIcon = false) {
-    const b = element('button', onlyIcon ? 'icon' : 'btn');
+    const b = element('button');
+    Object.assign(b.dataset, {
+      slot: 'button', variant: symbol === 'trash-2' ? 'destructive' : 'outline',
+      size: onlyIcon ? 'icon-sm' : 'sm',
+    });
     b.type = 'button';
     b.title = title;
     b.setAttribute('aria-label', title);
@@ -104,6 +126,7 @@
   }
   function input(title, value, onEdit, type='text') {
     const n = element(type==='area' ? 'textarea' : 'input');
+    n.dataset.slot = n.localName;
     if (type !== 'area') n.type = type;
     else n.rows = Math.max(1, Math.min(7, Math.ceil((value || '').length / 64)));
     n.value = value ?? '';
@@ -150,7 +173,7 @@
 
   function richText(target, title) {
     const group = element('div','ed-rich');
-    const bar = element('div','ed-tools');
+    const bar = toolGroup('Формат текста');
     const box = element('div','ed-copy');
     box.setAttribute('role','textbox');
     box.setAttribute('aria-label',title);
@@ -192,36 +215,41 @@
         if (!range || !box.contains(range.commonAncestorContainer)) return;
         const anchor = range.startContainer.parentElement?.closest('[data-link]');
         if (!anchor && !selection.toString()) {
-          notice('Выделите фразу для ссылки');
+          notice('Выделите фразу для ссылки', 'danger');
           return;
         }
-        const dialog = document.querySelector('dialog');
-        dialog.innerHTML = `<form class="stack"><h2 id="modal-heading">Ссылка</h2>
-          <label>Адрес ссылки<input name="url" required placeholder="https://"></label>
-          <div class="actions">
-            ${anchor?'<button type="button" class="btn danger" data-remove>Убрать ссылку</button>':''}
-            <button type="button" class="btn" data-cancel>Отмена</button>
-            <button type="submit" class="btn primary">Применить</button>
+        const dialog = document.querySelector('#account-dialog');
+        dialog.innerHTML = `<form novalidate>
+          <div class="stack">
+            <h2 data-slot="dialog-title" id="modal-heading">Ссылка</h2>
+            <label>Адрес ссылки<input data-slot="input" name="url" required placeholder="https://"></label>
+          </div>
+          <div class="error" hidden></div>
+          <div class="actions" data-slot="dialog-footer">
+            ${anchor ? `<button type="button" ${buttonAttrs('destructive')} data-remove>Убрать ссылку</button>` : ''}
+            <button type="button" ${buttonAttrs()} data-cancel>Отмена</button>
+            <button type="submit" ${buttonAttrs('default')}>Применить</button>
           </div></form>`;
         const address = dialog.querySelector('input');
+        const errorBox = dialog.querySelector('.error');
         address.value = anchor?.dataset.link || '';
-        address.oninput = () => address.setCustomValidity('');
+        address.oninput = () => { errorBox.hidden = true; };
         const finish = () => {
           dialog.close();
           box.dispatchEvent(new Event('input',{bubbles:true}));
           box.focus();
         };
         dialog.querySelector('[data-cancel]').onclick = () => dialog.close();
-        if (anchor) dialog.querySelector('[data-remove]').onclick = () => {
+        if (anchor) dialog.querySelector('[data-remove]').onclick = () => confirmRemoval('Убрать ссылку?', () => {
           anchor.replaceWith(...anchor.childNodes);
           finish();
-        };
+        });
         dialog.querySelector('form').onsubmit = e => {
           e.preventDefault();
           const url = address.value.trim();
           if (!/^(?:https?:\/\/[^\s/]+|(?:\.\.\/|\/)?(?:pages\/)?[\w-]+\.html|#)/i.test(url)) {
-            address.setCustomValidity('Укажите адрес страницы или ссылку HTTPS.');
-            address.reportValidity();
+            showError(errorBox, 'Неверный адрес', new Error('Укажите адрес страницы или ссылку HTTPS.'));
+            address.focus();
             return;
           }
           const span = anchor || element('span','ed-link-text');
@@ -279,33 +307,33 @@
   window.renderArticle = page => {
     const slug = encodeURIComponent(page.slug);
     const path = page.slug==='index' ? '/' : '/pages/' + slug + '.html';
-    actions.innerHTML = '<a class="btn" href="#pages">' + icon('arrow-left') + 'Материалы</a>' + save;
+    actions.innerHTML = `<a ${buttonAttrs()} href="#pages">${icon('arrow-left')}Материалы</a>${save}`;
     view.innerHTML = `<form id="editor" class="article-editor">
       <div class="ed-top panel">
         <label class="ed-field">${page.slug==='index'?'Название сайта':'Название в меню'}
-          <input name="title" value="${esc(page.title)}" maxlength="${page.slug==='index'?100:200}" required>
+          <input data-slot="input" name="title" value="${esc(page.title)}" maxlength="${page.slug==='index'?100:200}" required>
         </label>
         <div class="ed-row ed-space">
-          <div class="ed-tabs" role="group" aria-label="Режим редактора">
-            <button type="button" data-mode="text">${icon('pencil')}Редактор</button>
-            <button type="button" data-mode="preview">${icon('eye')}Просмотр</button>
-            <button type="button" data-mode="html">${icon('code')}HTML</button>
+          <div class="ed-tabs" data-slot="button-group" role="group" aria-label="Режим редактора">
+            <button type="button" ${buttonAttrs('outline', 'sm')} data-mode="text">${icon('pencil')}Редактор</button>
+            <button type="button" ${buttonAttrs('outline', 'sm')} data-mode="preview">${icon('eye')}Просмотр</button>
+            <button type="button" ${buttonAttrs('outline', 'sm')} data-mode="html">${icon('code')}HTML</button>
           </div>
-          <a class="text-link" href="${path}" target="_blank" rel="noopener">На сайте ${icon('external-link')}</a>
+          <a ${buttonAttrs('link', 'sm')} href="${path}" target="_blank" rel="noopener">На сайте ${icon('external-link')}</a>
         </div>
-        ${page.slug==='certificate' ? '<a class="text-link" href="#catalog/certificate">Изменить данные сертификата</a>' : ''}
+        ${page.slug==='certificate' ? `<a ${buttonAttrs('link', 'sm')} href="#catalog/certificate">Изменить данные сертификата</a>` : ''}
       </div>
-      <p class="error" role="alert"></p>
+      <div class="error" hidden></div>
       <div id="fragments">
         <div class="ed-outline panel"></div>
         <div class="ed-active panel"></div>
       </div>
       <div class="ed-preview panel" hidden></div>
       <label id="source" class="panel ed-field" hidden>HTML страницы
-        <textarea name="html" class="code" maxlength="500000" spellcheck="false"></textarea>
+        <textarea data-slot="textarea" name="html" class="code" maxlength="500000" spellcheck="false"></textarea>
       </label>
       <div class="ed-row ed-foot">
-        <button type="submit" class="btn primary">${icon('save')}Сохранить</button>
+        <button type="submit" ${buttonAttrs('default')}>${icon('save')}Сохранить</button>
       </div>
     </form>`;
     const form = view.querySelector('#editor');
@@ -334,13 +362,13 @@
       source.dispatchEvent(new Event('input',{bubbles:true}));
       draw();
     }
-    function reorder(list, i, move, remove, min=1) {
-      const strip = element('div','ed-tools');
+    function reorder(list, i, move, remove, min=1, title='Удалить элемент?') {
+      const strip = toolGroup('Действия с элементом');
       const up = button('chevron-up','Переместить выше',()=>move(i-1),true);
       up.disabled = i===0;
       const down = button('chevron-down','Переместить ниже',()=>move(i+1),true);
       down.disabled = i===list.length-1;
-      const del = button('trash-2','Удалить',remove,true);
+      const del = button('trash-2','Удалить',()=>confirmRemoval(title, remove),true);
       del.disabled = list.length<=min;
       del.classList.add('ed-danger');
       strip.append(up,down,del);
@@ -438,7 +466,7 @@
         const cards = all(q,'.quiz-chip');
         const options = Object.fromEntries(bins.map(b=>[b.dataset.bin,plain(b)]));
         bins.forEach((n,i)=>{
-          const del = button('trash-2','Удалить группу',()=>mutate(()=>n.remove()),true);
+          const del = button('trash-2','Удалить группу',()=>confirmRemoval('Удалить группу?',()=>mutate(()=>n.remove())),true);
           del.disabled = bins.length<=2 || cards.some(c=>c.dataset.bin===n.dataset.bin);
           if (del.disabled) del.title = 'Оставьте две группы. Перед удалением перенесите карточки в другие группы.';
           const name = textField(n,'Группа '+(i+1));
@@ -602,7 +630,7 @@
           else getSelection().selectAllChildren(first);
         }
       });
-      const heading = row(element('h2','',title),element('span','ed-count',items.length));
+      const heading = row(element('h2','',title),countBadge(items.length));
       const nav = element('div','ed-menu');
       const picker = element('div','ed-stack ed-insert');
       picker.append(choose,add);
@@ -615,7 +643,7 @@
       items.forEach((n,i)=>{
         const btn = element('button','ed-item');
         btn.type='button';
-        btn.dataset.index=i;
+        Object.assign(btn.dataset, {slot:'button', variant:'ghost', size:'sm', index:i});
         if (selected===i) btn.setAttribute('aria-current','true');
         const text = element('span','ed-description');
         text.append(element('small','',caption(n)),element('span','ed-summary',summary(n)));
@@ -644,15 +672,13 @@
           const controls = reorder(items,selected,j=>mutate(()=>{
             if (j<selected) items[j].before(current); else items[j].after(current);
             selected=j;
-          }),()=>{
-            if (confirm(quiz?'Удалить вопрос?':'Удалить блок?')) mutate(()=>current.remove());
-          });
+          }),()=>mutate(()=>current.remove()),1,quiz?'Удалить вопрос?':'Удалить блок?');
           const copy = button('copy',quiz?'Дублировать вопрос':'Дублировать блок',()=>mutate(()=>{
             current.after(current.cloneNode(true));
             selected++;
           }),true);
           controls.prepend(copy);
-          const title = row(element('span','ed-count',selected+1),element('h2','',caption(current)));
+          const title = row(countBadge(selected+1,'default'),element('h2','',caption(current)));
           const head = row(title,controls);
           head.classList.add('ed-space','ed-heading');
           active.append(head);

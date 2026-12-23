@@ -79,6 +79,9 @@
       }
       const buttons = document.createElement('div');
       buttons.className = 'game-choices';
+      buttons.dataset.slot = 'toggle-group';
+      buttons.setAttribute('role', 'group');
+      buttons.setAttribute('aria-label', prompt);
       const status = document.createElement('small');
       status.setAttribute('aria-live', 'polite');
       group.append(buttons, status);
@@ -91,6 +94,7 @@
       options.forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
+        Object.assign(btn.dataset, { slot: 'toggle', variant: 'outline', size: 'default' });
         btn.textContent = item.label;
         item.btn = btn;
         buttons.append(btn);

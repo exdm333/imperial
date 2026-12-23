@@ -8,14 +8,16 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/panel/ui.css">
   <script src="/panel/ui.js"></script>
+  <link rel="stylesheet" href="/panel/feedback.css">
   <link rel="stylesheet" href="/panel/login.css">
   <script defer src="/panel/lucide.min.js"></script>
+  <script defer src="/panel/feedback.js"></script>
   <script defer src="/panel/login.js"></script>
 </head>
 <body>
   <header>
     <strong>{{logo}}</strong>
-    <button type="button" data-theme-toggle aria-label="Сменить тему">
+    <button type="button" data-slot="button" data-variant="ghost" data-size="icon" data-theme-toggle aria-label="Сменить тему">
       <i data-lucide="sun" class="icon-sun"></i><i data-lucide="moon" class="icon-moon"></i>
     </button>
   </header>
@@ -26,17 +28,17 @@
         <h2>{{login_heading}}</h2>
         <p>{{login_hint}}</p>
         <label for="login">Логин</label>
-        <input id="login" name="login" placeholder="Ваш логин" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <input data-slot="input" id="login" name="login" placeholder="Ваш логин" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false">
         <label for="password">Пароль</label>
         <div class="field">
-          <input id="password" name="password" type="password" placeholder="Ваш пароль" required maxlength="256" autocomplete="current-password">
-          <button id="toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><i data-lucide="eye"></i></button>
+          <input data-slot="input" id="password" name="password" type="password" placeholder="Ваш пароль" required maxlength="256" autocomplete="current-password">
+          <button id="toggle" data-slot="button" data-size="icon-sm" data-variant="ghost" type="button" aria-label="Показать пароль" aria-pressed="false"><i data-lucide="eye"></i></button>
         </div>
         <div role="alert" hidden></div>
-        <button class="submit" type="submit">{{login_button}}<i data-lucide="arrow-right"></i></button>
+        <button class="submit" data-slot="button" data-size="lg" type="submit">{{login_button}}<i data-lucide="arrow-right" data-icon="inline-end"></i></button>
         <noscript>Для входа включите JavaScript.</noscript>
       </form>
-      <div class="info"><i data-lucide="shield-check"></i><span>Для защиты аккаунта мы сохраняем IP-адрес, данные устройства, время входа и последней активности.</span></div>
+      <div class="info" data-slot="alert"><i data-lucide="shield-check"></i><div data-slot="alert-title">Данные входа</div><div data-slot="alert-description">Мы сохраняем IP-адрес, устройство, время входа и последней активности.</div></div>
     </div>
   </main>
 </body>

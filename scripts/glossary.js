@@ -82,19 +82,19 @@
         <kbd class="find-kbd">Ctrl F</kbd>
       </label>
       <div class="find-nav">
-        <button class="find-btn" type="button" data-clear aria-label="Сбросить фильтр">${I.icon('x')}</button>
+        <button class="find-btn" data-slot="button" data-variant="ghost" data-size="icon-sm" type="button" data-clear aria-label="Сбросить фильтр">${I.icon('x')}</button>
       </div>
     </div>
-    <nav class="glossary-abc" aria-label="Алфавитный указатель">
-      <button type="button" class="glossary-abc-all" data-letter="" aria-pressed="true">Все</button>
-      ${abc.map(l => `<button type="button" data-letter="${l}" aria-pressed="false"${letters.includes(l) ? '' : ' disabled'}${l === LATIN ? ' class="glossary-abc-wide"' : ''}>${l}</button>`).join('')}
+    <nav class="glossary-abc" data-slot="toggle-group" role="group" aria-label="Алфавитный указатель">
+      <button type="button" class="glossary-abc-all" data-slot="toggle" data-variant="outline" data-size="sm" data-letter="" aria-pressed="true">Все</button>
+      ${abc.map(l => `<button type="button" data-slot="toggle" data-variant="outline" data-size="sm" data-letter="${l}" aria-pressed="false"${letters.includes(l) ? '' : ' disabled'}${l === LATIN ? ' class="glossary-abc-wide"' : ''}>${l}</button>`).join('')}
     </nav>`;
 
   const empty = document.createElement('div');
   empty.className = 'glossary-empty';
   empty.hidden = true;
   empty.innerHTML = `${I.icon('search')}<p>В словаре такого пока нет.</p>
-    <button class="btn btn--ghost" type="button" data-search-all>Поискать во всех уроках</button>`;
+    <button class="btn btn--ghost" data-slot="button" data-variant="outline" data-size="default" type="button" data-search-all>Поискать во всех уроках</button>`;
 
   source.before(tools);
   source.replaceWith(groupsEl);

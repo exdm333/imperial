@@ -36,16 +36,15 @@
 .search-field { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 18px; border-bottom: 1px solid var(--line); }
 .search-field svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--accent); }
 .search-input {
-  flex: 1; min-width: 0; height: 60px; border: none; outline: none; background: none;
-  color: var(--text); font: inherit; font-size: 17px; /* ≥16px — iPhone не увеличивает страницу */
+  flex: 1; min-width: 0; height: 48px; border: none; outline: none; background: none;
+  color: var(--text); font: inherit; font-size: 16px; /* ≥16px — iPhone не увеличивает страницу */
 }
 .search-input::placeholder { color: var(--muted); }
 .search-input::-webkit-search-cancel-button { display: none; }
-.search-close { min-height: 40px; padding: 0 10px; border: none; border-radius: 8px; background: none; color: var(--muted); font-size: 14px; cursor: pointer; }
 
 /* «Где искать»: везде / модуль / справочник — лента листается вбок */
-.search-scopes {
-  display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none;
+.search-scopes[data-slot=toggle-group] {
+  display: flex; border-radius:0; background:transparent; gap: 6px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none;
   border-bottom: 1px solid var(--line);
 }
 .search-scopes::-webkit-scrollbar { display: none; }
@@ -55,14 +54,13 @@
   color: var(--text-soft); font-size: 13px; font-weight: 550; white-space: nowrap; cursor: pointer;
   transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
 }
-.search-scope[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
+.search-scope[aria-pressed="true"] { border-color: var(--input); background: var(--surface-2); color: var(--text); }
 /* Точка — раздел, в котором вы сейчас */
 .search-scope.is-here { padding-left: 24px; }
 .search-scope.is-here::before {
   content: ""; position: absolute; left: 11px; top: 50%; width: 6px; height: 6px; margin-top: -3px;
   border-radius: 50%; background: var(--accent);
 }
-.search-scope.is-here[aria-pressed="true"]::before { background: var(--on-gold); }
 .search-scope:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .search-results { 
@@ -120,17 +118,8 @@
 .find.is-empty .find-row { animation: shake .4s var(--ease-out); }
 .find.is-active .find-kbd { display: none; }
 
-.find-nav { display: none; gap: 4px; }
+.find-nav[data-slot=button-group] { display:none; }
 .find.is-active .find-nav { display: flex; animation: find-in .3s var(--ease-out); }
-.find-btn {
-  width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--accent); font-size: 17px; cursor: pointer;
-  transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
-}
-.find-btn:active:not(:disabled) { transform: scale(.9); }
-.find-btn:disabled { opacity: .35; cursor: default; }
-.find-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-
 .find-more {
   display: none; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 8px 16px;
   border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
@@ -149,7 +138,6 @@
 @keyframes find-pulse { from { box-shadow: 0 0 0 7px color-mix(in srgb, var(--gold) 45%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
 
 @media (hover: hover) {
-  .find-btn:not(:disabled):hover { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
   .find-link:hover { text-decoration-color: currentColor; }
 }
 @media (hover: none), (max-width: 640px) {
@@ -161,7 +149,6 @@
   .find-field { gap: 8px; padding-left: 8px; }
   .find-count { font-size: 12px; }
   .find-nav { gap: 2px; }
-  .find-btn { width: 32px; height: 32px; font-size: 15px; }
 }
 @media print {
   .find { display: none !important; }

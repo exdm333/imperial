@@ -8,41 +8,44 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/panel/ui.css">
   <script src="/panel/ui.js"></script>
+  <link rel="stylesheet" href="/panel/feedback.css">
   <link rel="stylesheet" href="/panel/admin.css">
   <link rel="stylesheet" href="/panel/editor.css">
   <script defer src="/panel/lucide.min.js"></script>
+  <script defer src="/panel/feedback.js"></script>
   <script defer src="/scripts/session.js"></script>
   <script defer src="/panel/editor.js"></script>
   <script defer src="/panel/admin.js"></script>
 </head>
 <body>
-  <aside id="sidebar">
-    <button class="icon" id="close-nav" aria-label="Закрыть меню"><i data-lucide="x"></i></button>
+  <aside id="sidebar" data-slot="sidebar">
+    <button data-slot="button" data-variant="ghost" data-size="icon" id="close-nav" aria-label="Закрыть меню"><i data-lucide="x"></i></button>
     <a class="brand" href="#overview" aria-label="Обзор">
       <strong id="brand"></strong>
       <strong id="monogram" aria-hidden="true"></strong>
     </a>
-    <nav aria-label="Управление">
+    <nav data-slot="sidebar-menu" aria-label="Управление">
       <small>Управление</small>
-      <a href="#overview" title="Обзор"><i data-lucide="layout-dashboard"></i><span>Обзор</span></a>
-      <a href="#users" title="Пользователи"><i data-lucide="users"></i><span>Пользователи</span></a>
-      <a href="#sessions" title="Сессии"><i data-lucide="monitor-smartphone"></i><span>Сессии</span></a>
+      <a data-slot="sidebar-menu-button" href="#overview" title="Обзор"><i data-lucide="layout-dashboard"></i><span>Обзор</span></a>
+      <a data-slot="sidebar-menu-button" href="#users" title="Пользователи"><i data-lucide="users"></i><span>Пользователи</span></a>
+      <a data-slot="sidebar-menu-button" href="#sessions" title="Сессии"><i data-lucide="monitor-smartphone"></i><span>Сессии</span></a>
       <small>Содержание</small>
-      <a href="#pages" title="Материалы"><i data-lucide="book-open"></i><span>Материалы</span></a>
-      <a href="#settings" title="Настройки сайта"><i data-lucide="sliders-horizontal"></i><span>Настройки сайта</span></a>
+      <a data-slot="sidebar-menu-button" href="#pages" title="Материалы"><i data-lucide="book-open"></i><span>Материалы</span></a>
+      <a data-slot="sidebar-menu-button" href="#settings" title="Настройки сайта"><i data-lucide="sliders-horizontal"></i><span>Настройки сайта</span></a>
     </nav>
     <div class="account">
-      <span class="avatar"><i data-lucide="shield-check"></i></span>
+      <span id="admin-avatar"></span>
       <span><strong id="login"></strong><small>Администратор</small></span>
-      <button type="button" class="icon" id="logout" title="Выйти" aria-label="Выйти"><i data-lucide="log-out"></i></button>
+      <button type="button" data-slot="button" data-variant="ghost" data-size="icon" id="logout" title="Выйти" aria-label="Выйти"><i data-lucide="log-out"></i></button>
     </div>
   </aside>
   <button type="button" tabindex="-1" class="backdrop" aria-label="Закрыть меню"></button>
   <div class="top">
-    <button class="icon" id="toggle-nav" aria-controls="sidebar" aria-expanded="true" aria-label="Меню" title="Меню"><i data-lucide="panel-left"></i></button>
-    <strong>Панель управления</strong>
-    <a href="/" class="course" aria-label="На сайт"><span>На сайт</span><i data-lucide="arrow-up-right"></i></a>
-    <button type="button" class="icon" data-theme-toggle title="Сменить тему" aria-label="Сменить тему">
+    <button data-slot="button" data-variant="ghost" data-size="icon" id="toggle-nav" aria-controls="sidebar" aria-expanded="true" aria-label="Меню" title="Меню"><i data-lucide="panel-left"></i></button>
+    <span class="divider" aria-hidden="true"></span>
+    <div id="trail"></div>
+    <a href="/" class="course" data-slot="button" data-variant="ghost" data-size="sm" aria-label="На сайт"><span>На сайт</span><i data-lucide="arrow-up-right"></i></a>
+    <button type="button" data-slot="button" data-variant="ghost" data-size="icon" data-theme-toggle title="Сменить тему" aria-label="Сменить тему">
       <i data-lucide="sun" class="icon-sun"></i><i data-lucide="moon" class="icon-moon"></i>
     </button>
   </div>
@@ -56,8 +59,7 @@
     </header>
     <div id="view"></div>
   </main>
-  <dialog aria-labelledby="modal-heading"></dialog>
-  <div id="notice" role="status" hidden></div>
+  <dialog id="account-dialog" data-slot="dialog-content" aria-labelledby="modal-heading"></dialog>
   <noscript>Для работы панели управления включите JavaScript.</noscript>
 </body>
 </html>

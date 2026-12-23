@@ -43,11 +43,7 @@
 #dashboard { align-items:start; padding-block:28px 48px; }
 .curriculum-head { margin:0 0 15px; }
 .curriculum-head h2 { font-size:20px; letter-spacing:-.035em; }
-.course-switch { display:flex; flex:none; align-items:center; padding:3px; border-radius:var(--radius); background:var(--surface-2); }
-.course-switch button { background:none; border:1px solid transparent; border-radius:var(--radius-sm); font-size:13px; line-height:1.4; font-weight:500; color:var(--muted); padding:4px 12px; }
-.course-switch button:hover { color:var(--text); }
-.course-switch button[aria-pressed=true] { background:var(--card); color:var(--text); box-shadow:0 1px 3px #0001; border-color:var(--input); }
-[data-theme=light] .course-switch button[aria-pressed=true] { border-color:var(--border); }
+.course-switch { flex:none; }
 .module-grid,.course-tests { overflow:hidden; }
 .course-module { border:0; border-radius:0; background:none; margin:0; }
 .course-module+.course-module,.course-tests li+li { border-top:1px solid var(--line); }
@@ -66,7 +62,6 @@
 .module-info small,.module-status,.step-link small { color:var(--muted); font-size:12px; }
 .module-status { margin-left:auto; }
 .module-status svg { display:block; width:14px; height:14px; }
-.current .module-status { color:var(--primary-text); font-weight:520; background:var(--accent-soft); padding:1px 8px; border-radius:6px; }
 .home :is(ul,ol) { list-style:none; }
 .course-module ol { margin:0 18px 14px 44px; }
 .course-module p { font-size:13px; color:var(--muted); padding:0 24px 6px 54px; margin-bottom:2px; }
@@ -80,8 +75,6 @@
 .step-link.current:hover { background:color-mix(in srgb,var(--gold) 14%,transparent); }
 .step-link[data-locked] { color:var(--muted); }
 .course-tests .step-link { padding:17px 20px; border-radius:0; }
-.link-btn { display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:13px; color:var(--muted); background:none; border:0; text-decoration:none; }
-.link-btn:hover { color:var(--text); }
 .hub-actions { margin:14px 0 26px; }
 .hub-actions [data-progress-reset] { margin-left:auto; }
 .hub-actions [data-progress-reset]:hover { color:var(--destructive); }
@@ -109,7 +102,6 @@
 .shift-card a:hover { text-decoration:underline; }
 .tip-text { margin-top:12px; }
 .tip-card { display:flex; gap:6px; align-items:flex-start; }
-.tip-card button.icon-btn { width:25px; height:25px; color:var(--muted); border-radius:var(--radius-sm); }
 
 /* Previously edited home pages may still use the first version's section layout. */
 #dashboard:has(.paths) { display:block; }
@@ -153,7 +145,8 @@
   .course-module p { padding:0 14px 6px; }
   .module-info b { font-size:14px; }
   .module-index { font-size:13px; }
-  .course-switch button { padding:5px 10px; }
+  .course-switch button { padding:4px 8px; }
+  .hub-actions .link-btn { padding-inline:4px; }
   .curriculum-head h2 { font-size:17px; }
   .curriculum-head { gap:6px; }
   .step-link { font-size:13px; gap:8px; padding:10px; }

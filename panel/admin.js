@@ -2,14 +2,13 @@
 
 const $ = selector => document.querySelector(selector);
 const view = $('#view');
-const dialog = $('dialog');
+const dialog = $('#account-dialog');
 const actions = $('#actions');
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const ADMIN = '/api/admin/';
 let pageNumber = 0;
 let modified = false;
 let currentHash = '';
-let noticeTimer;
 
 function esc(text) {
   return String(text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -17,13 +16,15 @@ function esc(text) {
 }
 const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
 const icons = () => lucide.createIcons();
+const buttonAttrs = (variant = 'outline', size = 'default') =>
+  `data-slot="button" data-variant="${variant}" data-size="${size}"`;
 const iconButton = (title, symbol, attr = '') =>
-  `<button type="button" class="icon" title="${title}" aria-label="${title}" ${attr}>${icon(symbol)}</button>`;
-const tag = (text, good) => `<span class="tag${good ? ' good' : ''}">${text}</span>`;
-const empty = text => `<div class="empty">${icon('inbox')}${text}</div>`;
-const refresh = `<button type="button" class="btn" id="refresh">${icon('refresh-cw')}Обновить</button>`;
-const create = `<button type="button" class="btn primary" id="create">${icon('user-plus')}Создать пользователя</button>`;
-const save = `<button class="btn primary" type="submit" form="editor">${icon('save')}Сохранить</button>`;
+  `<button type="button" ${buttonAttrs('ghost', 'icon-sm')} title="${title}" aria-label="${title}" ${attr}>${icon(symbol)}</button>`;
+const tag = (text, good) => `<span data-slot="badge" data-variant="${good ? 'outline' : 'secondary'}">${good ? '<span class="status-dot"></span>' : ''}${text}</span>`;
+const empty = text => `<div data-slot="empty" class="empty"><span data-slot="empty-media">${icon('inbox')}</span><span data-slot="empty-title">${text}</span></div>`;
+const refresh = `<button type="button" ${buttonAttrs()} id="refresh">${icon('refresh-cw')}Обновить</button>`;
+const create = `<button type="button" ${buttonAttrs('default')} id="create">${icon('user-plus')}Создать пользователя</button>`;
+const save = `<button ${buttonAttrs('default')} type="submit" form="editor">${icon('save')}Сохранить</button>`;
 
 function date(iso) {
   if (!iso) return 'Нет данных';
@@ -32,18 +33,44 @@ function date(iso) {
 }
 
 function person(login, admin) {
-  return `<div class="person"><span class="avatar" aria-hidden="true">${esc(login.slice(0, 1).toUpperCase())}</span>
-    <span><b>${esc(login)}</b>${admin ? '<small>Администратор</small>' : ''}</span></div>`;
+  return `<div class="person">${ImperialUI.avatar(login)}
+    <span><b>${esc(login)}</b>${admin ? '<span data-slot="badge" data-variant="secondary">Администратор</span>' : ''}</span></div>`;
 }
 
-function notice(message) {
-  const box = $('#notice');
-  clearTimeout(noticeTimer);
-  box.innerHTML = icon('check-circle') + esc(message);
-  box.hidden = false;
-  icons();
-  noticeTimer = setTimeout(() => { box.hidden = true; }, 3500);
+function notice(title, type = 'success', text = '') {
+  ImperialUI.notify({id: 'admin', title, text, type, duration: type === 'success' ? 3500 : 6000});
 }
+
+function showError(box, title, error) {
+  ImperialUI.alert(box, {title, text: error.message, type: 'danger'});
+  box.hidden = false;
+}
+
+// Surface native field constraints in the form's Alert, including on mobile.
+document.addEventListener('invalid', event => {
+  const field = event.target;
+  const form = field.form;
+  const errorBox = form?.querySelector('.error');
+  if (!errorBox) return;
+  event.preventDefault();
+  if (form.querySelector(':invalid') !== field) return;
+  const label = field.getAttribute('aria-label') || field.labels?.[0]?.firstChild?.textContent.trim();
+  let text = 'Проверьте значение поля.';
+  if (field.validity.valueMissing) text = 'Заполните обязательное поле.';
+  else if (field.name === 'login') text = 'Укажите логин без пробелов.';
+  else if (field.name === 'password') text = 'Укажите пароль длиной от 8 до 256 символов.';
+  else if (field.type === 'number') text = field.min && field.max
+    ? `Введите целое число от ${field.min} до ${field.max}.` : 'Введите целое число.';
+  ImperialUI.alert(errorBox, {type: 'danger', title: label || 'Проверьте данные', text});
+  if (!field.hasAttribute('aria-invalid')) {
+    field.setAttribute('aria-invalid', 'true');
+    field.addEventListener('input', () => {
+      field.removeAttribute('aria-invalid');
+      errorBox.hidden = true;
+    }, {once: true});
+  }
+  field.focus();
+}, true);
 
 async function request(path, method = 'GET', body) {
   const response = await fetch(path, {
@@ -64,11 +91,11 @@ async function request(path, method = 'GET', body) {
   return result;
 }
 
-function modal(title, content, submitLabel, onSubmit, danger = false) {
-  dialog.innerHTML = `<div class="bar dialog-title"><h2 id="modal-heading">${esc(title)}</h2>${iconButton('Закрыть', 'x', 'data-close')}</div>
-    <form>${content}<p role="alert" class="error"></p>
-      ${submitLabel ? `<div class="actions"><button type="button" class="btn" data-close>Отмена</button>
-      <button type="submit" class="btn ${danger ? 'danger' : 'primary'}">${submitLabel}</button></div>` : ''}
+function modal(title, content, submitLabel, onSubmit) {
+  dialog.innerHTML = `<div class="bar dialog-title" data-slot="dialog-header"><h2 data-slot="dialog-title" id="modal-heading">${esc(title)}</h2>${iconButton('Закрыть', 'x', 'data-close')}</div>
+    <form>${content}<div hidden class="error"></div>
+      ${submitLabel ? `<div class="actions" data-slot="dialog-footer"><button type="button" ${buttonAttrs()} data-close>Отмена</button>
+      <button type="submit" ${buttonAttrs('default')}>${submitLabel}</button></div>` : ''}
     </form>`;
   dialog.querySelectorAll('[data-close]').forEach(btn => btn.onclick = () => dialog.close());
   icons();
@@ -76,13 +103,16 @@ function modal(title, content, submitLabel, onSubmit, danger = false) {
   const form = dialog.querySelector('form');
   form.onsubmit = async event => {
     event.preventDefault();
+    if (!onSubmit || !event.submitter) return;
     event.submitter.disabled = true;
+    const errorBox = form.querySelector('.error');
+    errorBox.hidden = true;
     try {
-      await onSubmit(new FormData(form));
+      if (await onSubmit(new FormData(form)) === false) return;
       dialog.close();
       await render();
     } catch (error) {
-      form.querySelector('.error').textContent = error.message;
+      showError(errorBox, 'Не удалось сохранить данные', error);
     } finally {
       event.submitter.disabled = false;
     }
@@ -93,25 +123,48 @@ function modal(title, content, submitLabel, onSubmit, danger = false) {
 function userForm(user) {
   const edit = Boolean(user);
   modal(edit ? 'Сменить пароль' : 'Создать пользователя', `<div class="stack">
-    ${edit ? person(user.login) : `<label>Логин<input name="login" required maxlength="64" pattern="\\S+" autocomplete="off">
+    ${edit ? person(user.login) : `<label>Логин<input data-slot="input" name="login" required maxlength="64" pattern="\\S+" autocomplete="off">
       <small>Без пробелов, регистр не учитывается</small></label>`}
-    <label>${edit ? 'Новый пароль' : 'Пароль'}<input type="password" name="password" required minlength="8" maxlength="256" autocomplete="new-password">
+    <label>${edit ? 'Новый пароль' : 'Пароль'}<input data-slot="input" type="password" name="password" required minlength="8" maxlength="256" autocomplete="new-password">
       <small>От 8 до 256 символов</small></label>
     ${edit ? '<p class="hint">После смены пароля пользователю придётся авторизоваться заново на всех устройствах.</p>' : ''}
     </div>`, edit ? 'Сохранить пароль' : 'Создать', async fields => {
+    if (edit && !await ImperialUI.confirm({
+      title: 'Сменить пароль?',
+      text: `Пользователь ${user.login} выйдет из системы на всех устройствах.`,
+      confirm: 'Сменить пароль', cancel: 'Отмена', type: 'danger',
+    })) return false;
     await request(ADMIN + (edit ? 'users/' + user.id : 'users'), edit ? 'PATCH' : 'POST', Object.fromEntries(fields));
     notice(edit ? 'Пароль изменён' : 'Пользователь создан');
   });
 }
 
+async function confirmAction(button, options, action, success) {
+  if (!await ImperialUI.confirm({cancel: 'Отмена', type: 'danger', ...options})) return;
+  const errorBox = dialog.querySelector('.error');
+  errorBox.hidden = true;
+  button.disabled = true;
+  try {
+    await action();
+    dialog.close();
+    notice(success);
+    await render();
+  } catch (error) {
+    showError(errorBox, 'Действие не выполнено', error);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function toggleAccess(user) {
   const label = user.active ? 'Отключить доступ' : 'Вернуть доступ';
-  modal(label + '?', person(user.login) + (user.active
-    ? 'Все сессии будут завершены. История входов сохранится.'
-    : 'Пользователь сможет снова войти на сайт.'), label, async () => {
-    await request(ADMIN + 'users/' + user.id, 'PATCH', {active: !user.active});
-    notice(user.active ? 'Доступ отключён' : 'Доступ восстановлен');
-  }, user.active);
+  return confirmAction($('#access'), {
+    title: label + '?',
+    text: user.active ? `Все сессии пользователя ${user.login} будут завершены. История входов сохранится.`
+      : `Пользователь ${user.login} сможет снова войти на сайт.`,
+    type: user.active ? 'danger' : 'info', confirm: label,
+  }, () => request(ADMIN + 'users/' + user.id, 'PATCH', {active: !user.active}),
+  user.active ? 'Доступ отключён' : 'Доступ восстановлен');
 }
 
 function info(rows) {
@@ -129,10 +182,10 @@ function showUser(user) {
     ['Всего сессий', esc(user.session_count)]
   ]) + `<small>Часовой пояс — ${esc(zone)}</small>
     <div class="stack profile-actions">
-      <a class="btn" href="#sessions/${user.id}">${icon('monitor-smartphone')}Все сессии пользователя</a>
+      <a ${buttonAttrs()} href="#sessions/${user.id}">${icon('monitor-smartphone')}Все сессии пользователя</a>
       ${user.is_admin ? '<p class="hint">Данные администратора задаются в .env на сервере.</p>' :
-        `<button class="btn" id="password" type="button">${icon('key-round')}Сменить пароль</button>
-         <button class="btn" id="access" type="button">${user.active ? icon('user-x') + 'Отключить доступ' : icon('user-check') + 'Вернуть доступ'}</button>`}
+        `<button ${buttonAttrs()} id="password" type="button">${icon('key-round')}Сменить пароль</button>
+         <button ${buttonAttrs(user.active ? 'destructive' : 'outline')} id="access" type="button">${user.active ? icon('user-x') + 'Отключить доступ' : icon('user-check') + 'Вернуть доступ'}</button>`}
     </div>`);
   if (!user.is_admin) {
     $('#password').onclick = () => userForm(user);
@@ -153,25 +206,24 @@ function showSession(s) {
     ['Часовой пояс', esc(zone)],
     ['User-Agent', `<small>${esc(s.user_agent)}</small>`]
   ]) + `<div class="stack profile-actions">
-    <a class="btn" href="#sessions/${s.user_id}">${icon('history')}Все сессии пользователя</a>
-    ${s.active ? `<button class="btn danger" id="revoke" type="button">${icon('log-out')}Завершить сессию</button>` : ''}
+    <a ${buttonAttrs()} href="#sessions/${s.user_id}">${icon('history')}Все сессии пользователя</a>
+    ${s.active ? `<button ${buttonAttrs('destructive')} id="revoke" type="button">${icon('log-out')}Завершить сессию</button>` : ''}
     </div>`);
   dialog.querySelector('a').onclick = () => dialog.close();
-  if (s.active) $('#revoke').onclick = () => modal('Завершить сессию?',
-    `На устройстве ${esc(s.device)} пользователю ${esc(s.login)} потребуется войти заново.`,
-    'Завершить', async () => {
-      await request(ADMIN + 'sessions/' + encodeURIComponent(s.id) + '/revoke', 'POST');
-      notice('Сессия завершена');
-    }, true);
+  if (s.active) $('#revoke').onclick = () => confirmAction($('#revoke'), {
+    title: 'Завершить сессию?', confirm: 'Завершить',
+    text: `На устройстве ${s.device} пользователю ${s.login} потребуется войти заново.`,
+  }, () => request(ADMIN + 'sessions/' + encodeURIComponent(s.id) + '/revoke', 'POST'),
+  'Сессия завершена');
 }
 
 function table(container, headers, rows, cells, open) {
   if (!rows.length) {
     container.innerHTML = empty('Нет записей');
   } else {
-    container.innerHTML = `<table><thead><tr>${headers.map(h => `<th scope="col">${h}</th>`).join('')}<th></th></tr></thead>
-      <tbody>${rows.map((entry, index) => `<tr data-row="${index}">
-        ${cells(entry).map((cell, i) => `<td data-label="${headers[i]}">${cell}</td>`).join('')}
+    container.innerHTML = `<table data-slot="table"><thead data-slot="table-header"><tr>${headers.map(h => `<th scope="col">${h}</th>`).join('')}<th></th></tr></thead>
+      <tbody data-slot="table-body">${rows.map((entry, index) => `<tr data-slot="table-row" data-row="${index}">
+        ${cells(entry).map((cell, i) => `<td data-slot="table-cell" data-label="${headers[i]}">${cell}</td>`).join('')}
         <td>${iconButton('Подробнее', 'chevron-right')}</td></tr>`).join('')}</tbody></table>`;
   }
   container.onclick = event => {
@@ -215,9 +267,9 @@ function activityChart(data) {
   const labels = Array.from({length:7}, (_, i) => Math.round(i * (daysCount - 1) / 6));
   const diff = data[metric] - data['previous_' + metric];
   box.innerHTML = `<div class="bar"><h2>Активность</h2>
-      <div class="switch" aria-label="Метрика" role="group">
-        <button data-metric="logins" aria-pressed="${metric === 'logins'}">Входы</button>
-        <button data-metric="users" aria-pressed="${metric === 'users'}">Пользователи</button>
+      <div data-slot="button-group" aria-label="Метрика" role="group">
+        <button type="button" ${buttonAttrs('outline','sm')} data-metric="logins" aria-pressed="${metric === 'logins'}">Входы</button>
+        <button type="button" ${buttonAttrs('outline','sm')} data-metric="users" aria-pressed="${metric === 'users'}">Пользователи</button>
       </div>
     </div>
     <div class="chart-total"><strong>${displayNumber(data[metric])}</strong>
@@ -296,7 +348,7 @@ function deviceChart({devices, logins}) {
         <svg viewBox="0 0 120 120" aria-hidden="true">${arcs.join('')}</svg>
         <div><strong></strong><small></small></div>
       </div>
-      <div class="legend">${devices.map(({label,count},i) => `<button type="button" data-device="${i}">
+      <div class="legend">${devices.map(({label,count},i) => `<button type="button" ${buttonAttrs('ghost','sm')} data-device="${i}">
         <span style="background:var(--series${i})"></span>${esc(label)}<b>${displayNumber(count)}</b></button>`).join('')}
       </div>
     </div>`;
@@ -324,7 +376,7 @@ function overview(stats) {
     ['Сессии', stats.sessions, 'history', 'За всё время']
   ];
   view.innerHTML = `<section aria-label="Статистика" class="metrics">
-    ${metrics.map(([label, count, symbol, note]) => `<div class="metric panel">
+    ${metrics.map(([label, count, symbol, note]) => `<div class="metric panel" data-slot="card">
       <div class="row">${label}${icon(symbol)}</div>
       <strong>${displayNumber(count)}</strong><small>${esc(note)}</small></div>`).join('')}
     </section>
@@ -335,15 +387,15 @@ function overview(stats) {
       </select>
     </div>
     <div id="charts"></div>
-    <section class="panel"><div class="bar"><div><h2>Последние входы</h2><small>Часовой пояс — ${esc(zone)}</small></div>
-      <a href="#sessions" class="text-link">Все сессии ${icon('arrow-right')}</a></div>
+    <section data-slot="card" class="panel"><div class="bar" data-slot="card-header"><div><h2>Последние входы</h2><small>Часовой пояс — ${esc(zone)}</small></div>
+      <a href="#sessions" ${buttonAttrs('link','sm')}>Все сессии ${icon('arrow-right')}</a></div>
       <div id="records"></div></section>`;
   const period = $('#period');
   function draw(data) {
     const {daily,logins} = data;
     $('#dates').textContent = `${dayLabel(daily[0].date)} – ${dayLabel(daily.at(-1).date)} · UTC`;
-    $('#charts').innerHTML = logins ? '<div class="plots"><section id="activity" class="panel"></section><section id="devices" class="panel"></section></div>'
-      : `<div class="panel">${empty('В этот период входов не было')}</div>`;
+    $('#charts').innerHTML = logins ? '<div class="plots"><section id="activity" data-slot="card" class="panel"></section><section id="devices" data-slot="card" class="panel"></section></div>'
+      : `<div data-slot="card" class="panel">${empty('В этот период входов не было')}</div>`;
     if (logins) {
       activityChart(data);
       deviceChart(data);
@@ -359,15 +411,15 @@ function overview(stats) {
       draw(result.analytics);
     } catch (error) {
       period.value = days;
-      if (period.isConnected) modal('Не удалось обновить графики', esc(error.message));
+      if (period.isConnected) notice('Не удалось обновить графики', 'danger', error.message);
     } finally { period.disabled = false; }
   };
   if (stats.analytics) draw(stats.analytics);
   sessionsTable(stats.recent);
 }
 function users(list) {
-  view.innerHTML = `<section class="panel"><div class="bar">
-    <label class="search">${icon('search')}<input type="search" placeholder="Поиск по логину" aria-label="Поиск по логину"></label>
+  view.innerHTML = `<section data-slot="card" class="panel"><div class="bar">
+    <label class="search">${icon('search')}<input data-slot="input" type="search" placeholder="Поиск по логину" aria-label="Поиск по логину"></label>
     <small>Часовой пояс — ${esc(zone)}</small></div><div id="records"></div></section>`;
   function show(query) {
     table($('#records'), ['Логин', 'Доступ', 'Вход', 'Активность', 'Сессий'],
@@ -383,15 +435,15 @@ function users(list) {
 function sessions(list, data, filter, start) {
   const base = '#sessions' + (filter ? '/' + filter : '');
   const next = start + data.items.length;
-  view.innerHTML = `<section class="panel"><div class="bar">
+  view.innerHTML = `<section data-slot="card" class="panel"><div class="bar">
     <select aria-label="Пользователь" id="filter"><option value="">Все пользователи</option>
       ${list.map(u => `<option value="${u.id}" ${String(u.id) === filter ? 'selected' : ''}>${esc(u.login)}</option>`).join('')}
     </select><small>Часовой пояс — ${esc(zone)}</small>
     </div><div id="records"></div><div class="bar bottom">
       <span class="hint">${data.total ? `${start + 1}–${next} из ${data.total}` : 'Сессий пока нет'}</span>
-      <div class="actions">
-      ${start ? `<a class="btn" href="${base}?offset=${Math.max(start - 50, 0)}">${icon('chevron-left')}Назад</a>` : ''}
-      ${next < data.total ? `<a class="btn" href="${base}?offset=${next}">Далее${icon('chevron-right')}</a>` : ''}
+      <div data-slot="button-group" role="group" aria-label="Страницы сессий">
+      ${start ? `<a ${buttonAttrs()} href="${base}?offset=${Math.max(start - 50, 0)}">${icon('chevron-left')}Назад</a>` : ''}
+      ${next < data.total ? `<a ${buttonAttrs()} href="${base}?offset=${next}">Далее${icon('chevron-right')}</a>` : ''}
       </div></div></section>`;
   $('#filter').onchange = e => { location.hash = 'sessions' + (e.target.value ? '/' + e.target.value : ''); };
   sessionsTable(data.items);
@@ -399,8 +451,8 @@ function sessions(list, data, filter, start) {
 
 function pages(list) {
   const groups = [...new Set(list.map(p => p.group))];
-  view.innerHTML = `<section class="panel"><div class="bar">
-    <label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию" aria-label="Поиск по названию"></label>
+  view.innerHTML = `<section data-slot="card" class="panel"><div class="bar">
+    <label class="search">${icon('search')}<input data-slot="input" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию"></label>
     <select aria-label="Раздел" id="group"><option value="">Все разделы</option>
       ${groups.map(group => `<option>${esc(group)}</option>`).join('')}</select>
     </div><div id="records"></div></section>`;
@@ -409,8 +461,8 @@ function pages(list) {
     const group = $('#group').value;
     const matches = list.filter(p => (!group || p.group === group) &&
       (p.title.toLowerCase().includes(query) || p.slug.includes(query)));
-    $('#records').innerHTML = matches.map(p => `<a class="material" href="#pages/${encodeURIComponent(p.slug)}">
-      ${icon('file-text')}<b>${esc(p.title)}</b><small>${esc(p.group)}</small>${icon('pencil')}</a>`).join('') || empty('Нет подходящих страниц');
+    $('#records').innerHTML = matches.map(p => `<a class="material" data-slot="item" href="#pages/${encodeURIComponent(p.slug)}">
+      ${icon('file-text')}<b>${esc(p.title)}</b><span data-slot="badge" data-variant="secondary">${esc(p.group)}</span>${icon('pencil')}</a>`).join('') || empty('Нет подходящих страниц');
     icons();
   }
   $('.search input').oninput = show;
@@ -425,7 +477,7 @@ function bindEditor(resource, version, values) {
     event.preventDefault();
     const errorBox = form.querySelector('.error');
     const saveButton = $('[form=editor]');
-    errorBox.textContent = '';
+    errorBox.hidden = true;
     saveButton.disabled = true;
     const currentPage = pageNumber;
     try {
@@ -444,7 +496,7 @@ function bindEditor(resource, version, values) {
       notice('Изменения сохранены');
       await render();
     } catch (error) {
-      errorBox.textContent = error.message;
+      showError(errorBox, 'Не удалось сохранить изменения', error);
       errorBox.scrollIntoView({block: 'center'});
     } finally {
       saveButton.disabled = false;
@@ -454,41 +506,41 @@ function bindEditor(resource, version, values) {
 }
 
 function settings(s) {
-  actions.innerHTML = `<a class="btn" href="#catalog">${icon('braces')}Данные сайта</a>${save}`;
+  actions.innerHTML = `<a ${buttonAttrs()} href="#catalog">${icon('braces')}Данные сайта</a>${save}`;
   view.innerHTML = `<form id="editor" class="stack">
-    <p class="error" role="alert"></p>
-    <div class="panel padded stack">
+    <div hidden class="error"></div>
+    <div data-slot="card" class="panel padded stack">
       <h2>О сайте</h2>
       <div class="columns">
-        <label>Название сайта<input name="name" maxlength="100" required></label>
-        <label>Бренд в шапке<input name="brand" maxlength="100" required></label>
+        <label>Название сайта<input data-slot="input" name="name" maxlength="100" required></label>
+        <label>Бренд в шапке<input data-slot="input" name="brand" maxlength="100" required></label>
       </div>
-      <label>Описание на главной<textarea name="description" rows="3" maxlength="500" required></textarea></label>
+      <label>Описание на главной<textarea data-slot="textarea" name="description" rows="3" maxlength="500" required></textarea></label>
     </div>
-    <div class="panel padded stack">
+    <div data-slot="card" class="panel padded stack">
       <h2>Страница входа</h2>
       <div class="columns">
-        <label>Заголовок<input name="login_heading" maxlength="100" required></label>
-        <label>Кнопка входа<input name="login_button" maxlength="100" required></label>
+        <label>Заголовок<input data-slot="input" name="login_heading" maxlength="100" required></label>
+        <label>Кнопка входа<input data-slot="input" name="login_button" maxlength="100" required></label>
       </div>
-      <label>Подсказка сотруднику<textarea name="login_hint" rows="2" maxlength="200" required></textarea></label>
+      <label>Подсказка сотруднику<textarea data-slot="textarea" name="login_hint" rows="2" maxlength="200" required></textarea></label>
     </div>
-    <div class="panel padded stack">
+    <div data-slot="card" class="panel padded stack">
       <h2>Подписи и нижняя часть сайта</h2>
       <div class="columns">
-        <label>Пункт меню модулей<input name="nav_modules" maxlength="100" required></label>
-        <label>Пункт меню справочника<input name="nav_reference" maxlength="100" required></label>
-        <label>Пункт меню инструментов<input name="nav_tools" maxlength="100" required></label>
-        <label>Подпись над текущим занятием<input name="site_badge" maxlength="100" required></label>
-        <label>Поиск на главной<input name="search_label" maxlength="100" required></label>
-        <label>Заголовок прогресса<input name="progress_label" maxlength="100" required></label>
-        <label>Кнопка первого урока<input name="start_label" maxlength="100" required></label>
-        <label>Кнопка продолжения<input name="continue_label" maxlength="100" required></label>
-        <label>Подпись рядом с брендом<input name="footer_note" maxlength="200"></label>
+        <label>Пункт меню модулей<input data-slot="input" name="nav_modules" maxlength="100" required></label>
+        <label>Пункт меню справочника<input data-slot="input" name="nav_reference" maxlength="100" required></label>
+        <label>Пункт меню инструментов<input data-slot="input" name="nav_tools" maxlength="100" required></label>
+        <label>Подпись над текущим занятием<input data-slot="input" name="site_badge" maxlength="100" required></label>
+        <label>Поиск на главной<input data-slot="input" name="search_label" maxlength="100" required></label>
+        <label>Заголовок прогресса<input data-slot="input" name="progress_label" maxlength="100" required></label>
+        <label>Кнопка первого урока<input data-slot="input" name="start_label" maxlength="100" required></label>
+        <label>Кнопка продолжения<input data-slot="input" name="continue_label" maxlength="100" required></label>
+        <label>Подпись рядом с брендом<input data-slot="input" name="footer_note" maxlength="200"></label>
       </div>
-      <label>Описание внизу страницы<textarea name="footer_text" rows="2" maxlength="500"></textarea></label>
+      <label>Описание внизу страницы<textarea data-slot="textarea" name="footer_text" rows="2" maxlength="500"></textarea></label>
     </div>
-    <div class="panel padded stack">
+    <div data-slot="card" class="panel padded stack">
       <h2>Интерфейс</h2>
       <div class="columns">
         <label>Тема по умолчанию<select name="theme"><option value="auto">Системная</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
@@ -499,9 +551,9 @@ function settings(s) {
       </div>
       <label>Скругление углов<span class="row"><input type="range" min="0" max="40" name="radius"><span id="radius"></span></span></label>
       <small>Пример цветов тёмной темы и шрифта</small>
-      <div class="sample"><strong></strong><p></p><span>Начать обучение</span></div>
+      <div class="sample"><strong></strong><p></p><span ${buttonAttrs('default')}>Начать обучение</span></div>
     </div>
-    <a class="panel padded material" href="#catalog">${icon('braces')}<b>Данные сайта</b><small>Курс, график, контакты, уведомления и сертификаты</small>${icon('chevron-right')}</a>
+    <a data-slot="card" class="panel padded material" href="#catalog">${icon('braces')}<b>Данные сайта</b><small>Курс, график, контакты, уведомления и сертификаты</small>${icon('chevron-right')}</a>
   </form>`;
   const form = $('#editor');
   for (const field of form.elements) field.value = s[field.name];
@@ -543,10 +595,10 @@ function catalog({data, version}, initial) {
     certificate:'Сайт подставит имя и баллы сотрудника вместо {name} и {score}.',
     salary:'rate — ставка за полную смену, shiftHours — длительность смены в часах, tax — налог в процентах.'
   };
-  actions.innerHTML = `<a href="#settings" class="btn">${icon('arrow-left')}Настройки сайта</a>${save}`;
-  view.innerHTML = `<form id="editor" class="panel padded stack"><h2>Данные сайта</h2>
+  actions.innerHTML = `<a href="#settings" ${buttonAttrs()}>${icon('arrow-left')}Настройки сайта</a>${save}`;
+  view.innerHTML = `<form id="editor" data-slot="card" class="panel padded stack"><h2>Данные сайта</h2>
     <p class="hint">Редактируйте значения в формате JSON. Сохраняйте названия ключей и идентификаторы страниц slug. Текст самих уроков можно менять в разделе «Материалы».</p>
-    <p class="error" role="alert"></p>
+    <div hidden class="error"></div>
     <label>Раздел<select id="field">${Object.keys(data).map(key =>
       `<option value="${esc(key)}">${esc(sections[key] || key)}</option>`).join('')}</select></label>
     <p id="field-hint" class="hint"></p><label id="json"></label></form>`;
@@ -557,7 +609,7 @@ function catalog({data, version}, initial) {
     const key = select.value;
     $('#field-hint').textContent = hints[key] || '';
     $('#field-hint').hidden = !hints[key];
-    $('#json').innerHTML = `${esc(key)}<textarea class="code" spellcheck="false"></textarea>`;
+    $('#json').innerHTML = `${esc(key)}<textarea data-slot="textarea" class="code" spellcheck="false"></textarea>`;
     const area = $('#json textarea');
     area.value = entries.get(key);
     area.oninput = () => entries.set(key, area.value);
@@ -579,8 +631,25 @@ function catalog({data, version}, initial) {
   });
 }
 
+function leaveEditor(title) {
+  return ImperialUI.confirm({
+    title, text: 'Изменения будут потеряны. Чтобы их сохранить, вернитесь к редактированию.',
+    confirm: 'Не сохранять', cancel: 'Вернуться', type: 'danger',
+  });
+}
+
+function updateTrail(key, tabs, pageTitle, filterLogin) {
+  const items = [];
+  if (key !== 'overview') items.push({label: tabs.overview, href: '#overview'});
+  if (key === 'catalog') items.push({label: tabs.settings, href: '#settings'});
+  const detail = pageTitle || filterLogin;
+  if (detail) items.push({label: tabs[key], href: '#' + key});
+  items.push({label: detail || tabs[key]});
+  ImperialUI.breadcrumb($('#trail'), items);
+}
+
 async function render() {
-  if (modified && !confirm('Покинуть страницу без сохранения изменений?')) {
+  if (modified && !await leaveEditor('Перейти без сохранения?')) {
     history.replaceState(null, '', currentHash || '/admin');
     return;
   }
@@ -593,7 +662,7 @@ async function render() {
   const page = ++pageNumber;
   const heading = key === 'pages' && param ? 'Редактор страницы' : tabs[key];
   const activeSection = key === 'catalog' ? 'settings' : key;
-  for (const link of document.querySelectorAll('nav a')) {
+  for (const link of document.querySelectorAll('#sidebar nav a')) {
     if (link.hash === '#' + activeSection) {
       link.setAttribute('aria-current', 'page');
       link.scrollIntoView({block:'nearest', inline:'nearest'});
@@ -621,6 +690,10 @@ async function render() {
       request(ADMIN + `sessions?limit=50&offset=${start}` + (filter ? '&user_id=' + filter : ''))
     ]) : await request(ADMIN + resource);
     if (page !== pageNumber) return;
+    const title = key === 'pages' && param ? data.title : '';
+    const login = key === 'sessions' && filter ? data[0].find(user => String(user.id) === filter)?.login : '';
+    updateTrail(key, tabs, title, login);
+    if (title) document.title = title + ' · Материалы';
     if (key === 'overview' || key === 'users') {
       actions.innerHTML = refresh + create;
       $('#create').onclick = () => userForm();
@@ -635,9 +708,11 @@ async function render() {
     icons();
   } catch (error) {
     if (page !== pageNumber) return;
+    updateTrail(key, tabs);
     actions.innerHTML = refresh;
     $('#refresh').onclick = render;
-    view.innerHTML = empty(esc(error.message));
+    view.innerHTML = '<div class="error"></div>';
+    showError(view.firstElementChild, 'Не удалось загрузить раздел', error);
     icons();
   }
 }
@@ -652,7 +727,7 @@ function setNav(open) {
 function toggleNav() {
   const open = !document.body.classList.contains('nav-open');
   setNav(open);
-  if (mobileNav.matches) (open ? $('nav [aria-current]') : $('#toggle-nav'))?.focus();
+  if (mobileNav.matches) (open ? $('#sidebar nav [aria-current]') : $('#toggle-nav'))?.focus();
 }
 setNav(!mobileNav.matches);
 mobileNav.onchange = () => setNav(!mobileNav.matches);
@@ -665,16 +740,27 @@ document.addEventListener('keydown', e => {
 });
 
 $('#logout').onclick = async () => {
-  if (modified && !confirm('Выйти без сохранения изменений?')) return;
+  if (modified && !await leaveEditor('Выйти без сохранения?')) return;
   try {
     await request('/api/logout', 'POST');
     modified = false;
     if (window.BroadcastChannel) new BroadcastChannel('imperial-auth').postMessage('logout');
     location.replace('/login');
   } catch (error) {
-    modal('Не удалось выйти', esc(error.message));
+    notice('Не удалось выйти', 'danger', error.message);
   }
 };
+document.addEventListener('click', async event => {
+  if (!modified || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href]');
+  if (!link || link.target || link.href === location.href) return;
+  event.preventDefault();
+  const title = link.pathname === location.pathname ? 'Перейти без сохранения?' : 'Перейти на сайт без сохранения?';
+  if (await leaveEditor(title)) {
+    modified = false;
+    location.assign(link.href);
+  }
+});
 window.addEventListener('beforeunload', e => {
   if (!modified) return;
   e.preventDefault();
@@ -689,5 +775,6 @@ function setBrand(value) {
   $('#monogram').innerHTML = esc(words[0].slice(0, 1)) + '<span>' + esc(accent.slice(0, 1)) + '</span>';
 }
 setBrand(window.accountProfile.site.brand);
+$('#admin-avatar').innerHTML = ImperialUI.avatar(window.accountProfile.user.login);
 $('#login').textContent = window.accountProfile.user.login;
 render();

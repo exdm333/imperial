@@ -9,6 +9,7 @@
 
   function leave() {
     leaving = true;
+    ImperialUI.clearHistory();
     root.style.visibility = 'hidden';
     location.replace('/login');
   }
@@ -71,11 +72,16 @@
     }).catch(() => {
       pending = {...values, ...pending};
       if (!document.body || document.getElementById('sync-error')) return;
-      const retry = document.createElement('button');
-      retry.id = 'sync-error';
-      retry.textContent = 'Не удалось сохранить изменения. Повторить';
+      const error = ImperialUI.alert(document.createElement('div'), {
+        title:'Не удалось сохранить изменения', text:'Проверьте соединение и повторите попытку.', type:'danger',
+      });
+      error.id = 'sync-error';
+      const retry = ImperialUI.slot('button', 'button', 'Повторить');
+      retry.type = 'button';
+      retry.dataset.variant = 'outline';
       retry.onclick = flush;
-      document.body.append(retry);
+      error.append(retry);
+      document.body.append(error);
     }).finally(() => { saving = null; });
     return saving;
   }
@@ -125,13 +131,12 @@
     const actions = document.querySelector('.topbar-actions');
     const menu = document.createElement('details');
     menu.className = 'account';
-    menu.innerHTML = `<summary class="icon-btn" aria-label="Профиль" title="Профиль"></summary>
+    menu.innerHTML = `<summary aria-label="Профиль" title="Профиль">${ImperialUI.avatar(user.login)}</summary>
       <div class="account-panel">
-        <strong></strong><small>${user.is_admin ? 'Администратор' : 'Сотрудник'}</small>
+        <div class="account-info">${ImperialUI.avatar(user.login, 'lg')}<div><strong></strong><span data-slot="badge" data-variant="secondary">${user.is_admin ? 'Администратор' : 'Сотрудник'}</span></div></div>
         ${user.is_admin ? '<a href="/admin"><i data-lucide="sliders-horizontal"></i>Управление</a>' : ''}
-        <button type="button"><i data-lucide="log-out"></i>Выйти</button>
+        <button type="button" data-slot="button" data-variant="ghost"><i data-lucide="log-out"></i>Выйти</button>
       </div>`;
-    menu.querySelector('summary').textContent = [...user.login][0].toUpperCase();
     menu.querySelector('strong').textContent = user.login;
     actions.append(menu);
     const logo = document.querySelector('.topbar .logo');
@@ -148,7 +153,7 @@
       logo.after(nav);
       function currentLink() {
         for (const link of nav.children) {
-          if (link.hash === (location.hash || '#modules')) link.setAttribute('aria-current','location');
+          if (link.hash === (location.hash.startsWith('#module-') ? '#modules' : location.hash || '#modules')) link.setAttribute('aria-current','location');
           else link.removeAttribute('aria-current');
         }
       }
@@ -157,7 +162,7 @@
     }
     lucide.createIcons();
     document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.open = false; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
     menu.querySelector('button').onclick = async event => {
       const button = event.currentTarget;
       button.disabled = true;
@@ -168,7 +173,7 @@
         if (auth) auth.postMessage('logout');
         leave();
       } catch {
-        button.textContent = 'Повторить выход';
+        ImperialUI.notify({type:'danger',title:'Не удалось выйти',text:'Проверьте соединение и повторите попытку.'});
         button.disabled = false;
       }
     };

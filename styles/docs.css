@@ -72,9 +72,6 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 14px;
   color: var(--accent); font-size: 13px; font-weight: 550;
 }
-.doc-eyebrow span + span::before { content: "·"; margin-right: 14px; color: var(--line); }
-.doc-eyebrow .muted { color: var(--muted); letter-spacing: .02em; text-transform: none; font-weight: 600; }
-
 .doc-content h1 { margin-bottom: 16px; font-size: clamp(30px, 5vw, 44px); }
 .doc-content h2 {
   margin: 36px 0 14px; padding-top: 18px; border-top: 1px solid var(--line);
@@ -207,7 +204,7 @@
     backdrop-filter: saturate(140%) blur(12px);
   }
   .bottombar.is-hidden { transform: translateY(110%); }
-  .bottombar .icon-btn { width: 48px; height: 48px; text-decoration: none; }
+  .bottombar .icon-btn[data-slot] { --button-h: 44px; --button-icon: 20px; }
   .bottombar .icon-btn.is-disabled { opacity: .35; pointer-events: none; }
   .bottombar-center { flex: 1; min-width: 0; text-align: center; }
   .bottombar-title { overflow: hidden; color: var(--text); font-size: 14px; font-weight: 550; white-space: nowrap; text-overflow: ellipsis; }

@@ -65,7 +65,7 @@
       const lessons = I.lessons.filter(l => l.module === module);
       html += `
         <div class="sidebar-group">
-          <div class="sidebar-title"><span>${i + 1}. ${module.title}</span><span class="count">${stats.done}/${stats.total}</span></div>
+          <div class="sidebar-title"><span>${i + 1}. ${module.title}</span><span class="count" data-slot="badge" data-variant="secondary">${stats.done}/${stats.total}</span></div>
           <ul class="sidebar-list">${lessons.map(link).join('')}</ul>
         </div>`;
     });

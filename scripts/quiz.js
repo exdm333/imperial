@@ -253,6 +253,8 @@
     chips.forEach(chip => {
       chip.type = 'button';
       chip.classList.add('quiz-chip');
+      if (mode !== 'fill') chip.setAttribute('aria-pressed', 'false');
+      Object.assign(chip.dataset, { slot: 'button', variant: 'secondary', size: 'default' });
     });
     fillPool(st);
 
@@ -311,9 +313,15 @@
 
   function selectChip(q, chip) {
     const st = chipState.get(q);
-    if (st.selected) st.selected.classList.remove('is-selected');
+    if (st.selected) {
+      st.selected.classList.remove('is-selected');
+      st.selected.setAttribute('aria-pressed', 'false');
+    }
     st.selected = chip;
-    if (chip) chip.classList.add('is-selected');
+    if (chip) {
+      chip.classList.add('is-selected');
+      chip.setAttribute('aria-pressed', 'true');
+    }
     q.classList.toggle('has-selected', Boolean(chip));
   }
 
@@ -368,9 +376,15 @@
   const pairOf = (st, item) => [...st.pairs.values()].find(p => p.left === item || p.right === item);
 
   function selectMatch(st, item) {
-    if (st.selected) st.selected.classList.remove('is-selected');
+    if (st.selected) {
+      st.selected.classList.remove('is-selected');
+      st.selected.setAttribute('aria-pressed', 'false');
+    }
     st.selected = item;
-    if (item) item.classList.add('is-selected');
+    if (item) {
+      item.classList.add('is-selected');
+      item.setAttribute('aria-pressed', 'true');
+    }
     st.box.classList.toggle('has-selected', Boolean(item));
   }
 
@@ -440,7 +454,7 @@
     card.style.zIndex = st.cards.length + 1;
 
     const row = document.createElement('li');
-    row.innerHTML = `<span>${card.querySelector('.quiz-card-text').innerHTML}</span><span class="badge${choice === 'true' ? ' badge--done' : ''}">${st.labels[choice === 'true' ? 1 : 0]}</span>`;
+    row.innerHTML = `<span>${card.querySelector('.quiz-card-text').innerHTML}</span><span data-slot="badge" data-variant="${choice === 'true' ? 'default' : 'secondary'}" class="badge${choice === 'true' ? ' badge--done' : ''}">${st.labels[choice === 'true' ? 1 : 0]}</span>`;
     st.log.appendChild(row);
     card.logRow = row;
     layoutDeck(st);
@@ -481,14 +495,14 @@
     game: I.game,
     single: {
       hint: 'Выберите один ответ',
-      setup(q, name) { q.querySelectorAll('.quiz-option input').forEach(input => { input.type = 'radio'; input.name = name; }); },
+      setup(q, name) { q.querySelectorAll('.quiz-option input').forEach(input => { input.type = 'radio'; input.dataset.slot = 'radio-group-item'; input.name = name; }); },
       answered: q => Boolean(q.querySelector('.quiz-option input:checked')),
       grade: q => gradeOptions(q, numbers(q.dataset.answer)),
       reset: resetInputs,
     },
     multi: {
       hint: 'Отметьте все правильные',
-      setup(q, name) { q.querySelectorAll('.quiz-option input').forEach(input => { input.type = 'checkbox'; input.name = name; }); },
+      setup(q, name) { q.querySelectorAll('.quiz-option input').forEach(input => { input.type = 'checkbox'; input.dataset.slot = 'checkbox'; input.name = name; }); },
       answered: q => Boolean(q.querySelector('.quiz-option input:checked')),
       grade: q => gradeOptions(q, numbers(q.dataset.answer)),
       reset: resetInputs,
@@ -500,9 +514,9 @@
         mixOrder(list);
         [...list.children].forEach(li => {
           li.innerHTML = `<span class="quiz-order-num" aria-hidden="true"></span><span class="quiz-order-text">${li.innerHTML}</span>
-            <span class="quiz-order-btns">
-              <button class="icon-btn" type="button" data-dir="-1" aria-label="Переместить выше"><span class="icon icon--arrow-up" aria-hidden="true"></span></button>
-              <button class="icon-btn" type="button" data-dir="1" aria-label="Переместить ниже"><span class="icon icon--arrow-down" aria-hidden="true"></span></button>
+            <span class="quiz-order-btns" data-slot="button-group" data-orientation="horizontal" role="group" aria-label="Изменить порядок">
+              <button data-slot="button" data-variant="outline" data-size="icon" type="button" data-dir="-1" aria-label="Переместить выше"><span class="icon icon--arrow-up" aria-hidden="true"></span></button>
+              <button data-slot="button" data-variant="outline" data-size="icon" type="button" data-dir="1" aria-label="Переместить ниже"><span class="icon icon--arrow-down" aria-hidden="true"></span></button>
             </span>`;
         });
         list.addEventListener('click', e => {
@@ -534,9 +548,9 @@
       setup(q, name) {
         q.querySelectorAll('.quiz-tf').forEach((row, k) => {
           row.innerHTML = `<span class="quiz-tf-text">${row.innerHTML}</span>
-            <span class="quiz-tf-btns">
-              <label><input type="radio" name="${name}-${k}" value="true"><span>Верно</span></label>
-              <label><input type="radio" name="${name}-${k}" value="false"><span>Неверно</span></label>
+            <span class="quiz-tf-btns" data-slot="toggle-group" role="radiogroup" aria-label="Оценка утверждения">
+              <label><input type="radio" name="${name}-${k}" value="true"><span data-slot="toggle" data-variant="outline" data-size="default">Верно</span></label>
+              <label><input type="radio" name="${name}-${k}" value="false"><span data-slot="toggle" data-variant="outline" data-size="default">Неверно</span></label>
             </span>`;
         });
       },
@@ -557,6 +571,7 @@
       hint: 'Впишите ответ',
       setup(q) {
         const input = q.querySelector('.quiz-input');
+        input.dataset.slot = 'input';
         const format = FORMATS[q.dataset.format];
         const max = parseInt(q.dataset.max, 10) || (format && format.max);
         if (max) input.maxLength = max;
@@ -596,6 +611,8 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'quiz-match-item';
+          btn.setAttribute('aria-pressed', 'false');
+          Object.assign(btn.dataset, { slot: 'button', variant: 'outline', size: 'default' });
           btn.dataset.key = key;
           btn.dataset.side = side;
           btn.innerHTML = span.innerHTML;
@@ -696,7 +713,7 @@
           return chip;
         });
         bins.forEach(bin => {
-          bin.innerHTML = `<button class="quiz-bin-title" type="button">${bin.innerHTML}</button><div class="quiz-bin-drop"></div>`;
+          bin.innerHTML = `<button class="quiz-bin-title" data-slot="button" data-variant="ghost" data-size="default" type="button">${bin.innerHTML}</button><div class="quiz-bin-drop"></div>`;
         });
         const pool = document.createElement('div');
         pool.className = 'quiz-pool';
@@ -765,13 +782,13 @@
           <div class="quiz-deck" tabindex="0" aria-label="Карточки: стрелка влево — «${labels[0]}», вправо — «${labels[1]}»">
             <div class="quiz-deck-done"><span class="icon icon--check" aria-hidden="true"></span>Все карточки разобраны</div>
           </div>
-          <div class="quiz-swipe-bar">
-            <button class="quiz-swipe-btn quiz-swipe-btn--no" type="button" data-choice="false"><span class="icon icon--arrow-left" aria-hidden="true"></span>${labels[0]}</button>
+          <div class="quiz-swipe-bar" role="group" aria-label="Оценка карточки">
+            <button data-slot="button" data-variant="outline" data-size="lg" class="quiz-swipe-btn quiz-swipe-btn--no" type="button" data-choice="false"><span class="icon icon--arrow-left" aria-hidden="true"></span>${labels[0]}</button>
             <span class="quiz-swipe-mid">
-              <span class="quiz-swipe-count" aria-live="polite"></span>
-              <button class="icon-btn quiz-swipe-undo" type="button" aria-label="Вернуть карточку"><span class="icon icon--undo" aria-hidden="true"></span></button>
+              <span class="quiz-swipe-count" data-slot="badge" data-variant="secondary" aria-live="polite"></span>
+              <button class="quiz-swipe-undo" data-slot="button" data-variant="ghost" data-size="icon" type="button" aria-label="Вернуть карточку"><span class="icon icon--undo" aria-hidden="true"></span></button>
             </span>
-            <button class="quiz-swipe-btn quiz-swipe-btn--yes" type="button" data-choice="true">${labels[1]}<span class="icon icon--arrow-right" aria-hidden="true"></span></button>
+            <button data-slot="button" data-variant="outline" data-size="lg" class="quiz-swipe-btn quiz-swipe-btn--yes" type="button" data-choice="true">${labels[1]}<span class="icon icon--arrow-right" aria-hidden="true"></span></button>
           </div>
           <ol class="quiz-swipe-log"></ol>`;
         cards[0].before(wrap);
@@ -984,6 +1001,7 @@
   quizzes.forEach((quiz, qi) => {
     const questions = [...quiz.querySelectorAll('.quiz-q')];
     const submit = quiz.querySelector('.quiz-submit');
+    Object.assign(submit.dataset, { slot: 'button', variant: 'default', size: 'lg' });
     const pass = parseInt(quiz.dataset.pass || I.site.passPercent, 10);
 
     const goal = quiz.closest('.doc-content')?.querySelector('[data-quiz-goal]');
@@ -995,7 +1013,7 @@
       if (!q.querySelector('.quiz-num')) {
         const num = document.createElement('div');
         num.className = 'quiz-num';
-        num.innerHTML = `Вопрос ${i + 1} из ${questions.length} <span class="quiz-hint">· ${type.hint}</span>`;
+        num.innerHTML = `<span data-slot="badge" data-variant="secondary">Вопрос ${i + 1} из ${questions.length}</span> <span class="quiz-hint">${type.hint}</span>`;
         q.prepend(num);
       }
       mixOptions(q);
@@ -1016,7 +1034,7 @@
         prev.className = 'quiz-prev';
         quiz.prepend(prev);
       }
-      prev.innerHTML = `Ваш прошлый результат: <span class="badge${saved.passed ? ' badge--done' : ''}">${saved.score} из ${saved.total}${saved.passed ? ' · сдан' : ''}</span>`;
+      prev.innerHTML = `Ваш прошлый результат: <span data-slot="badge" data-variant="${saved.passed ? 'default' : 'secondary'}" class="badge${saved.passed ? ' badge--done' : ''}">${saved.score} из ${saved.total}${saved.passed ? ' · сдан' : ''}</span>`;
     }
     showPrev();
 
@@ -1054,7 +1072,7 @@
         <div class="quiz-score">${score} из ${questions.length}</div>
         <div class="quiz-verdict">${percent === 100 ? 'Идеально! Тест сдан' : passed ? 'Отлично — тест сдан' : `Нужно ${pass}% правильных ответов. Повторите уроки модуля и попробуйте снова`}</div>
         <div class="quiz-actions" style="justify-content:center;flex-wrap:wrap;margin-top:16px">
-          <button class="btn btn--ghost quiz-retry" type="button">Пройти заново</button>
+          <button class="btn btn--ghost quiz-retry" data-slot="button" data-variant="outline" data-size="default" type="button">Пройти заново</button>
         </div>`;
       result.querySelector('.quiz-retry').addEventListener('click', reset);
       // Прокручиваем после раскрытия — иначе результат сдвинется во время прокрутки
@@ -1069,7 +1087,7 @@
       // Последний тест сдан — обучение пройдено: кнопка к сертификату и поздравление
       if (passed && I && I.certificateUrl && I.progress.overall().percent === 100) {
         const actions = result.querySelector('.quiz-actions');
-        actions.insertAdjacentHTML('afterbegin', `<a class="btn btn--gold" href="${I.certificateUrl}">${I.icon('graduation')} Получить сертификат</a>`);
+        actions.insertAdjacentHTML('afterbegin', `<a class="btn btn--gold" data-slot="button" data-variant="default" data-size="default" href="${I.certificateUrl}">${I.icon('graduation')} Получить сертификат</a>`);
         I.toast(Object.assign(I.message('courseDone'), { href: I.certificateUrl, duration: 9000 }));
       }
     }

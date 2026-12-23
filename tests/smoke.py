@@ -82,7 +82,8 @@ def check_overview(page, base):
     page.wait_for_selector('.plot[aria-valuemax="7"]')
     page.locator("#period").select_option("30")
     page.wait_for_selector('.plot[aria-valuemax="30"]')
-    page.locator('[data-metric="users"]').click()
+    assert page.locator("#admin-avatar [data-slot=avatar-fallback]").is_visible()
+    page.locator('[data-slot=button-group] [data-metric="users"]').click()
     assert page.locator('[data-metric="users"]').get_attribute("aria-pressed") == "true"
     page.locator(".plot").press("Home")
     assert page.locator(".plot").get_attribute("aria-valuenow") == "1"
@@ -107,7 +108,13 @@ def check_overview(page, base):
     with page.expect_response(base + "api/state") as changed:
         theme.click()
     assert changed.value.ok
-    page.goto(base + "admin")
+    page.locator('[data-slot=breadcrumb-link][href="/#module-introduction"]').click()
+    page.wait_for_url(base + "#module-introduction")
+    assert page.locator("#module-introduction[open]").is_visible()
+    page.locator("[data-slot=page-history] > button").click()
+    assert page.locator('[data-slot=history-link][href="/pages/intro.html"]').is_visible()
+    page.locator('[data-slot=history-link][href="/admin#overview"]').click()
+    page.wait_for_url(base + "admin#overview")
     assert page.locator("html").get_attribute("data-theme") == "dark"
 
 
@@ -117,12 +124,12 @@ def setup_admin(browser, base, admin, password, worker_password):
     sign_in(page, base, admin, password, "admin")
     check_overview(page, base)
     page.locator("#create").click()
-    page.locator("dialog input[name=login]").fill("worker")
-    page.locator("dialog input[name=password]").fill(worker_password)
+    page.locator("dialog#account-dialog input[name=login]").fill("worker")
+    page.locator("dialog#account-dialog input[name=password]").fill(worker_password)
     with page.expect_response(base + "api/admin/users") as created:
-        page.locator("dialog button[type=submit]").click()
+        page.locator("dialog#account-dialog button[type=submit]").click()
     assert created.value.status == 201
-    page.locator('nav [href="#pages"]').click()
+    page.locator('#sidebar nav [href="#pages"]').click()
     page.locator('[href="#pages/intro"]').click()
     page.locator("#fragments textarea").first.fill("Урок для проверки")
     with page.expect_response(
@@ -130,7 +137,7 @@ def setup_admin(browser, base, admin, password, worker_password):
     ) as edited:
         page.locator("[form=editor]").click()
     assert edited.value.ok
-    page.locator('nav [href="#settings"]').click()
+    page.locator('#sidebar nav [href="#settings"]').click()
     page.locator("[name=name]").fill("Учебный центр")
     page.locator("[name=theme]").select_option("dark")
     page.locator("[name=login_heading]").fill("Вход в центр")
@@ -182,6 +189,21 @@ def check_site(browser, base, password):
     assert context.request.post(base + "api/login", data={}).status == 403
     sign_in(page, base, "worker", password, "")
     assert page.title() == "Учебный центр"
+    assert page.locator(".account summary [data-slot=avatar-fallback]").inner_text() == "WO"
+    assert page.locator(".course-module [data-slot=badge]").first.is_visible()
+    reset = page.locator("[data-progress-reset]")
+    reset.click()
+    dialog = page.get_by_role("alertdialog")
+    dialog.wait_for()
+    assert dialog.locator("button:focus [data-slot=alert-dialog-cancel]").count()
+    page.keyboard.press("Escape")
+    dialog.wait_for(state="detached")
+    assert reset.evaluate("el => el === document.activeElement")
+    page.locator("[data-expand]").click()
+    page.locator(".step-link[data-locked]").first.click(force=True)
+    alert = page.locator('[data-slot=alert][data-toast-id="lesson-locked"]')
+    alert.locator("[data-slot=alert-title]").wait_for()
+    alert.get_by_label("Закрыть уведомление").click()
     assert page.locator(".certificate-link").is_visible()
     assert page.locator(".course-nav").is_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -206,6 +228,10 @@ def check_site(browser, base, password):
     page.locator("[data-hub-continue]").click()
     page.wait_for_url(base + "pages/intro.html")
     assert page.locator("article h1").inner_text() == "Урок для проверки"
+    page.locator("[data-slot=page-history] > button").click()
+    assert page.locator('[data-slot=history-link][href="/#module-introduction"]').is_visible()
+    assert not page.locator('[data-slot=history-link][href^="/admin"]').count()
+    page.keyboard.press("Escape")
     # Click immediately when the next step unlocks, with a slow progress write.
     next_url = page.locator(".pager-link--next").evaluate("a => a.href")
     page.evaluate("""() => {
@@ -245,6 +271,9 @@ def check_site(browser, base, password):
         ), slug
         assert page.evaluate("!!window.Imperial && !Imperial.locked"), slug
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), slug
+        assert not page.locator("button:not([data-slot])").count(), slug
+        if slug:
+            assert page.locator("[data-slot=breadcrumb-page][aria-current=page]").is_visible(), slug
         assert (
             page.evaluate("""() => [...document.querySelectorAll('[data-shift]')].every(
           el => el.textContent && el.textContent === SITE.shift[el.dataset.shift]) &&
@@ -281,6 +310,10 @@ def check_site(browser, base, password):
     page.locator(".account-panel button").click()
     page.wait_for_url(base + "login")
     assert page.locator("form h2").inner_text() == "Вход в центр"
+    page.locator(".submit").click()
+    assert page.locator("form [role=alert][data-slot=alert]").is_visible()
+    assert page.locator("#login[aria-invalid=true]:focus").count()
+    assert not page.evaluate('sessionStorage.getItem("imperial-pages")')
     page.locator("[data-theme-toggle]").click()
     page.reload()
     assert page.locator("html").get_attribute("data-theme") == "light"
@@ -299,5 +332,5 @@ if __name__ == "__main__":
         assert next(row for row in users if row["is_admin"])["completed"] == 0
         admin.goto(base + "admin#sessions")
         admin.locator('tr:has-text("worker")').first.click()
-        assert "127.0.0.1" in admin.locator("dialog").inner_text()
+        assert "127.0.0.1" in admin.locator("dialog#account-dialog").inner_text()
         browser.close()

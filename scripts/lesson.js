@@ -119,11 +119,14 @@
     box.prepend(head);
     const options = document.createElement('div');
     options.className = 'quick-check-options';
+    options.setAttribute('role', 'group');
+    options.setAttribute('aria-label', 'Варианты ответа');
     buttons[0].before(options);
     options.append(...I.shuffle(buttons));
     buttons.forEach(btn => {
       btn.type = 'button';
       btn.className = 'quick-check-option';
+      Object.assign(btn.dataset, { slot: 'button', variant: 'outline', size: 'default' });
     });
 
     options.addEventListener('click', e => {
@@ -152,6 +155,7 @@
     </div>`;
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
+    card.dataset.slot = 'card';
     card.setAttribute('aria-pressed', 'false');
     const flip = () => card.setAttribute('aria-pressed', card.classList.toggle('is-flipped'));
     card.addEventListener('click', flip);

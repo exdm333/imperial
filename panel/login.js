@@ -16,6 +16,22 @@ toggle.addEventListener('click', () => {
   lucide.createIcons();
 });
 
+form.addEventListener('invalid', event => {
+  event.preventDefault();
+  const field = event.target;
+  if (field !== form.querySelector('input:invalid')) return;
+  field.setAttribute('aria-invalid', 'true');
+  field.focus();
+  ImperialUI.alert(error, {
+    type:'danger', title:'Проверьте данные',
+    text:field === password ? 'Введите пароль.' : 'Введите логин.',
+  });
+}, true);
+form.addEventListener('input', event => {
+  event.target.removeAttribute('aria-invalid');
+  error.hidden = true;
+});
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (submit.disabled) return;
@@ -34,10 +50,9 @@ form.addEventListener('submit', async event => {
       location.replace(data.is_admin ? '/admin' : '/');
       return;
     }
-    error.textContent = data.detail;
+    ImperialUI.alert(error, {type:'danger', title:'Не удалось войти', text:data.detail});
   } catch {
-    error.textContent = 'Не удалось связаться с сервером. Попробуйте ещё раз.';
+    ImperialUI.alert(error, {type:'danger', title:'Сервер недоступен', text:'Проверьте соединение и попробуйте ещё раз.'});
   }
-  error.hidden = false;
   submit.disabled = false;
 });

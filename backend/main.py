@@ -158,10 +158,15 @@ def course_page(db: Session, user: auth.User, slug: str):
     head = (
         profile_tag(db, user, config, slug)
         + '<link rel="stylesheet" href="/panel/ui.css"><script src="/panel/ui.js"></script>'
-        '<script src="/panel/lucide.min.js" defer></script><script src="/scripts/session.js"></script>'
+        '<link rel="stylesheet" href="/panel/feedback.css">'
+        '<script src="/panel/lucide.min.js" defer></script>'
+        '<script src="/panel/feedback.js" defer></script>'
+        '<script src="/scripts/session.js" defer></script>'
         '<link rel="stylesheet" href="/styles/account.css">'
     )
-    return HTMLResponse(html.replace("</head>", head + "</head>", 1))
+    # Load the shared UI before the deferred course entry point.
+    entry = '<script src="'
+    return HTMLResponse(html.replace(entry, head + entry, 1))
 
 
 @app.get("/")
@@ -185,6 +190,8 @@ def panel_file(filename: str, request: Request, db: DB):
     if filename in {"admin.css", "admin.js", "editor.css", "editor.js"}:
         auth.require_admin(auth.authenticate(request, db)[0])
     elif filename not in {
+        "feedback.css",
+        "feedback.js",
         "login.css",
         "login.js",
         "lucide.min.js",

@@ -35,10 +35,10 @@
       <div class="search-field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input class="search-input" type="search" placeholder="Что ищем?" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <button class="search-close" type="button">Отмена</button>
+        <button class="search-close" data-slot="button" data-variant="ghost" data-size="sm" type="button">Отмена</button>
       </div>
-      <div class="search-scopes" role="group" aria-label="Где искать">
-        ${scopes.map(s => `<button type="button" class="search-scope${s.id === here ? ' is-here' : ''}" data-scope="${s.id}"${s.id === here ? ' title="Вы сейчас здесь"' : ''}>${I.escapeHtml(s.title)}</button>`).join('')}
+      <div class="search-scopes" data-slot="toggle-group" role="group" aria-label="Где искать">
+        ${scopes.map(s => `<button type="button" data-slot="toggle" class="search-scope${s.id === here ? ' is-here' : ''}" data-scope="${s.id}"${s.id === here ? ' title="Вы сейчас здесь"' : ''}>${I.escapeHtml(s.title)}</button>`).join('')}
       </div>
       <ul class="search-results" role="listbox"></ul>
       <div class="search-footer">
@@ -303,7 +303,7 @@
       }
       list.innerHTML = scope
         ? `<li class="search-empty">В разделе «${I.escapeHtml(scopeTitle(scope))}» ничего не нашлось по запросу «${I.escapeHtml(q)}».
-            <button class="btn btn--ghost search-all" type="button" data-scope-all>Искать везде</button></li>`
+            <button class="btn btn--ghost search-all" data-slot="button" data-variant="outline" type="button" data-scope-all>Искать везде</button></li>`
         : `<li class="search-empty">Ничего не нашлось по запросу «${I.escapeHtml(q)}».</li>`;
       return;
     }

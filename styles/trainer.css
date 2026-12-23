@@ -48,16 +48,7 @@
 .trainer-head-text { flex: 1; min-width: 0; }
 .trainer-head-text b { display: block; overflow: hidden; font-size: 16px; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
 .trainer-head-text small { display: block; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.trainer-miss {
-  padding: 3px 12px; border: 1px solid color-mix(in srgb, var(--success) 45%, transparent); border-radius: var(--radius-sm);
-  color: var(--success); font-size: 13px; font-weight: 550; white-space: nowrap; font-variant-numeric: tabular-nums;
-}
-.trainer-miss.is-miss { border-color: color-mix(in srgb, var(--danger) 45%, transparent); color: var(--danger); }
-.trainer-exit {
-  flex: 0 0 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: transparent;
-  display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; cursor: pointer;
-  transition: border-color var(--dur-fast), color var(--dur-fast);
-}
+.trainer-miss { white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Полоса шагов по нижнему краю шапки */
 .trainer-bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; overflow: hidden; }
 .trainer-bar span {
@@ -148,20 +139,19 @@
 
 /* Варианты действий */
 .trainer-options { display: grid; gap: 8px; }
-.trainer-option {
-  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px;
-  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
-  font-size: 15px; line-height: 1.4; text-align: left; cursor: pointer;
-  transition: border-color var(--dur-fast), background-color var(--dur-fast), opacity var(--dur);
+.trainer-option[data-slot] {
+  gap: 10px; min-width: 0; min-height: 40px; padding: 8px 12px; text-align: left;
+  justify-content: flex-start; white-space: normal; overflow-wrap: anywhere;
 }
+.trainer-task button:is(.is-right,.is-wrong):disabled { opacity: 1; }
 .trainer-option-key {
-  flex: 0 0 26px; height: 26px; border: 1.5px solid var(--gold-ui); border-radius: 8px;
+  flex: 0 0 21px; height: 21px; border: 1px solid var(--input); border-radius: 5px;
   display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 13px; font-weight: 620;
   transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
-.trainer-option.is-right { border-color: var(--success); background: color-mix(in srgb, var(--success) 14%, var(--bg)); animation: trainer-yes .45s var(--ease-spring); }
+.trainer-task .trainer-option.is-right { border-color: var(--success); background: color-mix(in srgb, var(--success) 14%, var(--bg)); animation: trainer-yes .45s var(--ease-spring); }
 .trainer-option.is-right .trainer-option-key { border-color: var(--success); background: var(--success); color: var(--bg); }
-.trainer-option.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--bg)); animation: shake .4s var(--ease-out); }
+.trainer-task .trainer-option.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--bg)); animation: shake .4s var(--ease-out); }
 .trainer-option.is-wrong .trainer-option-key { border-color: var(--danger); background: var(--danger); color: var(--bg); }
 .trainer-task.is-solved :is(.trainer-option, .trainer-cell, .trainer-parcel):not(.is-right, .is-wrong, .is-scanned) { opacity: .5; }
 
@@ -170,18 +160,18 @@
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg);
 }
-.trainer-cell {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; padding: 6px 4px 2px;
-  border: 1px solid var(--line); border-bottom-width: 4px; border-radius: 8px; background: var(--surface); cursor: pointer;
+.trainer-cell[data-slot] {
+  min-width: 0; gap: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; padding: 6px 4px 2px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer;
   transition: border-color var(--dur-fast), background-color var(--dur-fast), opacity var(--dur), transform var(--dur-fast) var(--ease-out);
 }
 .trainer-cell b { font-size: 20px; font-weight: 620; line-height: 1.2; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 .trainer-cell small { height: 18px; color: var(--muted); font-size: 11px; font-weight: 550; line-height: 18px; }
-.trainer-cell.is-right { border-color: var(--gold); background: var(--gold); color: var(--on-gold); animation: trainer-yes .45s var(--ease-spring); }
+.trainer-task .trainer-cell.is-right { border-color: var(--gold); background: var(--gold); color: var(--on-gold); animation: trainer-yes .45s var(--ease-spring); }
 .trainer-cell.is-right small { color: inherit; font-size: 16px; }
 .trainer-cell.is-right .icon { animation: pop .5s var(--ease-spring); }
-.trainer-cell.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); animation: shake .4s var(--ease-out); }
-.trainer-cell.is-empty { border-style: dashed; background: transparent; color: var(--muted); }
+.trainer-task .trainer-cell.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); animation: shake .4s var(--ease-out); }
+.trainer-task .trainer-cell.is-empty { border-style: dashed; background: transparent; color: var(--muted); }
 
 /* Товары из ячейки */
 .trainer-parcels { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -196,10 +186,6 @@
 }
 .trainer-parcel-text b { display: block; font: 800 18px/1.3 Consolas, "Courier New", monospace; letter-spacing: .04em; }
 .trainer-parcel-text small { display: block; color: var(--muted); font-size: 13px; }
-.trainer-parcel-state {
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--accent-line); border-radius: var(--radius-sm);
-  color: var(--accent); font-size: 13px; font-weight: 550; white-space: nowrap;
-}
 .trainer-parcel.is-scanned { border-color: var(--success); }
 .trainer-parcel.is-scanned .trainer-parcel-state { border-color: transparent; background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
 /* Луч сканера пробегает по товару сверху вниз */
@@ -268,7 +254,7 @@
   .trainer-card:hover .trainer-card-go { transform: translateX(3px); border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
   .trainer-exit:hover { border-color: var(--accent-line); color: var(--text); }
   .trainer-option:not(:disabled):hover, .trainer-parcel:not(:disabled):hover { border-color: var(--gold-ui); }
-  .trainer-cell:not(:disabled):hover { border-color: var(--gold-ui); transform: translateY(-2px); }
+  .trainer-cell:not(:disabled):hover { border-color: var(--gold-ui); }
 }
 
 /* ---------- Телефон: всё в столбик, рядом с заданием — то, что для него нужно ---------- */

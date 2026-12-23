@@ -148,41 +148,41 @@
     const title = (text, live) => `
         <div class="salary-title"><span class="salary-num" aria-hidden="true">${++n}</span><b>${text}</b><span class="salary-live" data-out="${live}"></span></div>`;
     const pills = (name, items, label) => `
-        <div class="salary-pills" role="radiogroup" aria-label="${label}">
-          ${items.map(it => `<label><input type="radio" name="salary-${name}" value="${esc(it.id)}"><span>${esc(it.title)}</span></label>`).join('')}
+        <div class="salary-pills" data-slot="toggle-group" role="radiogroup" aria-label="${label}">
+          ${items.map(it => `<label><input type="radio" name="salary-${name}" value="${esc(it.id)}"><span data-slot="toggle" data-variant="outline" data-size="default">${esc(it.title)}</span></label>`).join('')}
         </div>`;
     const stepper = (field, label, unit) => `
-          <div class="salary-stepper${unit ? ' has-unit' : ''}">
-            <button type="button" data-step="-1" data-for="${field}" aria-label="Меньше: ${label}">−</button>
-            <input type="text" inputmode="decimal" data-field="${field}" aria-label="${label}" autocomplete="off">${unit ? `<i>${unit}</i>` : ''}
-            <button type="button" data-step="1" data-for="${field}" aria-label="Больше: ${label}">+</button>
+          <div class="salary-stepper${unit ? ' has-unit' : ''}" data-slot="button-group" data-orientation="horizontal" role="group" aria-label="${label}">
+            <button type="button" data-slot="button" data-variant="ghost" data-size="icon" data-step="-1" data-for="${field}" aria-label="Меньше: ${label}">−</button>
+            <input data-slot="input" type="text" inputmode="decimal" data-field="${field}" aria-label="${label}" autocomplete="off">${unit ? `<i>${unit}</i>` : ''}
+            <button type="button" data-slot="button" data-variant="ghost" data-size="icon" data-step="1" data-for="${field}" aria-label="Больше: ${label}">+</button>
           </div>`;
     const moneyInput = (field, placeholder) => `
-          <div class="salary-input"><input id="salary-${field}" type="text" inputmode="numeric" data-field="${field}" autocomplete="off" placeholder="${placeholder}"><i>₽</i></div>`;
+          <div class="salary-input"><input data-slot="input" id="salary-${field}" type="text" inputmode="numeric" data-field="${field}" autocomplete="off" placeholder="${placeholder}"><i>₽</i></div>`;
 
     const full = CFG.shiftHours;
     const chips = [[full, 'Полная смена'], [full * 2 / 3], [full / 2, 'Полсмены'], [full / 3]]
       .filter(([h]) => Number.isInteger(h * 2))
-      .map(([h, text]) => `<button type="button" data-hours="${h}">${text ? text + ' · ' : ''}${hoursText(h)}</button>`).join('');
+      .map(([h, text]) => `<button type="button" data-slot="toggle" data-variant="outline" data-size="sm" data-hours="${h}">${text ? text + ' · ' : ''}${hoursText(h)}</button>`).join('');
     const points = (CFG.points || [])
-      .map(p => `<button type="button" data-rate="${+p.rate}">${esc(p.title)} · ${money(p.rate)}</button>`).join('');
+      .map(p => `<button type="button" data-slot="toggle" data-variant="outline" data-size="sm" data-rate="${+p.rate}">${esc(p.title)} · ${money(p.rate)}</button>`).join('');
 
     const shift = `
       <div class="salary-section" role="group" aria-label="Смена">${title('Смена', 'hourly')}
         <div class="salary-field">
           <label class="salary-label" for="salary-rate">Ставка пункта <small>за полную смену, ${hoursText(full)}</small></label>
           ${moneyInput('rate', '0')}
-          ${points ? `<div class="salary-chips">${points}</div>` : ''}
+          ${points ? `<div class="salary-chips" data-slot="toggle-group" role="group" aria-label="Ставка">${points}</div>` : ''}
         </div>
         <div class="salary-field">
           <span class="salary-label">Отработано <small>по факту</small></span>
           <div class="salary-row">${stepper('hours', 'Отработано часов', 'ч')}
             <div class="salary-time">
-              <label>с <input type="time" data-time="from"></label>
-              <label>до <input type="time" data-time="to"></label>
+              <label>с <input data-slot="input" type="time" data-time="from"></label>
+              <label>до <input data-slot="input" type="time" data-time="to"></label>
             </div>
           </div>
-          <div class="salary-chips">${chips}</div>
+          <div class="salary-chips" data-slot="toggle-group" role="group" aria-label="Длительность смены">${chips}</div>
         </div>
         <div class="salary-field">
           <span class="salary-label">Расчёт</span>${pills('job', [{ id: 'official', title: 'С налогом' }, { id: 'unofficial', title: 'Без налога' }], 'Расчёт налога')}
@@ -196,20 +196,20 @@
         <div class="progress salary-meter" aria-hidden="true"><div class="progress-fill" data-out="meter"></div></div>
         <ul class="salary-duties">${CFG.duties.map(d => `
           <li><label class="salary-duty">
-            <input type="checkbox" data-duty="${esc(d.id)}">
+            <input type="checkbox" data-slot="checkbox" data-duty="${esc(d.id)}">
             <span class="salary-duty-text"><b>${esc(d.title)}</b>${d.hint ? `<small>${esc(d.hint)}</small>` : ''}</span>
             <span class="salary-duty-cost" data-cost="${esc(d.id)}"></span>
           </label></li>`).join('')}
         </ul>
-        <button class="salary-all" type="button" data-all>${I.icon('check')}Отметить все</button>
+        <button class="salary-all" data-slot="button" data-variant="ghost" data-size="sm" type="button" data-all>${I.icon('check')}Отметить все</button>
       </div>`;
 
     const schedule = `
       <div class="salary-section" role="group" aria-label="График">${title('График', 'per-month')}${pills('schedule', CFG.schedules.concat(OWN_SCHEDULES), 'График работы')}
         <div class="salary-sub" data-sub="cycle">${stepper('work', 'Рабочих дней подряд')}<span>рабочих через</span>${stepper('rest', 'Выходных дней подряд')}<span>выходных</span>
         </div>
-        <div class="salary-sub salary-days" data-sub="days" role="group" aria-label="Рабочие дни недели">
-          ${DAYS.map((d, i) => `<label><input type="checkbox" data-day="${i}"><span>${d}</span></label>`).join('')}
+        <div class="salary-sub salary-days" data-slot="toggle-group" data-sub="days" role="group" aria-label="Рабочие дни недели">
+          ${DAYS.map((d, i) => `<label><input type="checkbox" data-day="${i}"><span data-slot="toggle" data-variant="outline" data-size="default">${d}</span></label>`).join('')}
         </div>
         <div class="salary-sub" data-sub="month">${stepper('monthShifts', 'Смен в месяц')}<span>смен в месяц</span>
         </div>
@@ -219,7 +219,7 @@
     const result = `
       <div class="salary-result">
         <div class="salary-tiles" role="group" aria-label="Период расчёта">${PERIODS.map(p => `
-          <button class="salary-tile" type="button" data-period="${p.id}">
+          <button class="salary-tile" data-slot="item" data-variant="outline" type="button" data-period="${p.id}">
             <small>${p.title}</small><b data-out="net-${p.id}"></b><span data-out="sub-${p.id}"></span>
           </button>`).join('')}
         </div>
@@ -232,8 +232,8 @@
           </div>
         </div>
         <div class="salary-actions">
-          <button class="btn btn--ghost" type="button" data-reset>Сбросить</button>
-          <button class="btn btn--gold" type="button" data-copy>${I.icon('copy')}Скопировать расчёт</button>
+          <button class="btn btn--ghost" type="button" data-slot="button" data-variant="outline" data-size="default" data-reset>Сбросить</button>
+          <button class="btn btn--gold" type="button" data-slot="button" data-variant="default" data-size="default" data-copy>${I.icon('copy')}Скопировать расчёт</button>
         </div>
       </div>`;
 
@@ -329,8 +329,8 @@
     out('job-hint', state.official
       ? `Для примера вычитаем ${num(CFG.tax)}% из начисленной суммы.`
       : 'Расчёт без вычета налога. Итоговая выплата может отличаться.');
-    each('[data-hours]', btn => btn.classList.toggle('is-active', +btn.dataset.hours === state.hours));
-    each('[data-rate]', btn => btn.classList.toggle('is-active', +btn.dataset.rate === state.rate));
+    each('[data-hours]', btn => btn.setAttribute('aria-pressed', +btn.dataset.hours === state.hours));
+    each('[data-rate]', btn => btn.setAttribute('aria-pressed', +btn.dataset.rate === state.rate));
 
     if (CFG.duties.length) {
       const full = r.percent === 100;

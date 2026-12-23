@@ -3,7 +3,7 @@
 import shutil
 
 from bs4 import BeautifulSoup
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from tests.smoke import sign_in, test_server
 
@@ -47,13 +47,22 @@ def check_editor(page, base):
     rich.fill("Памятка")
     rich.select_text()
     click("Добавить ссылку")
-    page.locator("dialog input").fill("https://example.org/")
-    page.locator('dialog button[type="submit"]').click()
+    page.locator("#account-dialog input").fill("https://example.org/")
+    page.locator('#account-dialog button[type="submit"]').click()
     click("Дублировать блок")
     assert blocks.count() == count + 3
-    page.once("dialog", lambda dialog: dialog.accept())
-    page.locator(".ed-heading .ed-danger").click()
-    assert blocks.count() == count + 2
+    remove = page.locator(".ed-heading .ed-danger")
+    confirmation = page.get_by_role("alertdialog", name="Удалить блок?")
+    remove.click()
+    confirmation.get_by_role("button", name="Отмена").click()
+    assert blocks.count() == count + 3
+    remove.click()
+    confirmation.get_by_role("button", name="Удалить", exact=True).click()
+    expect(blocks).to_have_count(count + 2)
+    page.locator('#trail a[href="#pages"]').click()
+    page.get_by_role("alertdialog").get_by_role("button", name="Вернуться").click()
+    expect(page).to_have_url(base + "admin#pages/intro")
+    expect(blocks).to_have_count(count + 2)
     click("Просмотр")
     assert "Обучение сотрудников" in page.locator(".ed-preview").inner_text()
     lesson = save("intro")

@@ -208,6 +208,20 @@
   const printBtn = tool.querySelector('[data-barcode-print]');
   const clearBtn = tool.querySelector('[data-barcode-clear]');
   const hint = tool.querySelector('[data-barcode-hint]');
+  input.dataset.slot = 'textarea';
+  Object.assign(printBtn.dataset, { slot: 'button', variant: 'default', size: 'default' });
+  Object.assign(clearBtn.dataset, { slot: 'button', variant: 'outline', size: 'default' });
+  tool.querySelectorAll('.barcode-pills').forEach(group => {
+    group.dataset.slot = 'toggle-group';
+    group.querySelectorAll('label span').forEach(label => {
+      Object.assign(label.dataset, { slot: 'toggle', variant: 'outline', size: 'default' });
+    });
+  });
+  const switchInput = tool.querySelector('.barcode-switch input');
+  if (switchInput) {
+    switchInput.dataset.slot = 'switch';
+    switchInput.setAttribute('role', 'switch');
+  }
   const HINTS = {
     code128: 'Цифры, латинские буквы и знаки. Например: номер отправления, ячейки или тарника.',
     qr: 'Ссылка или текст на любом языке. До 1024 байт на строку. Длинная подпись сокращается, сам код содержит всю строку.',
@@ -291,9 +305,9 @@
           <div class="barcode-paper">${c.svg}</div>
           <figcaption>
             <span class="barcode-value">${esc(c.text)}</span>
-            <span class="barcode-actions">
-              <button class="barcode-btn" type="button" data-download="png" data-i="${i}" aria-label="Скачать ${esc(c.text)} в PNG"><span class="icon icon--download" aria-hidden="true"></span>PNG</button>
-              <button class="barcode-btn" type="button" data-download="svg" data-i="${i}" aria-label="Скачать ${esc(c.text)} в SVG">SVG</button>
+            <span class="barcode-actions" data-slot="button-group" data-orientation="horizontal" role="group" aria-label="Скачать код">
+              <button class="barcode-btn" data-slot="button" data-variant="outline" data-size="sm" type="button" data-download="png" data-i="${i}" aria-label="Скачать ${esc(c.text)} в PNG"><span class="icon icon--download" aria-hidden="true"></span>PNG</button>
+              <button class="barcode-btn" data-slot="button" data-variant="outline" data-size="sm" type="button" data-download="svg" data-i="${i}" aria-label="Скачать ${esc(c.text)} в SVG">SVG</button>
             </span>
           </figcaption>
         </figure>`).join('') +

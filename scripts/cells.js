@@ -33,6 +33,7 @@
 
   boxes.forEach(box => {
     const input = box.querySelector('input');
+    input.dataset.slot = 'input';
     const out = box.querySelector('[data-cell-result]');
 
     function render() {
@@ -46,7 +47,7 @@
       out.innerHTML = variants(value).map(([title, list]) => `
         <div class="cell-group">
           <div class="cell-group-title">${title}</div>
-          <div class="cell-chips">${list.map((v, k) => `<span class="cell-chip" style="--k:${k}">${v}</span>`).join('')}</div>
+          <div class="cell-chips">${list.map(v => `<span class="cell-chip" data-slot="badge" data-variant="secondary">${v}</span>`).join('')}</div>
         </div>`).join('');
     }
 

@@ -97,7 +97,7 @@
         <div class="lock-badge" aria-hidden="true">${I.icon('lock')}</div>
         <h1>${I.escapeHtml(page.title)}</h1>
         <p class="lead">Этот ${kind(page)} пока закрыт. Обучение идёт по порядку: ${kind(page)} откроется, когда вы пройдёте предыдущие уроки${prevModule ? ` и сдадите тест модуля «${I.escapeHtml(prevModule.title)}»` : ''}.</p>
-        ${next ? `<a class="btn btn--gold lock-continue" href="${I.url(next.slug)}">Продолжить: ${I.escapeHtml(next.title)} ${I.icon('arrow-right')}</a>` : ''}
+        ${next ? `<a class="btn btn--gold lock-continue" data-slot="button" data-size="lg" href="${I.url(next.slug)}">Продолжить: ${I.escapeHtml(next.title)} ${I.icon('arrow-right')}</a>` : ''}
         <div class="lock-path">
           <div class="lock-path-title">Модуль ${page.moduleIndex + 1} · ${I.escapeHtml(page.module.title)}</div>
           <ol>${path}</ol>

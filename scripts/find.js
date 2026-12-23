@@ -31,17 +31,17 @@
         <span class="find-count" aria-live="polite"></span>
         <kbd class="find-kbd">Ctrl F</kbd>
       </label>
-      <div class="find-nav">
-        <button class="find-btn" type="button" data-find="prev" aria-label="Предыдущее совпадение" disabled>${I.icon('arrow-up')}</button>
-        <button class="find-btn" type="button" data-find="next" aria-label="Следующее совпадение" disabled>${I.icon('arrow-down')}</button>
-        <button class="find-btn" type="button" data-find="clear" aria-label="Очистить поиск">${I.icon('x')}</button>
+      <div class="find-nav" data-slot="button-group" role="group" aria-label="Поиск по тексту">
+        <button class="find-btn" data-slot="button" data-variant="outline" data-size="icon-sm" type="button" data-find="prev" aria-label="Предыдущее совпадение" disabled>${I.icon('arrow-up')}</button>
+        <button class="find-btn" data-slot="button" data-variant="outline" data-size="icon-sm" type="button" data-find="next" aria-label="Следующее совпадение" disabled>${I.icon('arrow-down')}</button>
+        <button class="find-btn" data-slot="button" data-variant="outline" data-size="icon-sm" type="button" data-find="clear" aria-label="Очистить поиск">${I.icon('x')}</button>
       </div>
     </div>
     <div class="find-more">
       <span>Искать «<b class="find-query"></b>»</span>
-      ${page && page.module ? `<button type="button" class="find-link" data-find-scope="${page.module.id}">в модуле «${I.escapeHtml(page.module.title)}»</button>` : ''}
-      ${page && page.reference ? `<button type="button" class="find-link" data-find-scope="reference">во всём справочнике</button>` : ''}
-      <button type="button" class="find-link" data-find-scope="">по всему сайту</button>
+      ${page && page.module ? `<button type="button" class="find-link" data-slot="button" data-variant="link" data-size="xs" data-find-scope="${page.module.id}">в модуле «${I.escapeHtml(page.module.title)}»</button>` : ''}
+      ${page && page.reference ? `<button type="button" class="find-link" data-slot="button" data-variant="link" data-size="xs" data-find-scope="reference">во всём справочнике</button>` : ''}
+      <button type="button" class="find-link" data-slot="button" data-variant="link" data-size="xs" data-find-scope="">по всему сайту</button>
     </div>`;
 
   const anchor = article.querySelector(':scope > .lead') || article.querySelector(':scope > h1');

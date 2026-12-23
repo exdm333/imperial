@@ -66,13 +66,13 @@
     const current = next?.module === module;
     const done = stats.done === stats.total;
     const count = module.lessons.length;
-    return `<details class="course-module${current ? ' current' : ''}" ${current ? 'open' : ''}>
+    return `<details id="module-${esc(module.id)}" class="course-module${current ? ' current' : ''}" ${current ? 'open' : ''}>
       <summary>
         <span class="module-index">${String(index + 1).padStart(2, '0')}</span>
         <span class="module-info"><b>${esc(module.title)}</b>
           <small>${count} ${words(count, 'занятие', 'занятия', 'занятий')} · ${duration(module.lessons)}</small>
         </span>
-        <span class="module-status">${current ? 'Сейчас' : icon(done ? 'check' : 'lock')}</span>
+        <span class="module-status" ${current ? 'data-slot="badge"' : ''}>${current ? 'Сейчас' : icon(done ? 'check' : 'lock')}</span>
         ${icon('chevron-down')}
       </summary>
       ${module.description && module.lessons.length > 1 ? '<p>' + esc(module.description) + '</p>' : ''}
@@ -149,5 +149,15 @@
     }
   }
   render();
+  function openModule() {
+    if (!location.hash.startsWith('#module-')) return;
+    const row = document.getElementById(location.hash.slice(1));
+    if (!row?.matches('details.course-module')) return;
+    document.querySelector('[aria-controls="hub-modules"]')?.click();
+    row.open = true;
+    row.scrollIntoView({block:'start', behavior:'instant'});
+  }
+  openModule();
+  window.addEventListener('hashchange', openModule);
   document.addEventListener('imperial:progress', render);
 })();

@@ -33,17 +33,6 @@ html.js .doc-content .steps[data-stagger].is-visible > li::before,
 html.js .doc-content [data-stagger].is-visible > .card .card-icon,
 html.js .doc-content .hacks[data-stagger].is-visible .hack-num { opacity: 1; transform: none; }
 
-/* ---------- Плашки: значок появляется с пружинкой, «Важно» и «Ошибка» пульсируют ---------- */
-html.js .callout[data-reveal]::before { transform: scale(0) rotate(-40deg); transition: transform .6s var(--ease-spring) .3s; }
-html.js .callout[data-reveal].is-visible::before { transform: none; }
-.callout--important::after, .callout--danger::after {
-  content: ""; position: absolute; left: 17px; top: 14px; width: 32px; height: 32px; border-radius: 50%;
-  border: 2px solid var(--accent); opacity: 0; pointer-events: none;
-}
-.callout--danger::after { border-color: var(--danger); }
-.callout--important.is-visible::after, .callout--danger.is-visible::after { animation: callout-ring 1.3s var(--ease-out) .7s 2; }
-@keyframes callout-ring { from { opacity: .7; transform: scale(.6); } to { opacity: 0; transform: scale(1.6); } }
-
 /* ---------- Таблица: строки появляются по очереди (--r ставит scripts/lesson.js) ---------- */
 html.js .table-wrap[data-reveal] tbody tr {
   opacity: 0; transform: translateY(10px);
@@ -147,25 +136,24 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
 .quick-check.is-miss .quick-check-head { color: var(--danger); }
 .quick-check > p:not(.quick-check-explain) { margin-bottom: 12px; font-size: 18px; font-weight: 550; }
 .quick-check-options { display: grid; gap: 8px; }
-.quick-check-option {
-  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px;
-  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
-  font: inherit; font-size: 15px; text-align: left; cursor: pointer;
-  transition: border-color var(--dur-fast), background-color var(--dur-fast), opacity var(--dur);
+.quick-check-option[data-slot] {
+  min-width: 0; min-height: 40px; padding: 9px 12px; gap: 10px; text-align: left;
+  justify-content: flex-start; white-space: normal; overflow-wrap: anywhere;
 }
+.quick-check-option[data-slot]:disabled { opacity: 1; }
 .quick-check-option::before {
-  content: ""; flex: 0 0 20px; height: 20px; border: 2px solid var(--gold-ui); border-radius: 50%;
+  content: ""; flex: 0 0 16px; height: 16px; border: 1px solid var(--input); border-radius: 50%;
   transition: background-color var(--dur-fast), border-color var(--dur-fast);
 }
 .quick-check-option:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .quick-check-option:disabled { cursor: default; }
 .quick-check.is-answered .quick-check-option:not(.is-correct):not(.is-wrong) { opacity: .55; }
-.quick-check-option.is-correct {
+.quick-check .quick-check-option.is-correct {
   border-color: var(--success); background: color-mix(in srgb, var(--success) 14%, var(--bg));
   animation: qc-pop .45s var(--ease-spring);
 }
 .quick-check-option.is-correct::before { border-color: var(--success); background: var(--success); box-shadow: inset 0 0 0 3px var(--bg); }
-.quick-check-option.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--bg)); animation: shake .4s var(--ease-out); }
+.quick-check .quick-check-option.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--bg)); animation: shake .4s var(--ease-out); }
 .quick-check-option.is-wrong::before { border-color: var(--danger); background: var(--danger); box-shadow: inset 0 0 0 3px var(--bg); }
 @keyframes qc-pop { 0% { transform: scale(.98); } 45% { transform: scale(1.025); } 100% { transform: none; } }
 /* Искры верного ответа — от кружка слева (scripts/lesson.js) */
@@ -223,14 +211,13 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
   .quick-check { padding: 18px; }
   .flashcards { grid-template-columns: 1fr; }
   .flashcard-inner { min-height: 120px; }
-  .callout--important::after, .callout--danger::after { left: 11px; top: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html.js .doc-content > h2[data-chapter]::before, html.js .steps > li::before, html.js .card-icon, html.js .hack-num,
-  html.js .callout::before, html.js .key-idea::before, html.js .table-wrap tbody tr,
+  html.js .key-idea::before, html.js .table-wrap tbody tr,
   html.js .list--summary > li::before, html.js .list--summary > li::after { opacity: 1 !important; transform: none !important; }
-  .callout::after, .qc-burst { display: none; }
+  .qc-burst { display: none; }
 }
 
 @media print {
@@ -241,6 +228,6 @@ html.js .key-idea[data-reveal].is-visible::after { transform: none; }
   .flashcard-face { transform: none; -webkit-backface-visibility: visible; backface-visibility: visible; }
   .flashcard-front small { display: none; }
   html.js .doc-content > h2[data-chapter]::before, html.js .steps > li::before, html.js .card-icon, html.js .hack-num,
-  html.js .callout::before, html.js .key-idea::before, html.js .table-wrap tbody tr,
+  html.js .key-idea::before, html.js .table-wrap tbody tr,
   html.js .list--summary > li::before, html.js .list--summary > li::after { opacity: 1 !important; transform: none !important; }
 }

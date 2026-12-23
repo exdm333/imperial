@@ -63,8 +63,6 @@
   .check-group { padding: 16px 18px; }
   .timeline-item { padding: 20px; }
 
-  .callout { padding: 16px 16px 16px 50px; }
-  .callout::before { left: 16px; top: 16px; font-size: 20px; }
 
   .steps > li { padding-left: 52px; }
   .steps > li::before { width: 36px; height: 36px; font-size: 16px; }

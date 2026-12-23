@@ -15,7 +15,7 @@
       <p>${esc(accountSite.footer_text.replaceAll('IMPERIAL PVZ', () => accountSite.brand))}</p>
       <p>© ${new Date().getFullYear()} ${esc(accountSite.brand)} ${esc(accountSite.footer_note)}</p>
     </div>${groups.join('')}
-    <button type="button" class="link-btn">Наверх ${I.icon('arrow-up')}</button>
+    <button type="button" class="link-btn" data-slot="button" data-variant="link" data-size="sm">Наверх ${I.icon('arrow-up')}</button>
   </div>`;
   footer.querySelector('button').onclick = () => window.scrollTo({top:0});
 })();

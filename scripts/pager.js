@@ -21,14 +21,14 @@
   let nextWasLocked = null;
   function pagerHtml() {
     let html = '';
-    if (prev) html += `<a class="pager-link pager-link--prev" href="${I.url(prev.slug)}"><small>${I.icon('arrow-left')} Назад</small><b>${prev.title}</b></a>`;
+    if (prev) html += `<a class="pager-link pager-link--prev" href="${I.url(prev.slug)}"><small>${I.icon('arrow-left')} Назад</small><b>${I.escapeHtml(prev.title)}</b></a>`;
     if (next) {
       const locked = I.progress.isLocked(next.slug);
       const opened = nextWasLocked && !locked;
       nextWasLocked = locked;
       const why = page.type === 'quiz' ? 'Откроется, когда сдадите тест' : 'Откроется, когда дочитаете урок';
       html += `<a class="pager-link pager-link--next${opened ? ' is-unlocked' : ''}" href="${I.url(next.slug)}">
-        <small>${locked ? `${I.icon('lock')} ${why}` : `${opened ? I.icon('lock-open') : ''} Далее ${I.icon('arrow-right')}`}</small><b>${next.title}</b></a>`;
+        <small>${locked ? `${I.icon('lock')} ${why}` : `${opened ? I.icon('lock-open') : ''} Далее ${I.icon('arrow-right')}`}</small><b>${I.escapeHtml(next.title)}</b></a>`;
     } else {
       html += `<a class="pager-link pager-link--next" href="${I.home}"><small>${page.reference || page.tool ? 'Готово' : 'Обучение завершено'} ${I.icon('arrow-right')}</small><b>На главную</b></a>`;
     }
@@ -74,9 +74,9 @@
   }
 
   // ---------- Нижняя панель (видна на телефоне/планшете, см. styles/docs.css) ----------
-  const arrow = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-  const LEFT = 'M15 18l-6-6 6-6';
-  const RIGHT = 'M9 18l6-6-6-6';
+  const arrowButton = 'data-slot="button" data-variant="ghost" data-size="icon-lg"';
+  const left = lucide.icon('chevron-left').outerHTML;
+  const right = lucide.icon('chevron-right').outerHTML;
 
   const group = page.reference
     ? I.reference
@@ -95,15 +95,15 @@
       ? Math.round(position / group.length * 100)
       : I.progress.moduleStats(page.module).percent;
     return `
-      ${prev ? `<a class="icon-btn" href="${I.url(prev.slug)}" aria-label="Назад: ${I.escapeHtml(prev.title)}">${arrow(LEFT)}</a>`
-             : `<span class="icon-btn is-disabled" aria-hidden="true">${arrow(LEFT)}</span>`}
+      ${prev ? `<a class="icon-btn" ${arrowButton} href="${I.url(prev.slug)}" aria-label="Назад: ${I.escapeHtml(prev.title)}">${left}</a>`
+             : `<span class="icon-btn is-disabled" ${arrowButton} aria-hidden="true">${left}</span>`}
       <div class="bottombar-center">
-        <div class="bottombar-title">${title}</div>
+        <div class="bottombar-title">${I.escapeHtml(title)}</div>
         <div class="bottombar-meta">${position} из ${group.length}</div>
         <div class="progress"><div class="progress-fill" style="width:${percent}%"></div></div>
       </div>
-      ${next ? `<a class="icon-btn" href="${I.url(next.slug)}" aria-label="Далее: ${I.escapeHtml(next.title)}">${arrow(RIGHT)}</a>`
-             : `<a class="icon-btn" href="${I.home}" aria-label="На главную">${arrow(RIGHT)}</a>`}`;
+      ${next ? `<a class="icon-btn" ${arrowButton} href="${I.url(next.slug)}" aria-label="Далее: ${I.escapeHtml(next.title)}">${right}</a>`
+             : `<a class="icon-btn" ${arrowButton} href="${I.home}" aria-label="На главную">${right}</a>`}`;
   }
 
   const bar = document.createElement('nav');

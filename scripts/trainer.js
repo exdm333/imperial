@@ -532,14 +532,14 @@
         <ul class="trainer-list">${SCENARIOS.map((s, i) => {
           const result = best[s.id];
           const badge = !result ? ''
-            : result.mistakes ? `<span class="badge">Ошибок: ${result.mistakes}</span>`
-            : `<span class="badge badge--done">${I.icon('check')} Без ошибок</span>`;
+            : result.mistakes ? `<span class="badge" data-slot="badge" data-variant="destructive">Ошибок: ${result.mistakes}</span>`
+            : `<span class="badge badge--done" data-slot="badge" data-variant="default">${I.icon('check')} Без ошибок</span>`;
           return `
-          <li style="--k:${i}"><button class="trainer-card" type="button" data-scenario="${s.id}">
+          <li style="--k:${i}"><button class="trainer-card" data-slot="item" data-variant="outline" type="button" data-scenario="${s.id}">
             <span class="trainer-card-icon" aria-hidden="true">${I.icon(s.icon)}</span>
             <span class="trainer-card-text">
               <b>${esc(s.title)}</b><small>${esc(s.description)}</small>
-              <span class="trainer-card-meta"><span class="badge">${s.steps.length} ${plural(s.steps.length, ['шаг', 'шага', 'шагов'])}</span>${badge}</span>
+              <span class="trainer-card-meta"><span class="badge" data-slot="badge" data-variant="secondary">${s.steps.length} ${plural(s.steps.length, ['шаг', 'шага', 'шагов'])}</span>${badge}</span>
             </span>
             <span class="trainer-card-go" aria-hidden="true">${I.icon('arrow-right')}</span>
           </button></li>`;
@@ -562,8 +562,8 @@
         <div class="trainer-head">
           <span class="trainer-head-icon" aria-hidden="true">${I.icon(scenario.icon)}</span>
           <div class="trainer-head-text"><b>${esc(scenario.title)}</b><small data-t-count></small></div>
-          <span class="trainer-miss" data-t-miss></span>
-          <button class="trainer-exit" type="button" data-act="exit" aria-label="Выйти из сценария">${I.icon('x')}</button>
+          <span class="trainer-miss" data-slot="badge" data-t-miss></span>
+          <button class="trainer-exit" data-slot="button" data-variant="ghost" data-size="icon" type="button" data-act="exit" aria-label="Выйти из сценария">${I.icon('x')}</button>
           <div class="trainer-bar" aria-hidden="true"><span data-t-bar></span></div>
         </div>
         <div class="trainer-body">
@@ -586,7 +586,7 @@
     part('bar').style.setProperty('--p', (run.index + (run.solved ? 1 : 0)) / total);
     const miss = part('miss');
     miss.textContent = run.mistakes ? `${run.mistakes} ${plural(run.mistakes, ['ошибка', 'ошибки', 'ошибок'])}` : 'Без ошибок';
-    miss.classList.toggle('is-miss', run.mistakes > 0);
+    miss.dataset.variant = run.mistakes ? 'destructive' : 'secondary';
   }
 
   // Экран «Турбо ПВЗ»: карточка выдачи. flash — подсветить, если что-то изменилось
@@ -655,21 +655,21 @@
     if (s.type === 'choice') {
       run.options = shuffle([{ text: s.right[0], why: s.right[1], ok: true }].concat(s.wrong.map(w => ({ text: w[0], why: w[1] }))));
       body = `<div class="trainer-options">${run.options.map((option, k) => `
-        <button class="trainer-option" type="button" data-option="${k}"><span class="trainer-option-key" aria-hidden="true">${k + 1}</span><span>${esc(option.text)}</span></button>`).join('')}
+        <button class="trainer-option" data-slot="button" data-variant="outline" data-size="default" type="button" data-option="${k}"><span class="trainer-option-key" aria-hidden="true">${k + 1}</span><span>${esc(option.text)}</span></button>`).join('')}
       </div>`;
     } else if (s.type === 'cells') {
       // Потеряшка каждый раз прячется в другой похожей ячейке
       run.target = s.near ? s.near[Math.floor(Math.random() * s.near.length)] : s.target;
       body = `<div class="trainer-shelf">${s.grid.map(n => `
-        <button class="trainer-cell" type="button" data-cell="${n}"><b>${n}</b><small></small></button>`).join('')}
+        <button class="trainer-cell" data-slot="button" data-variant="outline" data-size="default" type="button" data-cell="${n}"><b>${n}</b><small></small></button>`).join('')}
       </div>`;
     } else {
       run.parcels = shuffle(run.order.items.filter(item => item.state === 'wait').concat(s.extra || []));
       body = `<div class="trainer-parcels">${run.parcels.map((parcel, k) => `
-        <button class="trainer-parcel" type="button" data-parcel="${k}">
+        <button class="trainer-parcel" data-slot="item" data-variant="outline" type="button" data-parcel="${k}">
           <span class="trainer-parcel-icon" aria-hidden="true">${I.icon('package')}</span>
           <span class="trainer-parcel-text"><b>···${parcel.code}</b><small>${esc(parcel.pack)}</small></span>
-          <span class="trainer-parcel-state">${I.icon('barcode')}<span>Сканировать</span></span>
+          <span class="trainer-parcel-state" data-slot="badge" data-variant="secondary">${I.icon('barcode')}<span>Сканировать</span></span>
         </button>`).join('')}
       </div>`;
     }
@@ -678,7 +678,7 @@
     task.innerHTML = `
       <p class="trainer-ask" tabindex="-1">${esc(s.ask)}</p>
       ${body}
-      <div class="trainer-feedback" data-t-feedback role="status" hidden></div>
+      <div class="trainer-feedback" data-slot="alert" data-t-feedback role="status" hidden></div>
       <div class="trainer-next" data-t-next hidden></div>`;
   }
 
@@ -733,7 +733,7 @@
 
     const last = run.index === run.scenario.steps.length - 1;
     const next = part('next');
-    next.innerHTML = `<button class="btn btn--gold" type="button" data-act="next">${last ? 'К итогам' : 'Дальше'} <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></button>`;
+    next.innerHTML = `<button class="btn btn--gold" data-slot="button" data-variant="default" data-size="default" type="button" data-act="next">${last ? 'К итогам' : 'Дальше'} <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></button>`;
     next.hidden = false;
     next.firstElementChild.focus({ preventScroll: true });
     reveal();
@@ -859,9 +859,9 @@
         </dl>
         ${reviewHtml ? `<div class="trainer-review"><b>Разбор ошибок</b><ul>${reviewHtml}</ul></div>` : ''}
         <div class="trainer-actions">
-          ${following ? `<button class="btn btn--gold" type="button" data-scenario="${following.id}">Дальше: ${esc(following.title)} <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></button>` : ''}
-          <button class="btn ${following ? 'btn--ghost' : 'btn--gold'}" type="button" data-scenario="${scenario.id}">${I.icon('undo')} Пройти ещё раз</button>
-          <button class="btn btn--ghost" type="button" data-act="menu">Все сценарии</button>
+          ${following ? `<button class="btn btn--gold" data-slot="button" data-variant="default" data-size="default" type="button" data-scenario="${following.id}">Дальше: ${esc(following.title)} <span class="icon icon--arrow-right arrow" aria-hidden="true"></span></button>` : ''}
+          <button data-slot="button" data-size="default" data-variant="${following ? 'outline' : 'default'}" class="btn ${following ? 'btn--ghost' : 'btn--gold'}" type="button" data-scenario="${scenario.id}">${I.icon('undo')} Пройти ещё раз</button>
+          <button class="btn btn--ghost" data-slot="button" data-variant="ghost" data-size="default" type="button" data-act="menu">Все сценарии</button>
         </div>
       </div>`;
     if (I.decorateLocks) I.decorateLocks(root);

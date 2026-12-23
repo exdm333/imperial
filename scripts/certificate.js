@@ -305,7 +305,7 @@
           <h1 data-praise-title>${esc(p.title)}</h1>
           <p class="lead" data-praise-text>${esc(p.text)}</p>
           <ul class="cert-badges" data-stagger>${achievements(s).map(a => `
-            <li class="cert-badge"><span class="cert-badge-icon">${I.icon(a.icon)}</span><span><b>${esc(a.title)}</b><small>${esc(a.text)}</small></span></li>`).join('')}
+            <li class="cert-badge" data-slot="item" data-variant="outline"><span class="cert-badge-icon">${I.icon(a.icon)}</span><span><b>${esc(a.title)}</b><small>${esc(a.text)}</small></span></li>`).join('')}
           </ul>
         </div>
       </section>
@@ -316,12 +316,12 @@
           <p>Впишите ФИО — оно появится на сертификате. Сертификат можно распечатать или сохранить в PDF и показать руководителю.</p>
         </div>
         <form class="cert-form" novalidate data-reveal>
-          <label class="cert-field">
+          <label class="cert-field" data-slot="field">
             <span>Фамилия Имя Отчество</span>
-            <input type="text" name="name" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60"
+            <input data-slot="input" type="text" name="name" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60"
               placeholder="Иванов Иван Иванович" enterkeyhint="done" value="${esc(name)}">
           </label>
-          <button class="btn btn--gold" type="submit">${I.icon('printer')} Распечатать / PDF</button>
+          <button class="btn btn--gold" data-slot="button" data-variant="default" data-size="default" type="submit">${I.icon('printer')} Распечатать / PDF</button>
           <p class="cert-error" aria-live="polite"></p>
         </form>
         <div class="cert-sheet" data-sheet data-reveal="scale">${sheet(name, s)}</div>
@@ -336,9 +336,9 @@
         ${statsHtml(s)}
       </section>
 
-      <div class="cert-actions">
-        <a class="btn btn--ghost" href="${I.home}">${I.icon('arrow-left')} На главную</a>
-        <a class="btn btn--ghost" href="${I.url(I.lessons[0].slug)}#menu">${I.icon('list-checks')} Меню курса</a>
+      <div class="cert-actions" data-slot="button-group" data-orientation="horizontal" role="group" aria-label="Навигация по курсу">
+        <a class="btn btn--ghost" data-slot="button" data-variant="outline" data-size="default" href="${I.home}">${I.icon('arrow-left')} На главную</a>
+        <a class="btn btn--ghost" data-slot="button" data-variant="outline" data-size="default" href="${I.url(I.lessons[0].slug)}#menu">${I.icon('list-checks')} Меню курса</a>
       </div>`;
 
     const form = root.querySelector('.cert-form');
@@ -405,7 +405,7 @@
         <p class="lead">Он откроется, когда вы пройдёте все уроки и сдадите тесты всех модулей.
           Осталось: ${count(left, ['урок или тест', 'урока или теста', 'уроков и тестов'])}.</p>
         <div class="cert-progress"><div class="progress"><div class="progress-fill" style="width:${o.percent}%"></div></div><b>${o.percent}%</b></div>
-        ${next ? `<a class="btn btn--gold cert-continue" href="${I.url(next.slug)}">${o.done ? 'Продолжить' : 'Начать'}: ${esc(next.title)} ${I.icon('arrow-right')}</a>` : ''}
+        ${next ? `<a class="btn btn--gold cert-continue" data-slot="button" data-variant="default" data-size="default" href="${I.url(next.slug)}">${o.done ? 'Продолжить' : 'Начать'}: ${esc(next.title)} ${I.icon('arrow-right')}</a>` : ''}
         <ol class="cert-steps cert-steps--modules">${modules}</ol>
       </section>`;
   }

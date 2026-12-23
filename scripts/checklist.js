@@ -27,12 +27,22 @@
 
   function updateProgress() {
     const done = boxes.filter(cb => cb.checked).length;
-    if (fill) fill.style.width = (done / boxes.length * 100) + '%';
+    if (fill) {
+      fill.style.width = (done / boxes.length * 100) + '%';
+      const track = fill.parentElement;
+      track.setAttribute('role', 'progressbar');
+      track.setAttribute('aria-label', 'Выполнение чек-листа');
+      track.setAttribute('aria-valuemax', boxes.length);
+      track.setAttribute('aria-valuenow', done);
+    }
     if (text) text.textContent = `${done} / ${boxes.length}`;
   }
 
+  if (reset) Object.assign(reset.dataset, { slot: 'button', variant: 'outline', size: 'sm' });
+  if (text) Object.assign(text.dataset, { slot: 'badge', variant: 'secondary' });
   const saved = load();
   boxes.forEach(cb => {
+    cb.dataset.slot = 'checkbox';
     cb.checked = Boolean(saved[labelOf(cb)]);
     cb.addEventListener('change', () => {
       save();

@@ -12,20 +12,18 @@
     const minutes = page.minutes || I.estimateMinutes(article);
     const parts = [];
 
-    if (page.reference) {
-      parts.push(`<span>${I.site.reference.title}</span>`);
-    } else if (page.tool) {
-      parts.push(`<span>${I.site.tools.title}</span>`);
-    } else {
-      parts.push(`<span>Модуль ${page.moduleIndex + 1} · ${page.module.title}</span>`);
-      parts.push(`<span class="muted">${page.type === 'quiz' ? 'Тест' : `Урок ${page.index + 1} из ${page.module.lessons.length}`}</span>`);
+    if (!page.tool && !page.reference) {
+      const label = page.type === 'quiz' ? 'Тест' : `Урок ${page.index + 1} из ${page.module.lessons.length}`;
+      parts.push(`<span data-slot="badge" data-variant="secondary">${label}</span>`);
     }
-    if (page.type !== 'quiz' && !page.tool && !I.locked) parts.push(`<span class="muted">≈ ${minutes} мин</span>`);
+    if (page.type !== 'quiz' && !page.tool && !I.locked) {
+      parts.push(`<span class="reading-time">${I.icon('clock')} ${minutes} мин</span>`);
+    }
 
     const eyebrow = document.createElement('div');
     eyebrow.className = 'doc-eyebrow';
     eyebrow.innerHTML = parts.join('');
-    h1.before(eyebrow);
+    if (parts.length) h1.before(eyebrow);
   }
 
   // ---------- Заголовки ----------

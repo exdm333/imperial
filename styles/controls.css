@@ -1,0 +1,72 @@
+/* Нативные поля сохраняют управление с клавиатуры и озвучивание состояний. */
+:is(.checklist,.salary-duty,.quiz-option) input:is([data-slot="checkbox"],[data-slot="radio-group-item"]) {
+  appearance: none; position: relative; flex: 0 0 16px; width: 16px; height: 16px;
+  margin: 0; border: 1px solid var(--input); border-radius: 4px; cursor: pointer;
+  background: color-mix(in srgb, var(--input) 25%, transparent);
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+:is(.checklist,.salary-duty,.quiz-option) input[data-slot="checkbox"]:checked {
+  border-color: var(--gold); background: var(--gold); animation: none;
+}
+:is(.checklist,.salary-duty,.quiz-option) input[data-slot="checkbox"]:checked::after {
+  content: ""; position: absolute; inset: 0; background: var(--on-gold);
+  mask: var(--i-check) center / contain no-repeat;
+}
+.quiz-option input[data-slot="radio-group-item"] { border-radius: 50%; }
+.quiz-option input[data-slot="radio-group-item"]:checked { border-color: var(--gold); }
+.quiz-option input[data-slot="radio-group-item"]:checked::after {
+  content: ""; position: absolute; inset: 2.5px; background: var(--gold); border-radius: 50%;
+}
+:is(.checklist,.salary-duty,.quiz-option) input[data-slot]:focus-visible,
+[data-slot="toggle-group"] input:focus-visible + [data-slot="toggle"],
+.barcode-switch input:focus-visible + .barcode-switch-track {
+  outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+}
+:is(.salary-pills,.salary-days,.barcode-pills,.quiz-tf-btns)[data-slot="toggle-group"] {
+  flex-wrap: wrap; gap: 6px; max-width: 100%; background: transparent; padding: 0;
+}
+[data-slot="toggle-group"] label > [data-slot="toggle"] {
+  min-height: 32px; height: auto; padding: 5px 10px; white-space: normal;
+  border: 1px solid var(--input); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text); font-size: 14px; font-weight: 500;
+}
+[data-slot="toggle-group"] input:checked + [data-slot="toggle"] {
+  background: var(--accent-soft); border-color: var(--gold-ui); color: var(--accent);
+}
+.quiz-tf-btns[data-slot="toggle-group"] { flex-wrap: nowrap; gap: 0; }
+.quiz-tf-btns label:first-child [data-slot="toggle"] { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.quiz-tf-btns label:last-child [data-slot="toggle"] { margin-left: -1px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.quiz-tf-btns input:is(:checked,:focus-visible) + [data-slot="toggle"] { position: relative; z-index: 1; }
+.glossary-abc[data-slot] { background: transparent; padding: 10px 12px 12px; flex-wrap: wrap; gap: 4px; max-width: 100%; }
+.glossary-abc [data-slot="toggle"] { min-width: 28px; height: 28px; padding-inline: 6px; font-weight: 500; }
+.glossary-abc button[aria-pressed="true"], .glossary-abc button:active:not(:disabled) {
+  animation: none; transform: none;
+}
+.cell-chips .cell-chip[data-slot="badge"] { min-width: 36px; animation: none; padding: 0 8px; }
+.cell-helper-field input[data-slot="input"] { height: 32px; padding: 4px 10px; font-weight: 400; }
+.barcode-input[data-slot="textarea"] {
+  background: color-mix(in srgb, var(--input) 25%, transparent);
+  border-color: var(--input); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 14px;
+}
+.barcode-input[data-slot="textarea"]:focus-visible { border-color: var(--ring); }
+.barcode-actions[data-slot] { gap: 0; }
+.barcode-actions .barcode-btn[data-slot] { min-height: 28px; letter-spacing: normal; }
+.barcode-switch:has([role="switch"]) { gap: 8px; min-height: 32px; font-size: 14px; font-weight: 500; }
+.barcode-switch .barcode-switch-track {
+  width: 30px; height: 17px; border: none; border-radius: 999px; background: var(--input);
+}
+.barcode-switch .barcode-switch-track::after {
+  width: 13px; height: 13px; top: 2px; left: 2px; background: var(--text); transition: transform var(--dur-fast);
+}
+.barcode-switch input[role="switch"]:checked + .barcode-switch-track::after {
+  transform: translateX(13px); background: var(--on-gold);
+}
+@media (max-width: 640px) {
+  .barcode-actions[data-slot] { width: 100%; }
+  .barcode-input[data-slot="textarea"] { font-size: 16px; }
+  .salary-days label > [data-slot="toggle"] { width: 100%; min-width: 0; padding-inline: 0; }
+}
+@media (forced-colors: active) {
+  :is(.checklist,.salary-duty,.quiz-option) input[data-slot] { appearance: auto; }
+  [data-slot="toggle-group"] input:checked + [data-slot="toggle"] { outline: 2px solid Highlight; }
+}
