@@ -1,58 +1,66 @@
 .DEFAULT_GOAL := help
 .NOTPARALLEL:
-.PHONY: help init check up start stop restart down update status health logs shell psql redis backup backups restore
+.PHONY: help init check build up start stop restart down update status health logs tail shell psql redis
+.PHONY: backup backups restore setup dev-up dev-down test lint
 
+ifeq ($(OS),Windows_NT)
+PYTHON ?= python
+VENV := .venv/Scripts/python.exe
+else
+PYTHON ?= python3
+VENV := .venv/bin/python
+endif
+
+TOOLS := $(PYTHON) -X utf8 tools/manage.py
 DC := docker compose
-DB := $(DC) exec -T db
-export BACKUP_DIR ?= $(HOME)/imperial-backups
-TAIL ?= 100
+DEV := $(DC) -p imperial-dev -f compose.yaml -f compose.dev.yaml
+export SERVICE TAIL BACKUP_DIR FILE CONFIRM
 
-help: ## Показать команды
-	@awk 'BEGIN {print "IMPERIAL — управление сайтом\n"} /^[a-z-]+:.*## / {split($$0, a, ":.*## "); printf "  make %-10s %s\n", a[1], a[2]}' Makefile
+##@ Запуск и обновление
+help: ## Показать эту таблицу
+	@$(TOOLS) help
 
-init: ## Создать .env из примера, сохранив существующий файл
-	@if [ -e .env ] || [ -L .env ]; then echo ".env уже существует"; else \
-		umask 077; cp .env.example .env && echo "Задайте ADMIN_PASSWORD (от 12 символов) и POSTGRES_PASSWORD в .env"; \
-	fi
+init: ## Создать .env из примера, если файла ещё нет
+	@$(TOOLS) init
 
-check: ## Проверить конфигурацию Compose и настройки FastAPI
+check: ## Проверить Compose и настройки FastAPI
 	@$(DC) config --quiet
-	@$(DC) run --rm --no-deps -T web python -c 'import sys; sys.tracebacklimit = 0; import backend.db; print("Настройки проверены")'
+	@$(DC) run --rm --no-deps -T web python -c "import sys; sys.tracebacklimit = 0; import backend.db; print('OK')"
 
-up: ## Собрать сайт, проверить настройки и запустить все сервисы
+build: ## Собрать образ web без перезапуска
 	$(DC) build web
-	@$(MAKE) --no-print-directory check
+
+up: build check ## Собрать сайт, проверить настройки и запустить сервисы
 	$(DC) up -d --no-build --wait
 
-start: ## Запустить сервисы без пересборки
+start: ## Запустить готовые образы без пересборки
 	$(DC) up -d --no-build --wait
 
-stop: ## Остановить сервисы, оставив контейнеры и данные
-	$(DC) stop
-
-restart: check ## Пересоздать только web с актуальным .env
+restart: check ## Пересоздать только web с текущим .env
 	$(DC) up -d --no-deps --force-recreate --no-build --wait web
 
-down: ## Удалить контейнеры и сеть, сохранив том PostgreSQL
+stop: ## Остановить сервисы, сохранив контейнеры
+	$(DC) stop
+
+down: ## Удалить контейнеры и сеть, сохранив данные БД
 	$(DC) down
 
-update: ## Сохранить копию БД, обновиться из origin/main и запустить сайт
-	@test "$$(git branch --show-current)" = main || { echo "Для обновления нужна ветка main" >&2; exit 1; }
-	@git diff --quiet HEAD -- || { echo "Есть локальные изменения. Сначала сохраните их в Git." >&2; exit 1; }
-	git fetch origin main
-	@git merge-base --is-ancestor HEAD FETCH_HEAD || { echo "В main есть локальные коммиты. Проверьте git log." >&2; exit 1; }
-	@$(MAKE) --no-print-directory backup
-	git merge --ff-only FETCH_HEAD
+update: ## Сохранить БД, обновить main из GitHub и выполнить up
+	@$(TOOLS) update
 	@$(MAKE) --no-print-directory up
 
-status: ## Показать состояние всех контейнеров
+##@ Диагностика и консоли
+status: ## Показать все контейнеры и их состояние
 	@$(DC) ps --all
 
-health: ## Проверить FastAPI, PostgreSQL и Redis через /health
-	@$(DC) exec -T web python -c 'from urllib.request import urlopen; print(urlopen("http://127.0.0.1:3000/health", timeout=5).read().decode())'
+health: ## Проверить сайт, PostgreSQL и Redis через /health
+	@$(DC) exec -T web python -c "from urllib.request import urlopen; print(urlopen('http://127.0.0.1:3000/health', timeout=5).read().decode())"
 
-logs: ## Следить за журналом, например make logs SERVICE=web TAIL=50
-	@$(DC) logs --follow --tail="$(TAIL)" $(SERVICE)
+logs: ## Следить за журналами до Ctrl+C
+	@$(TOOLS) logs
+
+tail: ## Вывести последние строки журналов и выйти
+	@$(TOOLS) tail
 
 shell: ## Открыть командную строку в web
 	@$(DC) exec web sh
@@ -63,31 +71,35 @@ psql: ## Открыть консоль PostgreSQL
 redis: ## Открыть консоль Redis
 	@$(DC) exec redis redis-cli
 
-backup: ## Сохранить и проверить резервную копию PostgreSQL
-	@set -eu; umask 077; \
-	mkdir -p "$$BACKUP_DIR"; \
-	tmp=$$(mktemp "$$BACKUP_DIR/imperial-$$(date -u +%Y%m%d-%H%M%SZ)-XXXXXX"); \
-	trap 'rm -f -- "$$tmp"' EXIT; \
-	$(DB) pg_dump -U imperial -d imperial -Fc > "$$tmp"; \
-	$(DB) pg_restore --file=/dev/null < "$$tmp"; \
-	mv -- "$$tmp" "$$tmp.dump"; \
-	printf 'Копия сохранена в %s\n' "$$tmp.dump"
+##@ Резервные копии
+backup: ## Создать и проверить дамп PostgreSQL
+	@$(TOOLS) backup
 
-backups: ## Показать пути к резервным копиям
-	@for file in "$$BACKUP_DIR"/imperial-*.dump; do \
-		if [ -f "$$file" ]; then echo "$$file"; else echo "Копий в $$BACKUP_DIR пока нет"; fi; \
-	done
+backups: ## Показать полные пути к сохранённым копиям
+	@$(TOOLS) backups
 
-restore: ## Восстановить БД из доверенной копии с FILE=путь CONFIRM=restore
-	@test "$$CONFIRM" = restore && test -f "$$FILE" || \
-		{ echo "Будут заменены данные сайта. Укажите make restore FILE=/путь/к/копии.dump CONFIRM=restore" >&2; exit 1; }
-	@$(DB) pg_restore --file=/dev/null < "$$FILE"
-	@$(DB) pg_restore --list < "$$FILE" | \
-		awk '/ TABLE DATA public (account_values|cms_documents|login_sessions|users) / {n++} END {exit n != 4}' || \
-		{ echo "В копии отсутствуют обязательные таблицы IMPERIAL" >&2; exit 1; }
-	$(DC) stop web
-	@$(MAKE) --no-print-directory backup
-	@$(DB) pg_restore -U imperial -d imperial --clean --if-exists --single-transaction --no-owner --no-acl < "$$FILE"
-	@$(DB) psql -U imperial -d imperial -v ON_ERROR_STOP=1 -c \
-		'UPDATE login_sessions SET revoked_at = now() WHERE revoked_at IS NULL AND expires_at > now()'
-	$(DC) up -d --no-build --wait web
+restore: ## Заменить БД из копии с обязательным подтверждением
+	@$(TOOLS) restore
+
+##@ Разработка
+setup: ## Подготовить .venv и установить зависимости разработки
+	$(PYTHON) -m venv .venv
+	$(VENV) -m pip install -r requirements-dev.txt
+
+dev-up: ## Запустить отдельные PostgreSQL и Redis для разработки
+	$(DEV) up -d --wait db redis
+
+dev-down: ## Остановить среду разработки, сохранив её том БД
+	$(DEV) down
+
+test: dev-up ## Запустить pytest в среде разработки после setup
+	$(VENV) -m pytest -q
+
+lint: ## Проверить Python-код с Ruff после setup
+	$(VENV) -m ruff check backend tests tools
+
+test: export POSTGRES_HOST := 127.0.0.1
+test: export POSTGRES_PORT := 15432
+test: export POSTGRES_USER := imperial
+test: export POSTGRES_DB := imperial
+test: export REDIS_URL := redis://127.0.0.1:16379/0
